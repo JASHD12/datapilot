@@ -30,7 +30,7 @@ jobs:
       - run: python scripts/build_public.py --check
       - run: python scripts/build_browser_sample.py --check
       - run: python scripts/check_research.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.python-version == '3.12'
         with:
           name: coverage
