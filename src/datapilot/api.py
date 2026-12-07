@@ -128,12 +128,13 @@ def create_app(state_dir: Path | None = None) -> FastAPI:
         if len(content) > MAX_UPLOAD:
             raise HTTPException(413, "CSV uploads are limited to 8 MB.")
         frame = load_csv_bytes(content)
+        filename = file.filename or "upload.csv"
         w = workspace(request)
         with w.lock:
             w.frame = frame
-            w.source = {"kind": "upload", "label": Path(file.filename).name,
+            w.source = {"kind": "upload", "label": Path(filename).name,
                         "description": "User-provided CSV, held in this local process. Provenance supplied by user."}
-            w.name = Path(file.filename).stem[:60]
+            w.name = Path(filename).stem[:60]
             w.results = {}
             return w.view()
 

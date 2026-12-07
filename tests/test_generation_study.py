@@ -5,9 +5,19 @@ from pathlib import Path
 import pytest
 
 from datapilot.generation_study import (
-    PENDING, REVIEW_ATTESTATION, VARIANTS, build_study, fingerprint,
-    human_review_summary, review_template, summarize_runs, validate_manifest,
-    validate_contexts, validate_review, validate_runs, validate_study,
+    PENDING,
+    REVIEW_ATTESTATION,
+    VARIANTS,
+    build_study,
+    fingerprint,
+    human_review_summary,
+    review_template,
+    summarize_runs,
+    validate_contexts,
+    validate_manifest,
+    validate_review,
+    validate_runs,
+    validate_study,
 )
 
 

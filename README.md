@@ -1,5 +1,7 @@
 # DataPilot
 
+[![CI](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml/badge.svg)](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml) ![License](https://img.shields.io/badge/license-MIT-blue) ![Python](https://img.shields.io/badge/python-3.11%20|%203.12-informational)
+
 A reusable workbench for data exploration, evaluated machine learning and answers with visible evidence. Built by Jashdeep Singh.
 
 [Live Olist demo](https://jashdeep-datapilot.pages.dev) · [Source repository](https://github.com/JASHD12/datapilot) · [Implementation](docs/ARCHITECTURE.md) · [Real-data benchmark](docs/BENCHMARKS.md) · [Deployment](docs/DEPLOYMENT.md)

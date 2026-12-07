@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 
 from datapilot.generation_study import (
-    human_review_summary, review_template, validate_review, validate_study,
+    human_review_summary,
+    review_template,
+    validate_review,
+    validate_study,
 )
 
 

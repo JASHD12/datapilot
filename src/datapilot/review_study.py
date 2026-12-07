@@ -13,7 +13,7 @@ import json
 import platform
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -215,7 +215,7 @@ def run_review_study(frame: pd.DataFrame, source: dict, *, bootstrap_replicates:
     result = {
         "schema_version": 1, "title": "Review classification under repeated wording",
         "question": "Does rating-group classification remain useful when repeated wording is excluded?",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "source": {**source, "dataset": "Olist historical Portuguese review comments", "source_url": SOURCE_URL,
                    "license": "CC BY-NC-SA 4.0", "data_fingerprint_sha256": fingerprint.hexdigest()},
         "protocol": {

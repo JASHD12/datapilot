@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from datapilot.research_validation import validate_research_directory, validate_review_study, validate_retrieval_study
+from datapilot.research_validation import validate_research_directory, validate_retrieval_study, validate_review_study
 
 ROOT = Path(__file__).resolve().parents[1]
 

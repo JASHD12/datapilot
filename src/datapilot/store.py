@@ -5,7 +5,7 @@ import hashlib
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +26,7 @@ class RunStore:
                  source TEXT, result TEXT)""")
 
     def record(self, task: str, frame: pd.DataFrame, source: dict, result: dict) -> dict:
-        run = {"id": str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
+        run = {"id": str(uuid.uuid4()), "created_at": datetime.now(UTC).isoformat(),
                "task": task, "dataset_hash": fingerprint(frame), "source": source}
         with sqlite3.connect(self.path) as connection:
             connection.execute("INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?)",
