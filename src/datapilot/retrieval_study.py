@@ -5,15 +5,15 @@ dependencies are imported only when requested; ordinary app startup stays small.
 """
 from __future__ import annotations
 
-from collections import Counter
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import time
 import unicodedata
 import urllib.request
+from collections import Counter
+from pathlib import Path
 
 import numpy as np
 

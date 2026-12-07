@@ -9,7 +9,7 @@ import argparse
 import importlib.metadata
 import json
 import platform
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
 
@@ -25,7 +25,7 @@ def main() -> None:
     load_started = perf_counter()
     frame = load_olist_zip(args.zip)
     report = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "source": frame.attrs["metadata"],
         "environment": {"python": platform.python_version(), "system": platform.system(),
                         "machine": platform.machine(),

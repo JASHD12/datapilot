@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "datapilot-workbench"
-version = "0.4.0"
+version = "0.5.0"
 description = "A reproducible ML and evidence workbench for structured data and documents"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,10 +18,16 @@ dependencies = [
   "scikit-learn>=1.5,<2",
   "python-multipart>=0.0.20,<1",
   "pypdf>=5,<7",
+  "pandera>=0.20,<1",
+  "slowapi>=0.1.9,<1",
+  "prometheus-client>=0.21,<1",
+  "duckdb>=1.1,<2",
+  "sqlglot>=25,<31",
+  "joblib>=1.4,<2",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "httpx>=0.27,<1"]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1", "pytest-cov>=5,<8", "ruff>=0.8", "mypy>=1.13,<2", "pre-commit>=4,<5"]
 ai = ["langchain>=1,<2", "langgraph>=1,<2", "langchain-openai>=1,<2"]
 semantic = ["onnxruntime>=1.20,<2", "tokenizers>=0.21,<1"]
 tracking = ["mlflow>=3,<4"]
@@ -36,3 +42,44 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.format]
+# Legacy modules keep their compact style; new packages are formatted.
+exclude = ["src/datapilot/*.py", "tests/test_*.py", "scripts/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E701", "E702", "E731", "B008", "B905", "B023"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = false
+files = ["src/datapilot"]
+
+# Legacy research modules: type debt tracked, not yet fixed. New code must be clean.
+[[tool.mypy.overrides]]
+module = ["datapilot.review_study", "datapilot.generation_study", "datapilot.retrieval_study", "datapilot.olist", "datapilot.assistant"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = ["datapilot.serving.*", "datapilot.schemas"]
+disallow_untyped_defs = true
+strict_equality = true
+
+[tool.coverage.run]
+source = ["src/datapilot"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true

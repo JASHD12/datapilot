@@ -9,8 +9,8 @@ from pathlib import Path
 from datapilot import __version__
 from datapilot.knowledge import KnowledgeBase
 from datapilot.public_demo import build_olist_snapshot, predict_exported
-from datapilot.reviews import build_review_analysis
 from datapilot.research_validation import validate_research_directory
+from datapilot.reviews import build_review_analysis
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "frontend" / "olist-snapshot.json"

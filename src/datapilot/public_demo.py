@@ -22,8 +22,7 @@ from sklearn.pipeline import Pipeline
 
 from . import __version__
 from .data import profile_frame
-from .ml import (_prepare, _preprocessor, run_classification, run_forecast,
-                 run_regression, run_segments)
+from .ml import _prepare, _preprocessor, run_classification, run_forecast, run_regression, run_segments
 from .olist import SOURCE_URL, load_olist_zip
 from .store import fingerprint
 

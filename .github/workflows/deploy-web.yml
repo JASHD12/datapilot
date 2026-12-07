@@ -1,0 +1,34 @@
+name: Deploy web (Cloudflare Pages)
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "frontend/**", "cloudflare/**", "scripts/build_generation_worker.mjs", ".github/workflows/deploy-web.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Needs repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (owner-provided).
+    if: vars.DEPLOY_WEB == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build site
+        run: |
+          if [ -f web/package.json ]; then
+            cd web && npm ci && npm run build && cd ..
+            node scripts/build_generation_worker.mjs web/dist
+            echo "DIST=web/dist" >> "$GITHUB_ENV"
+          else
+            pip install -r requirements.lock && pip install --no-deps -e .
+            python scripts/build_public.py --package-only
+            node scripts/build_generation_worker.mjs dist
+            echo "DIST=dist" >> "$GITHUB_ENV"
+          fi
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ env.DIST }} --project-name=jashdeep-datapilot --branch=main

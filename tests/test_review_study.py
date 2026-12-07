@@ -5,7 +5,11 @@ import pandas as pd
 import pytest
 
 from datapilot.review_study import (
-    LABELS, chronological_split, cluster_bootstrap, fit_candidates, normalize_review_text,
+    LABELS,
+    chronological_split,
+    cluster_bootstrap,
+    fit_candidates,
+    normalize_review_text,
     run_review_study,
 )
 

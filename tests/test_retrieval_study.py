@@ -7,8 +7,14 @@ import numpy as np
 import pytest
 
 from datapilot.retrieval_study import (
-    LexicalIndex, corpus_from_snapshot, fingerprint, hybrid_scores,
-    ranking_metrics, select_threshold, summarize, validate_questions,
+    LexicalIndex,
+    corpus_from_snapshot,
+    fingerprint,
+    hybrid_scores,
+    ranking_metrics,
+    select_threshold,
+    summarize,
+    validate_questions,
 )
 
 

@@ -7,8 +7,7 @@ import pandas as pd
 import pytest
 
 from datapilot.data import demo_frame, load_csv_bytes, profile_frame
-from datapilot.ml import (_lag_features, _preprocessor, run_classification,
-                          run_forecast, run_regression, run_segments)
+from datapilot.ml import _lag_features, _preprocessor, run_classification, run_forecast, run_regression, run_segments
 
 
 @pytest.fixture(scope="module")
