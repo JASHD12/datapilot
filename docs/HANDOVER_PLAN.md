@@ -139,3 +139,12 @@ If time is short, the minimum high-impact set is WP0.1–0.2, WP1.2, WP1.3, WP1.
 - `cd web && npm run build && npx playwright test` passes. Lighthouse CI ≥90. No requests to `fonts.googleapis.com` (checked in an e2e test). DE/EN toggle works. The playground falls back gracefully when the API is down.
 - After deploy, the Pages URL and the HF Space URL are both live, and the uptime workflow is green.
 - Every number in the README, CV and website traces back to a recorded MLflow run or a JSON artifact.
+
+---
+
+## Progress log
+
+- **Phase 0 done** (tooling, CI/CD, repo hygiene).
+- **Data-free parts of Phase 1 done**: WP1.1 (pandera contracts on uploads; Olist adapter not yet wired), WP1.6 (serving API on synthetic bundle; ONNX/SHAP pending real model), WP1.7 (PSI drift on logged traffic; Evidently report pending), WP1.8 (Dockerfile + compose + Grafana written, not built), guarded SQL layer (WP2.2 foundation). See `docs/SERVING.md`.
+- **Blocked on the Olist archive**: WP1.2 dbt marts, WP1.3 features/LightGBM/frozen test period, WP1.4 MLflow registry + ONNX export, WP1.5 DVC, drift replay, real bundle for the Space.
+- **Not verified**: Docker build, compose stack, Hugging Face deployment, GitHub Actions runs.

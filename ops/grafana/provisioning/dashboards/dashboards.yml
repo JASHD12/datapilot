@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: DataPilot
+    folder: DataPilot
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

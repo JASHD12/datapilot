@@ -18,6 +18,7 @@ from .assistant import answer_question
 from .data import demo_frame, load_csv_bytes, profile_frame
 from .knowledge import KnowledgeBase
 from .ml import run_classification, run_forecast, run_regression, run_segments
+from .schemas import validate_orders
 from .store import RunStore, fingerprint
 
 ROOT = Path(os.getenv("DATAPILOT_ROOT", Path(__file__).resolve().parents[2]))
@@ -93,7 +94,13 @@ class Workspace:
 def create_app(state_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="DataPilot", version=__version__,
                   description="Local single-user ML workbench. Bind to loopback; the public demo is static.")
-    app.state.workspace = Workspace(state_dir or Path(os.getenv("DATAPILOT_STATE_DIR", ROOT / ".datapilot")))
+    resolved_state = state_dir or Path(os.getenv("DATAPILOT_STATE_DIR", ROOT / ".datapilot"))
+    app.state.workspace = Workspace(resolved_state)
+    from .serving import install_serving
+    from .serving.settings import ServingSettings
+
+    # Versioned /v1 prediction API, /health, /ready and /metrics share this app.
+    install_serving(app, ServingSettings.from_env(resolved_state))
 
     @app.exception_handler(ValueError)
     async def invalid_input(request: Request, exc: ValueError):
@@ -127,7 +134,7 @@ def create_app(state_dir: Path | None = None) -> FastAPI:
         content = file.file.read(MAX_UPLOAD + 1)
         if len(content) > MAX_UPLOAD:
             raise HTTPException(413, "CSV uploads are limited to 8 MB.")
-        frame = load_csv_bytes(content)
+        frame = validate_orders(load_csv_bytes(content))
         filename = file.filename or "upload.csv"
         w = workspace(request)
         with w.lock:
