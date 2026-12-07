@@ -1,5 +1,7 @@
 # Public deployment on Cloudflare Pages
 
+> **New site (`web/`)**: `cd web && npm ci && npm run build` produces `web/dist` (React app at `/`, the previous static workbench at `/workbench/`). Then run `node scripts/build_generation_worker.mjs web/dist` and deploy `web/dist`. The `deploy-web` workflow does this when repository variable `DEPLOY_WEB=true` and the Cloudflare secrets are set. Set `VITE_API_URL` at build time to point the Playground at the hosted API. The instructions below describe the previous packaging of `frontend/` and still apply to the `/workbench/` artifacts.
+
 Primary demo: [DataPilot](https://jashdeep-datapilot.pages.dev). The Cloudflare Pages project `jashdeep-datapilot` serves the packaged `dist/` directory through Direct Upload. No Python host is required. The optional live generation workflow uses a bounded Pages Function and Workers AI; the remaining tools and saved studies are static/browser features.
 
 The public demo uses `frontend/olist-snapshot.json`: real historical Olist evaluation results, a small source-evidence corpus and exported numeric model coefficients. Predictions, evidence search and report composition execute in the visitor's browser. `frontend/olist-training-sample.json` additionally supports genuine browser training on 1,600 orders with a separate 400-order holdout. There is no server-side training endpoint, shared API key in the browser or uploaded customer data in this deployment.

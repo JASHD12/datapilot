@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jashdeep-datapilot.pages.dev/sitemap.xml
