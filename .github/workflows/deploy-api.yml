@@ -11,7 +11,7 @@ jobs:
     # Needs secret HF_TOKEN and variables HF_SPACE (e.g. user/datapilot-api) and DEPLOY_API=true (owner-provided).
     if: vars.DEPLOY_API == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Push to Space
