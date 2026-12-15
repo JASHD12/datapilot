@@ -66,4 +66,13 @@ The [HTTP benchmark](benchmarks/analyst-http.json) ran Uvicorn and its client in
 | 1 | 100 | 1.887 ms | 235.155 ms | 0 |
 | 2 | 100 | 3.589 ms | 399.386 ms | 0 |
 
-These measurements exclude remote network, build and wake time. The [serving API](SERVING.md) exposes liveness, readiness and Prometheus metrics. Prediction logging is disabled in the public image. The [release process](DEPLOYMENT.md) verifies file digests and checks the expected release ID, prediction, queue, evidence and refusal. A successful local benchmark does not establish a public deployment.
+These measurements exclude remote network, build and wake time. The [serving API](SERVING.md) exposes liveness, readiness and Prometheus metrics. Prediction logging is disabled in the public image. The [release process](DEPLOYMENT.md) verifies file digests and checks the expected release ID, prediction, queue, evidence and refusal.
+
+The [public Space benchmark](benchmarks/analyst-hosted.json) repeated the same five prompts over HTTPS on a warm CPU Basic instance. It checked the release identity before each series and recorded client timings including network travel.
+
+| Clients | Warm requests | p50 | p95 | Recorded errors |
+|---|---:|---:|---:|---:|
+| 1 | 100 | 180.635 ms | 783.431 ms | 0 |
+| 2 | 100 | 180.240 ms | 754.904 ms | 0 |
+
+Each series contained 80 answers and 20 refusals. The client checked the decision and citations for answers, an empty trace and facts for refusals, and exact hit counts for the 40-order queue. The slight difference in p95 between runs does not establish a benefit from concurrency. The test deliberately paced requests below the public rate limit.

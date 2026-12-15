@@ -1,14 +1,16 @@
 # DataPilot · Delivery operations analyst
 
+[**Open the live analyst**](https://jash700-datapilot-api.hf.space/) · [Evaluation dashboard](https://jash700-datapilot-api.hf.space/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
+
 [![CI](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml/badge.svg)](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml) · [Walkthrough](docs/WALKTHROUGH.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/ANALYST.md) · [Planner training](docs/PLANNER_MODEL.md) · [Deployment](docs/DEPLOYMENT.md)
 
 **If a team can review only 40 orders, which 40 should it choose?** In a historical sample of 400 Olist orders, reviewing the shortest delivery promises surfaced **6 of 11** late deliveries. Ranking by the trained logistic model surfaced **1 of 11**. DataPilot lets you change the capacity, check the calculation and compare it with the full historical holdout.
 
 ![Local DataPilot session showing one late order found by the logistic ranking and six by shortest promise at capacity 40](docs/images/analyst-desktop.png)
 
-[Mobile queue view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [Existing Pages site](https://jashdeep-datapilot.pages.dev) · [Raw evaluation](frontend/analyst-evaluation.json)
+[Mobile queue view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [Hugging Face Space](https://huggingface.co/spaces/Jash700/datapilot-api) · [Raw evaluation](frontend/analyst-evaluation.json)
 
-The screenshot shows the local API. A deployed site identifies its active backend in the header. Saved replays are labeled and work without a running model server.
+The live app runs on Hugging Face CPU Basic and can take time to wake after inactivity. The screenshot shows a local session. The interface labels live responses and saved replays separately.
 
 ## What to try
 
@@ -57,7 +59,8 @@ The [public image](Dockerfile) runs as a non-root user on port 7860 with predict
 | [External retrieval](frontend/analyst-retrieval.json) | E5 Recall@3 was 98.8%, 97.9% and 97.2% on English, German and Hindi XQuAD. Each language had the same 1,190 aligned questions and 240 candidate paragraphs. | Treat this as a separate domain with no negative examples. |
 | [Qwen planner](docs/PLANNER_MODEL.md) | A LoRA adapter trained on 1,500 synthetic examples matched 185 of 300 expected test plans. Rules matched 270. | Keep the rules in the public service. The experimental model proposes structured plans only. |
 | [Portuguese review study](docs/REVIEW_STUDY.md) | On 6,548 reviews with unseen normalized wording, character TF-IDF and logistic regression achieved 0.6475 macro-F1 against a 0.2605 majority baseline. | Report performance on novel wording and call the task rating-group prediction. |
-| [Serving benchmark](docs/benchmarks/analyst-http.json) | 200 local HTTP requests, zero errors. Warm p95 was 235 ms with one client and 399 ms with two. | Report local startup, memory and latency separately from hosted results. |
+| [Local serving](docs/benchmarks/analyst-http.json) | 200 local HTTP requests, zero errors. Warm p95 was 235 ms with one client and 399 ms with two. | Measure process startup and memory separately from response time. |
+| [Live Space](docs/benchmarks/analyst-hosted.json) | 200 paced, warm HTTPS requests with zero errors. Client p95 was 783 ms with one client and 755 ms with two. | Five repeated prompts include network time. Cold starts and sustained capacity remain unmeasured. |
 
 The [original retrieval study](docs/RETRIEVAL_STUDY.md) and [hosted generation experiment](docs/GENERATION_STUDY.md) remain available. Retrieval relevance labels are AI-assisted. Automated checks measure routing, numerical correctness, quoted text and refusal behavior. They do not establish human-rated answer correctness.
 

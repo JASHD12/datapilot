@@ -104,4 +104,4 @@ python scripts/evaluate_analyst.py --check
 python scripts/benchmark_analyst_http.py
 ```
 
-The [automated suite](../scripts/evaluate_analyst.py) covers every integer capacity, 35 fact questions, 100 unsupported prompts in five contexts and ten invalid capacities. Review the [recorded outputs](../frontend/analyst-evaluation.json) and [raw HTTP timings](benchmarks/analyst-http.json). The suite keeps human review null. A passing fixture says nothing about a question outside its distribution. The original hosted [generation study](GENERATION_STUDY.md) remains a separate experiment.
+The [automated suite](../scripts/evaluate_analyst.py) covers every integer capacity, 35 fact questions, 100 unsupported prompts in five contexts and ten invalid capacities. Review the [recorded outputs](../frontend/analyst-evaluation.json), [local HTTP timings](benchmarks/analyst-http.json) and [public Space timings](benchmarks/analyst-hosted.json). The suite keeps human review null. A passing fixture says nothing about a question outside its distribution. The original hosted [generation study](GENERATION_STUDY.md) remains a separate experiment.

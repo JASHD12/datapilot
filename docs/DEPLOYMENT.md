@@ -1,8 +1,26 @@
 # Release the DataPilot operations analyst
 
-A single public Docker Space can serve the interface and the API on the same origin. This is the shortest path to a live analyst. The existing [Cloudflare Pages demo](https://jashdeep-datapilot.pages.dev) can point to that service once it passes the release checks. Its separate Research generation endpoint still uses a Cloudflare Workers AI binding.
+The [live analyst](https://jash700-datapilot-api.hf.space/) and its [API](https://jash700-datapilot-api.hf.space/docs) share one [public Docker Space](https://huggingface.co/spaces/Jash700/datapilot-api) on CPU Basic. The [older Cloudflare Pages demo](https://jashdeep-datapilot.pages.dev) is deployed independently. Its Research generation endpoint uses a Cloudflare Workers AI binding.
 
-**Check hosting eligibility before spending money.** [Hugging Face's hardware guidance](https://huggingface.co/docs/hub/spaces-overview#hardware-resources) lists no hourly charge for CPU Basic and requires a paid plan to create a new compute-backed Space. Prefer an eligible existing account or an existing dedicated public Docker Space. Stop before buying or upgrading anything. Keep any hosting fees and training costs together under the project's €30 total budget. A local package or an inactive deployment workflow does not establish that the service is live.
+## Verified Space release
+
+The [deployment run](https://github.com/JASHD12/datapilot/actions/runs/49676709508) packaged [GitHub revision `e3895d7`](https://github.com/JASHD12/datapilot/commit/e3895d71437394618b4d6aa10fbd5abea4574c16) as [Space revision `02636a1`](https://huggingface.co/spaces/Jash700/datapilot-api/commit/02636a1012bc170787f47da6a904a47deeb94f9c). It checked the release identity, a prediction, the 40-order queue, a citation and a refusal on the public host. The [readiness endpoint](https://jash700-datapilot-api.hf.space/ready) identifies the currently running release.
+
+The [hosted benchmark](benchmarks/analyst-hosted.json) records warm client timings including network travel. The [local run](benchmarks/analyst-http.json) uses the same five questions with different hardware, networking and request pacing. Neither run measures sustained throughput, wake time or uptime.
+
+To repeat the hosted check as the operator, first confirm the expected digest in the release manifest. Run once from the repository root with the Python dependencies installed. The command below targets the verified revision and writes a new file under `artifacts` to preserve the published measurements.
+
+```sh
+python scripts/benchmark_hosted_analyst.py \
+  --release-id f1606ab71bb7651b970ed41387972116046678f1ebfb26681bdcbf770ec7b2f7 \
+  --out artifacts/analyst-hosted.json
+```
+
+The client verifies the release before each 100-request series. It sends one request every 1.3 seconds, then pairs every 2.6 seconds. It stops early on throttling, overload or repeated failures. The script requires 100 responses per series, at most one error, median latency up to five seconds and p95 up to 15 seconds. Both series completed without errors.
+
+## Hosting requirements
+
+The verified release uses CPU Basic without a hardware upgrade. For a new Space, check account eligibility and [Hugging Face's hardware guidance](https://huggingface.co/docs/hub/spaces-overview#hardware-resources) before choosing a plan.
 
 ## Verify the candidate locally
 

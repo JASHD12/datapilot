@@ -6,7 +6,7 @@ The [v0.6 analyst](ANALYST.md) ships a constrained planning graph, six study too
 
 - Check the target commit in GitHub Actions. Verify both supported Python versions, the browser suite and the live Docker smoke check.
 - Use the [release checklist](DEPLOYMENT.md) for a dedicated public Space. Verify the release digest and the queue, refusal and citation requests on the public host before pointing Pages at it.
-- Treat real hosted latency, wake time and cost as unmeasured until observed. Keep the existing replays available.
+- Compare future releases with the [paced warm run on CPU Basic](benchmarks/analyst-hosted.json). Measure wake time and cost separately. Keep the existing replays available.
 
 ## Next experiments
 
