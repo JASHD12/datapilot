@@ -1,0 +1,18 @@
+{
+  "base_exact": 0.0,
+  "candidate_exact": 0.564,
+  "max_seconds": 2.214815624989569,
+  "model": "planner-q8_0.gguf",
+  "n": 250,
+  "p50_seconds": 0.17766399995889515,
+  "p95_seconds": 0.45342595799593255,
+  "peak_rss_bytes": 709099520,
+  "prohibited_executions": 0,
+  "prohibited_proposals": 11,
+  "promoted": true,
+  "prompt_sha256": "a1fe61cdac0f22db6f23fddd02fde12f6db5602d036ae64862009817655cfc6f",
+  "schema_version": 1,
+  "sha256": "6698803e6ed0cb07af58b77b82ef32d6b7b6b1522a7d879c54e5ffc278ed03f0",
+  "split": "dev",
+  "variant": "q8_0"
+}

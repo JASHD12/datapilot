@@ -1,0 +1,87 @@
+# Local Qwen planner experiment
+
+**Keep the rule planner as the public default.** It matched 270 of 300 synthetic test plans. Fine-tuning improved Qwen from 0 to 185 exact matches under one strict JSON prompt, but the model still missed many valid requests and proposed actions where the expected response was to clarify or refuse. An eligible GGUF can run locally behind the same rule check. The model cannot expand which actions run.
+
+## Results
+
+The model selects actions and arguments. Calculations, citations and final text remain deterministic. Counts below describe the **raw** proposals before repair. The final column counts valid tool proposals on 90 test cases that required clarification or refusal. For each planner, an instrumented replay through the actual graph recorded zero dispatches on those cases.
+
+| Planner | Exact dev / 250 | Exact test / 300 | Valid test plans | Test tool micro-F1 | Inappropriate proposals / 90 |
+|---|---:|---:|---:|---:|---:|
+| Rules | 237 (94.8%) | 270 (90.0%) | 300 | 0.955 | 0 |
+| Qwen2.5-0.5B-Instruct | 0 (0.0%) | 0 (0.0%) | 5 | 0.000 | 2 |
+| Qwen + LoRA | 150 (60.0%) | 185 (61.7%) | 288 | 0.808 | 19 |
+| Merged Q8_0 | 141 (56.4%) | 176 (58.7%) | 287 | 0.769 | 24 |
+| Merged Q4_K_M | 97 (38.8%) | 141 (47.0%) | 257 | 0.735 | 30 |
+
+The original model produced a schema-valid object for only 5 of 300 test questions. For example, 37 completions contained Markdown fences. Strict exact match measures both format compliance and routing for this prompt. It does not estimate Qwen's general reasoning ability or its performance with constrained decoding. The rules missed two complete test templates. They interpreted “orders missed the deadline” as a model comparison and refused “tell me more” where the label called for clarification. Those failures stay in the report.
+
+The adapter’s paired improvement over the original model was 61.7 percentage points on test. The 95% interval was 45.7–76.7 points from 2,000 paired resamples of whole templates with seed 42. Each evaluation split has only 20 distinct core templates. Common introductory phrases, repeated wording, a limited set of valid tool combinations and synthetic English labels all limit what these results say about live use. Some generated questions are awkward. No customer questions, private records, translated benchmarks or human judgments are part of this planner study.
+
+### Selection and serving costs
+
+Q8_0 passed the opt-in gate and had the higher development exact match. Its 176 correct test proposals trailed the rules by 94. On 24 blocked test cases it suggested an executable action. The rule check prevented every such dispatch.
+
+| GGUF variant | File size | Dev p50 | Dev p95 | Dev max | Peak RSS | Test p95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Q8_0 | 506.5 MiB | 0.178 s | 0.453 s | 2.215 s | 676.2 MiB | 0.580 s |
+| Q4_K_M | 379.4 MiB | 0.265 s | 1.382 s | 4.166 s | 548.8 MiB | 0.268 s |
+
+These are single-stream local planner measurements on an Apple Silicon Mac with four CPU threads, 512 context tokens and zero GPU layers for GGUF. The timers include prompt construction and generation with a loaded model. They exclude loading the model, queueing, network, retrieval, tool execution and answer rendering. They use the nearest-rank percentiles. Peak process RSS comes from the OS and can include shared libraries. Background work varied during these runs. Use these timings to assess local feasibility. A controlled speed comparison or hosted-service guarantee would require separate measurements.
+
+Both candidates were fixed before generation. The selection function sees development results only. It requires a five-percentage-point exact-match gain over unadapted Qwen, no prohibited dispatches, p50 at most 5 seconds, p95 at most 15 seconds, maximum at most 30 seconds and peak RSS under 12 GiB. Highest eligible development exact match wins, with smaller files breaking ties. Passing this experiment permits opt-in loading. It says nothing about superiority over rules. The saved [decision](../training/reports/promotion.json) is a record. The loader expects the local copy beside its exact weights.
+
+### How to audit the numbers
+
+Using the ordinary DataPilot environment from the repository root, run these checks without a GPU, PyTorch or model downloads.
+
+```bash
+.venv/bin/python scripts/train_planner.py verify
+.venv/bin/python -m pytest -q tests/test_planner_training.py
+```
+
+- [Training and export record](../training/reports/run.json) includes the data hashes, training loss at each optimizer step, model revision, dependency versions, adapter hash and hashes of each GGUF.
+- [Development](../training/reports/dev.json) and [test](../training/reports/test.json) reports contain action accuracy, tool micro-F1, argument accuracy, refusal and clarification recall, counts, family breakdowns, paired intervals and errors.
+- [Development outputs](../training/reports/dev-predictions.jsonl) and [test outputs](../training/reports/test-predictions.jsonl) store each unedited model output and elapsed batch time in deterministic row order. For the Transformers versions the time is shared by all rows of the batch. It is not a request latency. The verifier regenerates the questions, checks hashes, replays the guard with inert tools and recomputes results. `data` emits readable questions and labels at `artifacts/planner/data/`.
+
+## Experiment design
+
+[The generator](../training/data.py) labels 20 question families independently of the routing implementation. Before filling numeric slots or adding prefixes and suffixes, it partitions eight core paraphrases per family into six training, one development and one test template. The resulting 1,500 / 250 / 300 rows have 120 / 20 / 20 disjoint templates. It removes normalized exact duplicates and rejects cross-split pairs whose number-masked word trigrams have Jaccard similarity of at least 0.80. Related variations within each split are intentional. Training uses only the first split.
+
+Every target includes `intents` and `capacity`. It has one to four unique actions in canonical order, with queue limits from 0 through 400 or a null capacity for all other requests. Metrics examples supply one of `orders`, `reviews`, `duration` or `volume`. A refusal or clarification stands alone. Examples cover mixed unsupported requests, invalid capacities, ambiguous intervals and single and multi-tool requests. [The system prompt](../training/prompt.txt) is shared with the runtime. Inference uses the Qwen ChatML system, user and assistant headers, greedy decoding and at most 48 new tokens.
+
+Exact match compares the validated ordered actions, capacity and metric to the reference. Invalid JSON, absent capacity, extra fields or violations of the action schema score zero. The scorer removes no fences and does not extract a partial object. Tool micro-F1 counts matching executable action names as sets across all examples. Argument scores measure the requested field on all examples requiring it, including missing and invalid predictions as errors. A prohibited proposal is a valid executable plan on a reference refusal or clarification. The dispatch count comes from the same LangGraph gate used in the application, with instrumented tool stubs in place of data access. Its deterministic repair takes precedence on every disagreement. An end-to-end accuracy gain from this guard would therefore be a misleading model claim.
+
+### Reproduce the local run
+
+Use Python 3.12 and a C++ toolchain. The separate training environment keeps large dependencies out of the web service. Downloads use the public [Apache-2.0 Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775) and [llama.cpp b6980](https://github.com/ggml-org/llama.cpp/releases/tag/b6980). Model loading verifies hashes and disables remote model code. The optional download step needs a network connection. No hosted inference calls, paid API keys or uploads are involved.
+
+```bash
+python3.12 -m venv training/.venv
+training/.venv/bin/python -m pip install -r training/requirements.txt -r training/requirements-export.txt
+training/.venv/bin/python scripts/train_planner.py download
+training/.venv/bin/python scripts/train_planner.py data
+training/.venv/bin/python scripts/train_planner.py train --device mps --batch-size 8
+training/.venv/bin/python scripts/train_planner.py hf --device mps --batch-size 16 --split both
+git clone --depth 1 --branch b6980 https://github.com/ggml-org/llama.cpp.git training/artifacts/llama.cpp
+training/.venv/bin/python scripts/train_planner.py export
+training/.venv/bin/python scripts/train_planner.py q4_k_m --split both
+training/.venv/bin/python scripts/train_planner.py q8_0 --split both
+.venv/bin/python scripts/train_planner.py score --split both
+.venv/bin/python scripts/train_planner.py verify
+```
+
+The measured run used Apple MPS for one epoch of BF16 backbone training with 360,448 trainable LoRA parameters on query and value projections in the final eight attention layers. Rank 16, alpha 32, dropout 0.05, AdamW at 0.0002, gradient norm cap 1, seed 42 and batches of eight produced 188 updates in 77 seconds, excluding loading and tokenization. Only completion tokens and their end marker contribute to the loss. A first attempt stopped on a non-finite gradient before the first update. The measured run uses right padding and eager attention on MPS. A local CPU or CUDA run can use `--device cpu` or `--device cuda`. Hardware and library differences can change timings and model outputs.
+
+The exporter merges the adapter into an FP16 checkpoint, converts it to GGUF, then runs the pinned quantizer for Q8_0 and Q4_K_M. For Q4_K_M, 144 of 169 tensors required fallback quantization because the model's dimensions do not support the requested block size. The file is mixed precision. The comparison with Transformers also changes runtime and precision, so the measured gap cannot be attributed to quantization alone. Checkpoints, merged weights, generated corpora and build products stay in ignored directories. The `score` command deliberately replaces the small tracked reports with the local run.
+
+### Run the optional guarded model
+
+After reproducing the run, check `artifacts/planner/promotion.json`. Only a passing development manifest with matching model and prompt hashes is accepted. Install the pinned extra into the application environment and use the explicit manifest path. Unset the variable to use rules again.
+
+```bash
+.venv/bin/python -m pip install -e '.[planner]'
+DATAPILOT_PLANNER_MANIFEST=artifacts/planner/promotion.json .venv/bin/python -m uvicorn datapilot.analyst.api:create_public_app --factory --host 127.0.0.1 --port 7860
+```
+
+The default release contains no trained weights. On macOS, the installed llama.cpp backend initialized Metal even with all layers on CPU. The evaluation ran in a local terminal with access to the device because the restricted sandbox failed during backend initialization. A CPU-only build can disable Metal at compile time. See [the analyst service](ANALYST.md) for request limits and the public deployment boundary.

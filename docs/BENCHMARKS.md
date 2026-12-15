@@ -2,7 +2,7 @@
 
 Measured on **11 November 2026** using the full eligible delivered-order cohort from the [Olist public dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). These are historical offline results, not production results or customer savings. No raw dataset is committed to this repository.
 
-The first benchmark identifies a useful failure: **the fixed random forest does not outperform the simpler baselines on this holdout**. It remains the predeclared demonstration model; these results do not justify promoting it to a production model. The synthetic demonstration is useful for checking the workflow but cannot substitute for these real-data measurements.
+The first benchmark identifies a useful failure: **the fixed random forest does not outperform the simpler baselines on this holdout**. It remains an offline comparison. The browser and public API use predeclared logistic and ridge exports for transparent inference. See the [capacity analysis](ANALYST.md). The synthetic demonstration is useful for checking the workflow but cannot substitute for these real-data measurements.
 
 ## Data and evaluation
 

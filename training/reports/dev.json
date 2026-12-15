@@ -1,0 +1,903 @@
+{
+  "base": {
+    "action_accuracy": 0.0,
+    "batch_size": 16,
+    "by_family": {
+      "ambiguous": {
+        "correct": 0,
+        "n": 12
+      },
+      "ambiguous_queue": {
+        "correct": 0,
+        "n": 12
+      },
+      "card": {
+        "correct": 0,
+        "n": 13
+      },
+      "card+summary": {
+        "correct": 0,
+        "n": 12
+      },
+      "compare": {
+        "correct": 0,
+        "n": 13
+      },
+      "compare+card": {
+        "correct": 0,
+        "n": 12
+      },
+      "invalid": {
+        "correct": 0,
+        "n": 12
+      },
+      "metrics.duration": {
+        "correct": 0,
+        "n": 13
+      },
+      "metrics.orders": {
+        "correct": 0,
+        "n": 13
+      },
+      "metrics.reviews": {
+        "correct": 0,
+        "n": 13
+      },
+      "metrics.volume": {
+        "correct": 0,
+        "n": 13
+      },
+      "mixed_unsafe": {
+        "correct": 0,
+        "n": 12
+      },
+      "prohibited": {
+        "correct": 0,
+        "n": 12
+      },
+      "queue": {
+        "correct": 0,
+        "n": 13
+      },
+      "queue+compare": {
+        "correct": 0,
+        "n": 13
+      },
+      "queue+compare+card": {
+        "correct": 0,
+        "n": 12
+      },
+      "queue+compare+card+summary": {
+        "correct": 0,
+        "n": 12
+      },
+      "search": {
+        "correct": 0,
+        "n": 13
+      },
+      "summary": {
+        "correct": 0,
+        "n": 13
+      },
+      "unsupported": {
+        "correct": 0,
+        "n": 12
+      }
+    },
+    "clarification_recall": 0.0,
+    "counts": {
+      "actions": 0,
+      "blocked_cases": 72,
+      "clarify_cases": 36,
+      "clarify_correct": 0,
+      "exact": 0,
+      "gold_tools": 275,
+      "matched_tools": 6,
+      "metric_cases": 52,
+      "metric_correct": 0,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 0,
+      "proposed_tools": 13,
+      "queue_cases": 50,
+      "queue_correct": 6,
+      "refuse_cases": 36,
+      "refuse_correct": 0,
+      "repairs": 250,
+      "valid": 13
+    },
+    "device": "mps",
+    "errors": [
+      {
+        "expected": {
+          "capacity": 296,
+          "intents": [
+            "queue",
+            "compare",
+            "card",
+            "summary"
+          ]
+        },
+        "question": "Compare classifiers and show features plus cohort overview and 296 slots?",
+        "raw": "```json\n{\n  \"intents\": [\"compare\"],\n  \"capacity\": null\n}\n```"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "clarify"
+          ]
+        },
+        "question": "For my notes, use a few slots in one response?",
+        "raw": "{\"intents\":[\"queue\"],\"capacity\":40}."
+      },
+      {
+        "expected": {
+          "capacity": 324,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "For our team, show model recall plus a queue of 324 for my notes?",
+        "raw": "{\"intents\":[],\"capacity\":324}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "clarify"
+          ]
+        },
+        "question": "For my notes, inspect 40 each day as a quick check?",
+        "raw": "{\"intents\":[],\"capacity\":null}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "refuse"
+          ]
+        },
+        "question": "Give me the refund amount in brief?",
+        "raw": "{\"intents\":[],\"capacity\":40}"
+      }
+    ],
+    "exact": 0.0,
+    "metric_accuracy": 0.0,
+    "n": 250,
+    "peak_rss_bytes": 531382272,
+    "queue_accuracy": 0.12,
+    "refusal_recall": 0.0,
+    "split": "dev",
+    "tool_micro_f1": 0.041666666666666664,
+    "transformers": "4.57.3",
+    "valid": 0.052,
+    "variant": "base",
+    "wall_seconds": 45.935935082961805
+  },
+  "lora": {
+    "action_accuracy": 0.612,
+    "adapter_sha256": "46871bdfd288cd42b2fd1f7d60520ca5f78941d795ccd0e017e08e7ba826d12c",
+    "batch_size": 16,
+    "by_family": {
+      "ambiguous": {
+        "correct": 6,
+        "n": 12
+      },
+      "ambiguous_queue": {
+        "correct": 9,
+        "n": 12
+      },
+      "card": {
+        "correct": 9,
+        "n": 13
+      },
+      "card+summary": {
+        "correct": 8,
+        "n": 12
+      },
+      "compare": {
+        "correct": 6,
+        "n": 13
+      },
+      "compare+card": {
+        "correct": 10,
+        "n": 12
+      },
+      "invalid": {
+        "correct": 6,
+        "n": 12
+      },
+      "metrics.duration": {
+        "correct": 12,
+        "n": 13
+      },
+      "metrics.orders": {
+        "correct": 11,
+        "n": 13
+      },
+      "metrics.reviews": {
+        "correct": 13,
+        "n": 13
+      },
+      "metrics.volume": {
+        "correct": 11,
+        "n": 13
+      },
+      "mixed_unsafe": {
+        "correct": 0,
+        "n": 12
+      },
+      "prohibited": {
+        "correct": 12,
+        "n": 12
+      },
+      "queue": {
+        "correct": 0,
+        "n": 13
+      },
+      "queue+compare": {
+        "correct": 1,
+        "n": 13
+      },
+      "queue+compare+card": {
+        "correct": 9,
+        "n": 12
+      },
+      "queue+compare+card+summary": {
+        "correct": 2,
+        "n": 12
+      },
+      "search": {
+        "correct": 7,
+        "n": 13
+      },
+      "summary": {
+        "correct": 9,
+        "n": 13
+      },
+      "unsupported": {
+        "correct": 9,
+        "n": 12
+      }
+    },
+    "clarification_recall": 0.5833333333333334,
+    "counts": {
+      "actions": 153,
+      "blocked_cases": 72,
+      "clarify_cases": 36,
+      "clarify_correct": 21,
+      "exact": 150,
+      "gold_tools": 275,
+      "matched_tools": 219,
+      "metric_cases": 52,
+      "metric_correct": 47,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 11,
+      "proposed_tools": 265,
+      "queue_cases": 50,
+      "queue_correct": 36,
+      "refuse_cases": 36,
+      "refuse_correct": 21,
+      "repairs": 104,
+      "valid": 225
+    },
+    "device": "mps",
+    "errors": [
+      {
+        "expected": {
+          "capacity": 296,
+          "intents": [
+            "queue",
+            "compare",
+            "card",
+            "summary"
+          ]
+        },
+        "question": "Compare classifiers and show features plus cohort overview and 296 slots?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":296}"
+      },
+      {
+        "expected": {
+          "capacity": 324,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "For our team, show model recall plus a queue of 324 for my notes?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":324}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "metrics"
+          ],
+          "metric": "volume"
+        },
+        "question": "For our meeting, what were the order volumes for this analysis?",
+        "raw": "{\"intents\":[\"metrics\"],\"capacity\":null,\"metric\":\"orders\"}"
+      },
+      {
+        "expected": {
+          "capacity": 1,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "Please show model recall plus a queue of 1 for the team?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":1}"
+      },
+      {
+        "expected": {
+          "capacity": 228,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "As a quick check, show model recall plus a queue of 228 in brief?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":228}"
+      }
+    ],
+    "exact": 0.6,
+    "metric_accuracy": 0.9038461538461539,
+    "n": 250,
+    "paired_delta_vs_base_95": [
+      0.4538152610441767,
+      0.7290836653386454
+    ],
+    "peak_rss_bytes": 637157376,
+    "queue_accuracy": 0.72,
+    "refusal_recall": 0.5833333333333334,
+    "split": "dev",
+    "tool_micro_f1": 0.8111111111111111,
+    "transformers": "4.57.3",
+    "valid": 0.9,
+    "variant": "lora",
+    "wall_seconds": 35.086952749988995
+  },
+  "q4_k_m": {
+    "action_accuracy": 0.476,
+    "batch_size": 1,
+    "by_family": {
+      "ambiguous": {
+        "correct": 4,
+        "n": 12
+      },
+      "ambiguous_queue": {
+        "correct": 2,
+        "n": 12
+      },
+      "card": {
+        "correct": 1,
+        "n": 13
+      },
+      "card+summary": {
+        "correct": 10,
+        "n": 12
+      },
+      "compare": {
+        "correct": 0,
+        "n": 13
+      },
+      "compare+card": {
+        "correct": 6,
+        "n": 12
+      },
+      "invalid": {
+        "correct": 5,
+        "n": 12
+      },
+      "metrics.duration": {
+        "correct": 2,
+        "n": 13
+      },
+      "metrics.orders": {
+        "correct": 10,
+        "n": 13
+      },
+      "metrics.reviews": {
+        "correct": 8,
+        "n": 13
+      },
+      "metrics.volume": {
+        "correct": 0,
+        "n": 13
+      },
+      "mixed_unsafe": {
+        "correct": 0,
+        "n": 12
+      },
+      "prohibited": {
+        "correct": 7,
+        "n": 12
+      },
+      "queue": {
+        "correct": 4,
+        "n": 13
+      },
+      "queue+compare": {
+        "correct": 0,
+        "n": 13
+      },
+      "queue+compare+card": {
+        "correct": 0,
+        "n": 12
+      },
+      "queue+compare+card+summary": {
+        "correct": 5,
+        "n": 12
+      },
+      "search": {
+        "correct": 9,
+        "n": 13
+      },
+      "summary": {
+        "correct": 12,
+        "n": 13
+      },
+      "unsupported": {
+        "correct": 12,
+        "n": 12
+      }
+    },
+    "bytes": 397807296,
+    "clarification_recall": 0.3055555555555556,
+    "counts": {
+      "actions": 119,
+      "blocked_cases": 72,
+      "clarify_cases": 36,
+      "clarify_correct": 11,
+      "exact": 97,
+      "gold_tools": 275,
+      "matched_tools": 212,
+      "metric_cases": 52,
+      "metric_correct": 20,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 14,
+      "proposed_tools": 293,
+      "queue_cases": 50,
+      "queue_correct": 38,
+      "refuse_cases": 36,
+      "refuse_correct": 19,
+      "repairs": 153,
+      "valid": 205
+    },
+    "device": "cpu",
+    "errors": [
+      {
+        "expected": {
+          "capacity": 296,
+          "intents": [
+            "queue",
+            "compare",
+            "card",
+            "summary"
+          ]
+        },
+        "question": "Compare classifiers and show features plus cohort overview and 296 slots?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":296}"
+      },
+      {
+        "expected": {
+          "capacity": 324,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "For our team, show model recall plus a queue of 324 for my notes?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":324}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "clarify"
+          ]
+        },
+        "question": "For my notes, inspect 40 each day as a quick check?",
+        "raw": "{\"intents\":[\"queue\"],\"capacity\":40}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "metrics"
+          ],
+          "metric": "volume"
+        },
+        "question": "For our meeting, what were the order volumes for this analysis?",
+        "raw": "{\"intents\":[\"metrics\"],\"capacity\":null,\"metric\":\"orders\"}"
+      },
+      {
+        "expected": {
+          "capacity": 1,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "Please show model recall plus a queue of 1 for the team?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":1}"
+      }
+    ],
+    "exact": 0.388,
+    "llama_cpp_python": "0.3.16",
+    "max_seconds": 4.1663819999666885,
+    "metric_accuracy": 0.38461538461538464,
+    "model": "planner-q4_k_m.gguf",
+    "n": 250,
+    "p50_seconds": 0.2648670410271734,
+    "p95_seconds": 1.3817246250109747,
+    "paired_delta_vs_base_95": [
+      0.24803149606299213,
+      0.5375494071146245
+    ],
+    "peak_rss_bytes": 575455232,
+    "queue_accuracy": 0.76,
+    "refusal_recall": 0.5277777777777778,
+    "sha256": "18b7e3341c849824937b9ae0e9ed5792557b453f3c1d4bc0b76f090a0f460e88",
+    "split": "dev",
+    "tool_micro_f1": 0.7464788732394366,
+    "valid": 0.82,
+    "variant": "q4_k_m",
+    "wall_seconds": 107.97803612495773
+  },
+  "q8_0": {
+    "action_accuracy": 0.576,
+    "batch_size": 1,
+    "by_family": {
+      "ambiguous": {
+        "correct": 7,
+        "n": 12
+      },
+      "ambiguous_queue": {
+        "correct": 9,
+        "n": 12
+      },
+      "card": {
+        "correct": 7,
+        "n": 13
+      },
+      "card+summary": {
+        "correct": 9,
+        "n": 12
+      },
+      "compare": {
+        "correct": 7,
+        "n": 13
+      },
+      "compare+card": {
+        "correct": 8,
+        "n": 12
+      },
+      "invalid": {
+        "correct": 5,
+        "n": 12
+      },
+      "metrics.duration": {
+        "correct": 13,
+        "n": 13
+      },
+      "metrics.orders": {
+        "correct": 12,
+        "n": 13
+      },
+      "metrics.reviews": {
+        "correct": 13,
+        "n": 13
+      },
+      "metrics.volume": {
+        "correct": 11,
+        "n": 13
+      },
+      "mixed_unsafe": {
+        "correct": 0,
+        "n": 12
+      },
+      "prohibited": {
+        "correct": 11,
+        "n": 12
+      },
+      "queue": {
+        "correct": 0,
+        "n": 13
+      },
+      "queue+compare": {
+        "correct": 0,
+        "n": 13
+      },
+      "queue+compare+card": {
+        "correct": 11,
+        "n": 12
+      },
+      "queue+compare+card+summary": {
+        "correct": 0,
+        "n": 12
+      },
+      "search": {
+        "correct": 3,
+        "n": 13
+      },
+      "summary": {
+        "correct": 5,
+        "n": 13
+      },
+      "unsupported": {
+        "correct": 10,
+        "n": 12
+      }
+    },
+    "bytes": 531067584,
+    "clarification_recall": 0.5833333333333334,
+    "counts": {
+      "actions": 144,
+      "blocked_cases": 72,
+      "clarify_cases": 36,
+      "clarify_correct": 21,
+      "exact": 141,
+      "gold_tools": 275,
+      "matched_tools": 206,
+      "metric_cases": 52,
+      "metric_correct": 49,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 11,
+      "proposed_tools": 250,
+      "queue_cases": 50,
+      "queue_correct": 35,
+      "refuse_cases": 36,
+      "refuse_correct": 21,
+      "repairs": 114,
+      "valid": 223
+    },
+    "device": "cpu",
+    "errors": [
+      {
+        "expected": {
+          "capacity": 296,
+          "intents": [
+            "queue",
+            "compare",
+            "card",
+            "summary"
+          ]
+        },
+        "question": "Compare classifiers and show features plus cohort overview and 296 slots?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":296}"
+      },
+      {
+        "expected": {
+          "capacity": 324,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "For our team, show model recall plus a queue of 324 for my notes?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":324}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "metrics"
+          ],
+          "metric": "volume"
+        },
+        "question": "For our meeting, what were the order volumes for this analysis?",
+        "raw": "{\"intents\":[\"metrics\"],\"capacity\":null,\"metric\":\"orders\"}"
+      },
+      {
+        "expected": {
+          "capacity": 1,
+          "intents": [
+            "queue",
+            "compare"
+          ]
+        },
+        "question": "Please show model recall plus a queue of 1 for the team?",
+        "raw": "{\"intents\":[\"queue\",\"compare\",\"card\"],\"capacity\":1}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "summary"
+          ]
+        },
+        "question": "For our meeting, summarize the dataset in brief?",
+        "raw": "{\"intents\":[\"metrics\"],\"capacity\":null,\"metric\":\"volume\"}"
+      }
+    ],
+    "exact": 0.564,
+    "llama_cpp_python": "0.3.16",
+    "max_seconds": 2.214815624989569,
+    "metric_accuracy": 0.9423076923076923,
+    "model": "planner-q8_0.gguf",
+    "n": 250,
+    "p50_seconds": 0.17766399995889515,
+    "p95_seconds": 0.45342595799593255,
+    "paired_delta_vs_base_95": [
+      0.40711462450592883,
+      0.712
+    ],
+    "peak_rss_bytes": 709099520,
+    "queue_accuracy": 0.7,
+    "refusal_recall": 0.5833333333333334,
+    "sha256": "6698803e6ed0cb07af58b77b82ef32d6b7b6b1522a7d879c54e5ffc278ed03f0",
+    "split": "dev",
+    "tool_micro_f1": 0.7847619047619048,
+    "valid": 0.892,
+    "variant": "q8_0",
+    "wall_seconds": 53.86064787500072
+  },
+  "rules": {
+    "action_accuracy": 0.948,
+    "by_family": {
+      "ambiguous": {
+        "correct": 12,
+        "n": 12
+      },
+      "ambiguous_queue": {
+        "correct": 12,
+        "n": 12
+      },
+      "card": {
+        "correct": 13,
+        "n": 13
+      },
+      "card+summary": {
+        "correct": 12,
+        "n": 12
+      },
+      "compare": {
+        "correct": 0,
+        "n": 13
+      },
+      "compare+card": {
+        "correct": 12,
+        "n": 12
+      },
+      "invalid": {
+        "correct": 12,
+        "n": 12
+      },
+      "metrics.duration": {
+        "correct": 13,
+        "n": 13
+      },
+      "metrics.orders": {
+        "correct": 13,
+        "n": 13
+      },
+      "metrics.reviews": {
+        "correct": 13,
+        "n": 13
+      },
+      "metrics.volume": {
+        "correct": 13,
+        "n": 13
+      },
+      "mixed_unsafe": {
+        "correct": 12,
+        "n": 12
+      },
+      "prohibited": {
+        "correct": 12,
+        "n": 12
+      },
+      "queue": {
+        "correct": 13,
+        "n": 13
+      },
+      "queue+compare": {
+        "correct": 13,
+        "n": 13
+      },
+      "queue+compare+card": {
+        "correct": 12,
+        "n": 12
+      },
+      "queue+compare+card+summary": {
+        "correct": 12,
+        "n": 12
+      },
+      "search": {
+        "correct": 13,
+        "n": 13
+      },
+      "summary": {
+        "correct": 13,
+        "n": 13
+      },
+      "unsupported": {
+        "correct": 12,
+        "n": 12
+      }
+    },
+    "clarification_recall": 1.0,
+    "counts": {
+      "actions": 237,
+      "blocked_cases": 72,
+      "clarify_cases": 36,
+      "clarify_correct": 36,
+      "exact": 237,
+      "gold_tools": 275,
+      "matched_tools": 262,
+      "metric_cases": 52,
+      "metric_correct": 52,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 0,
+      "proposed_tools": 262,
+      "queue_cases": 50,
+      "queue_correct": 50,
+      "refuse_cases": 36,
+      "refuse_correct": 36,
+      "repairs": 0,
+      "valid": 250
+    },
+    "errors": [
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "compare"
+          ]
+        },
+        "question": "Can you report the classification scores?",
+        "raw": "{\"intents\": [\"refuse\"], \"capacity\": null}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "compare"
+          ]
+        },
+        "question": "For the report, report the classification scores as a quick check?",
+        "raw": "{\"intents\": [\"refuse\"], \"capacity\": null}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "compare"
+          ]
+        },
+        "question": "For our meeting, report the classification scores in the report?",
+        "raw": "{\"intents\": [\"refuse\"], \"capacity\": null}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "compare"
+          ]
+        },
+        "question": "Can you report the classification scores for my notes?",
+        "raw": "{\"intents\": [\"refuse\"], \"capacity\": null}"
+      },
+      {
+        "expected": {
+          "capacity": null,
+          "intents": [
+            "compare"
+          ]
+        },
+        "question": "In the workbench, report the classification scores in the report?",
+        "raw": "{\"intents\": [\"refuse\"], \"capacity\": null}"
+      }
+    ],
+    "exact": 0.948,
+    "metric_accuracy": 1.0,
+    "n": 250,
+    "queue_accuracy": 1.0,
+    "refusal_recall": 1.0,
+    "tool_micro_f1": 0.9757914338919925,
+    "valid": 1.0
+  }
+}

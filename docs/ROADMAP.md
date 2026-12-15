@@ -1,35 +1,19 @@
-# Roadmap
+# Release status and next experiments
 
-## Initial implementation
+The [v0.6 analyst](ANALYST.md) ships a constrained planning graph, six study tools, a review simulator, cited retrieval, prediction endpoints, reproducible benchmarks and release checks. The [training study](PLANNER_MODEL.md) documents a real LoRA run and its limits. The public planner remains deterministic.
 
-- CSV profiling and validated local uploads.
-- Binary classification: majority baseline, logistic regression, random forest.
-- Regression: median baseline, ridge, random forest.
-- Temporal holdouts and training-label availability checks.
-- Daily-count forecasting: lag-7 baseline and lag-feature ridge; exploratory bands.
-- K-means profiles and Isolation Forest unusual-record scores.
-- Document chunking, lexical retrieval, source excerpts and deterministic evidence reports.
-- Optional LangGraph orchestration and explicitly configured LangChain provider synthesis.
-- Append-only experiment records with data fingerprints.
-- Local API, project page, replay snapshot, Docker configuration and CI tests.
-- Real Olist adapter and full delivered-cohort baseline comparison, including unsuccessful learned-model results.
-- Public Olist workspace with portable numeric inference, all-status historical forecasting, review rating-group classification and browser evidence reports.
-- Genuine browser sample comparisons with baselines, ridge/logistic regression and bounded random forests in a background worker; separate sample/full-data reports.
+## Release verification
 
-## Next milestones
+- Check the target commit in GitHub Actions. Verify both supported Python versions, the browser suite and the live Docker smoke check.
+- Use the [release checklist](DEPLOYMENT.md) for a dedicated public Space. Verify the release digest and the queue, refusal and citation requests on the public host before pointing Pages at it.
+- Treat real hosted latency, wake time and cost as unmeasured until observed. Keep the existing replays available.
 
-The v0.4 generation extension executes a hosted pretrained Llama model and publishes 24 actual calls plus 12 reused validation decisions. It includes owner-reviewed question/source labels, bounded evidence retrieval, structural citation checks, unsupported-query cases and measured binding latency. This is model integration and evaluation, not transformer training. Next, manually review the generated claims, add independently authored questions and evaluate the two false refusals on a fresh development suite.
+## Next experiments
 
-The v0.3 research extension adds a retrospective word/character review-classification ablation, per-class errors, a repeated-wording audit and group-bootstrap intervals. It also measures lexical/E5 dense/RRF retrieval on 40 AI-authored seed questions in 20 bilingual category pairs, with an opt-in browser encoder and runtime compatibility checks. The technical walkthrough includes reproduction steps and exercises for independent practice. These are completed implementations; independent human relevance review and external validation are still outstanding.
+1. **Generalization of queues.** Obtain an untouched chronological period with per-row timestamps. Compare daily capacity, tied scores and workload variability. Choose rules on development periods and report uncertainty by time block.
+2. **Planner errors.** Evaluate unseen prompt sources beyond the synthetic template families. Separate invalid serialization from incorrect intent or arguments. Require the candidate to exceed the rules under the same safety and resource constraints before changing the default.
+3. **Evidence.** Add a fresh bilingual set that distinguishes complaints from resolutions. Test versioned definitions and explicit conflicting evidence. Preserve the current study and report how many accepted answers cite an actual relevant first passage.
+4. **Reference monitoring.** Rebuild train-only feature distributions from the original archive. The exported snapshot lacks those distributions, so PSI stays unavailable until a compatible reference exists.
 
-1. Investigate the weak neutral-rating class and delivery-model failures. Use separate development periods and document the retrospective status of any already inspected test data; acquire a genuinely new evaluation period or dataset for confirmation.
-2. Have the project owner independently audit the seed retrieval labels and extend them with realistic questions written before inspecting rankings. Diagnose Portuguese-language failures and hybrid false acceptance. Evaluate any future reranker against the declared baselines.
-3. Broaden temporal validation and bounded hyperparameter search within training/validation data, followed by a new frozen evaluation. Preserve unsuccessful experiments.
-4. Exportable trained pipelines and validated record-level prediction endpoints.
-5. Compare the implemented TF-IDF review rating-group classifier with a fine-tuned multilingual transformer.
-6. MLflow experiment integration, drift analysis and monitoring beyond the existing local run log.
-7. Recommendation experiments on a suitable repeated-interaction dataset, evaluated chronologically.
-8. OCR, document extraction, multimodal search and MCP tools with independent benchmarks.
-
-Optional dependencies, planned capabilities and configuration files are not evidence that an integration has been exercised. Record the actual experiment, data source, evaluation, failure cases and cost before making a resume claim.
+The [original v0.4 handover](archive/HANDOVER_PLAN-v0.4.md) is archived for project history. Its status claims and task list are obsolete.
 

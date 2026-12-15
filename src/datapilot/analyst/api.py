@@ -18,7 +18,7 @@ from slowapi import Limiter
 
 from .. import __version__
 from ..serving.settings import ServingSettings
-from .engine import Engine
+from .engine import Engine, LocalPlanner
 from .tools import Study
 
 EXAMPLES = [
@@ -54,7 +54,14 @@ class Analyst:
     def __init__(self, frontend: Path):
         models = os.environ.get("DATAPILOT_RETRIEVAL_DIR")
         self.study = Study(frontend, Path(models) if models else None)
-        self.engine = Engine(self.study)
+        manifest = os.environ.get("DATAPILOT_PLANNER_MANIFEST")
+        self.model_version = MODEL_VERSION
+        if manifest:
+            planner = LocalPlanner(Path(manifest), frontend.parent / "training" / "prompt.txt")
+            self.engine = Engine(self.study, planner)
+            self.model_version = planner.version
+        else:
+            self.engine = Engine(self.study)
         self.slots = threading.BoundedSemaphore(2)
         self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="analyst")
         self.ready = True
@@ -63,7 +70,7 @@ class Analyst:
     def version(self) -> dict:
         return {
             "version": __version__,
-            "model_version": MODEL_VERSION,
+            "model_version": self.model_version,
             "retrieval": self.study.method,
             "passages": len(self.study.index.passages),
             "tool_schema": "v1",
@@ -77,7 +84,7 @@ class Analyst:
         return {
             **result,
             "request_id": request_id,
-            "model_version": MODEL_VERSION,
+            "model_version": self.model_version,
             "estimated_cost_eur": 0.0,
             "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
             "timings": {"total_ms": round((time.monotonic() - started) * 1000, 3)},
@@ -126,7 +133,7 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
                     "facts": [],
                     "citations": [],
                     "tools": [],
-                    "model_version": MODEL_VERSION,
+                    "model_version": analyst.model_version,
                     "timings": {},
                     "estimated_cost_eur": None,
                 },

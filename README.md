@@ -1,99 +1,90 @@
-# DataPilot
+# DataPilot · Delivery operations analyst
 
-[![CI](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml/badge.svg)](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml) ![License](https://img.shields.io/badge/license-MIT-blue) ![Python](https://img.shields.io/badge/python-3.11%20|%203.12-informational)
+[![CI](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml/badge.svg)](https://github.com/JASHD12/datapilot/actions/workflows/ci.yml) · [Walkthrough](docs/WALKTHROUGH.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/ANALYST.md) · [Planner training](docs/PLANNER_MODEL.md) · [Deployment](docs/DEPLOYMENT.md)
 
-A reusable workbench for data exploration, evaluated machine learning and answers with visible evidence. Built by Jashdeep Singh.
+**If a team can review only 40 orders, which 40 should it choose?** In a historical sample of 400 Olist orders, reviewing the shortest delivery promises surfaced **6 of 11** late deliveries. Ranking by the trained logistic model surfaced **1 of 11**. DataPilot lets you change the capacity, check the calculation and compare it with the full historical holdout.
 
-[Live Olist demo](https://jashdeep-datapilot.pages.dev) · [Source repository](https://github.com/JASHD12/datapilot) · [Implementation](docs/ARCHITECTURE.md) · [Real-data benchmark](docs/BENCHMARKS.md) · [Deployment](docs/DEPLOYMENT.md)
+![Local DataPilot session showing one late order found by the logistic ranking and six by shortest promise at capacity 40](docs/images/analyst-desktop.png)
 
-The public workspace uses **real historical Olist data**: delivery models on 96,470 eligible delivered orders, a separate all-status order-count forecast, and text analysis of 40,423 reviews. Visitors can train a small comparison, enter an order for live browser inference, search source evidence and generate a combined report without an API key. Full-data evaluations are saved offline results; arbitrary CSV uploads and full-data training run in the local Python application. The synthetic fixture remains available for local testing.
+[Mobile queue view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [Existing Pages site](https://jashdeep-datapilot.pages.dev) · [Raw evaluation](frontend/analyst-evaluation.json)
 
-**Run sample comparison** performs genuine browser training on 1,600 historical orders and evaluates on 400 later orders. It compares median/majority baselines, ridge/logistic regression and a 24-tree random forest in a background worker. These sample metrics are displayed separately from the recorded full-data benchmark. Public targets are fixed to delivery duration and late delivery; arbitrary target selection remains a local workflow.
+The screenshot shows the local API. A deployed site identifies its active backend in the header. Saved replays are labeled and work without a running model server.
 
-The combined operational report remains deterministic and source-linked. **Research → Grounded generation** adds actual Llama 3.1 8B generation with retrieved evidence, source labels and an inspectable evaluation. Live questions are processed by Cloudflare within a shared free allowance; saved results remain available if that allowance is exhausted.
+## What to try
 
-## Research studies
+| Ask | Inspect |
+|---|---|
+| What happens if we review 40 orders? | Change the slider to 20 or 80. Check hits, missed orders and the uniform random expectation. |
+| Compare the delivery models. | The full chronological holdout contains 19,294 orders. Logistic regression caught 587 of 674 late deliveries and generated 11,188 false alarms. |
+| Which public data source and redistribution license does this workspace use? | Inspect the top passage and its source. Compare BM25, multilingual E5, rank fusion and reranking in Evaluations. |
+| What is the refund policy? | Verify the refusal and empty tool trace. The historical data contains no authority for a refund policy. |
 
-The **Research** view connects measured results to the decisions behind them:
-
-- [Review classification under repeated wording](docs/REVIEW_STUDY.md): chronological training/validation/test partitions, a fixed word/character TF-IDF ablation, validation-only selection, per-class errors, a duplicate-text robustness subset and paired group-bootstrap intervals. The study is retrospective and preserves the original benchmark.
-- [Multilingual retrieval](docs/RETRIEVAL_STUDY.md): compare lexical TF-IDF, pretrained multilingual E5 embeddings and reciprocal-rank fusion. Inspect judged questions, ranking errors and abstention, then try an optional browser query encoder. The seed relevance labels were authored with AI assistance and still require independent human review.
-- [Grounded language generation](docs/GENERATION_STUDY.md): 24 actual hosted model calls across 12 questions, comparing plain answers, retrieved evidence and a citation gate. The owner reviewed question labels and sources; generated-answer correctness still awaits human review. All raw outputs, failures and timings are inspectable.
-- [Technical walkthrough and practice guide](docs/WALKTHROUGH.md): follow an example through the code, reproduce checks and work through changes you can explain in an interview.
-
-Saved experiment tables require no model download. Live semantic search is opt-in: it downloads a substantial pretrained model/runtime once, then computes query embeddings on the visitor's device. It uses no embedding API or paid inference service. Device resources and third-party asset availability can limit that optional feature; ordinary source search remains available.
+The full study covers 96,470 eligible deliveries. The queue is a separate, evenly spaced sample of the holdout. These comparisons cannot establish prevented delays, current performance or financial impact.
 
 ## Run locally
 
-Requires Python 3.11 or newer.
+Use Python 3.12 from a repository checkout. The first setup uses the checked-in study, a deterministic planner and BM25. No API key, account or model download is needed for this path.
 
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -e '.[dev]'
-datapilot serve
+python -m pip install -e '.[dev]'
+python -m uvicorn datapilot.analyst.api:create_public_app --factory --host 127.0.0.1 --port 8000
 ```
 
-For the exact development dependency versions, use `pip install -r requirements.lock` followed by `pip install --no-deps -e .`. The lock records the Python 3.12 environment used for the initial verification; the declared package range supports Python 3.11 and newer.
-
-Open http://127.0.0.1:8000. API documentation: http://127.0.0.1:8000/docs.
+Open [the analyst](http://127.0.0.1:8000), [evaluation viewer](http://127.0.0.1:8000/#evaluations) or [API documentation](http://127.0.0.1:8000/docs). For the measured multilingual search, stop the first server and run the following in the same environment. The two ONNX models and tokenizers are downloaded once and verified by SHA-256.
 
 ```bash
-pytest
-python scripts/build_demo.py
-python scripts/build_public.py --check
-python scripts/check_research.py
-node scripts/test_browser_training.mjs
+python -m pip install -r requirements-semantic.lock
+python scripts/benchmark_analyst_retrieval.py --download-models-only
+DATAPILOT_RETRIEVAL_DIR=artifacts python -m uvicorn datapilot.analyst.api:create_public_app --factory --host 127.0.0.1 --port 8000
 ```
-
-Optional LangChain/LangGraph and model-provider integration:
 
 ```bash
-pip install -e '.[ai]'
-export DATAPILOT_ENABLE_LLM=1
-export DATAPILOT_MODEL='openai:your-model-name'
-export OPENAI_API_KEY='your-own-key'
-datapilot serve
+curl -sS http://127.0.0.1:8000/v1/analyst/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What happens if we review 40 orders?"}'
 ```
 
-Provider calls may incur charges and send selected evidence to the configured provider. No provider calls occur in the default mode. The `.env.example` file documents variables; environment files are not loaded automatically.
+The [public image](Dockerfile) runs as a non-root user on port 7860 with prediction logging off. `docker compose up --build datapilot` exposes it locally on port 8000. For the single-user CSV and document workbench, run `datapilot serve` instead. Keep that application on loopback. Its uploads and optional provider integrations are isolated from the public analyst.
 
-To reproduce the dense-retrieval experiment locally, install `pip install -e '.[semantic]'` and follow [the retrieval study](docs/RETRIEVAL_STUDY.md). `requirements-semantic.lock` pins the measured optional environment on top of the base lock. Its pretrained model is downloaded separately with a pinned revision; no remote model code is executed. The ordinary application and offline integrity checks do not require the semantic extra.
+## What the experiments found
 
-## Product
+| Study | Measured result | Decision |
+|---|---|---|
+| [Order-time models](docs/BENCHMARKS.md) | 87.09% logistic recall at 4.99% precision. The median baseline produced lower duration error than both learned regressors. | Show false alarms and fixed-capacity results alongside model scores. |
+| [Evidence retrieval](docs/ANALYST.md) | Reranking accepted 8 of 14 answerable questions with relevant evidence in the top three and rejected 9 of 10 unsupported questions. | Serve the development-selected retriever with a score threshold. Keep six misses visible. |
+| [External retrieval](frontend/analyst-retrieval.json) | E5 Recall@3 was 98.8%, 97.9% and 97.2% on English, German and Hindi XQuAD. Each language had the same 1,190 aligned questions and 240 candidate paragraphs. | Treat this as a separate domain with no negative examples. |
+| [Qwen planner](docs/PLANNER_MODEL.md) | A LoRA adapter trained on 1,500 synthetic examples matched 185 of 300 expected test plans. Rules matched 270. | Keep the rules in the public service. The experimental model proposes structured plans only. |
+| [Portuguese review study](docs/REVIEW_STUDY.md) | On 6,548 reviews with unseen normalized wording, character TF-IDF and logistic regression achieved 0.6475 macro-F1 against a 0.2605 majority baseline. | Report performance on novel wording and call the task rating-group prediction. |
+| [Serving benchmark](docs/benchmarks/analyst-http.json) | 200 local HTTP requests, zero errors. Warm p95 was 235 ms with one client and 399 ms with two. | Report local startup, memory and latency separately from hosted results. |
 
-Explore a dataset, compare classification and regression models, inspect temporal validation, forecast order volumes, examine operational segments, retrieve document passages and ask evidence-based questions. Every model run records the selected inputs, data fingerprint, split, metrics and limitations. A project page showcases only DataPilot.
+The [original retrieval study](docs/RETRIEVAL_STUDY.md) and [hosted generation experiment](docs/GENERATION_STUDY.md) remain available. Retrieval relevance labels are AI-assisted. Automated checks measure routing, numerical correctness, quoted text and refusal behavior. They do not establish human-rated answer correctness.
 
-The assistant uses deterministic numerical tools and lexical document retrieval. The public browser search uses ranked lexical matching with a small documented English/Portuguese keyword expansion; the Python retrieval baseline uses TF-IDF. Optional LLM generation and LangGraph orchestration are separate capabilities; installing an extra does not mean those capabilities are active.
+## Verify and reproduce
 
-See `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/DATA_CARD.md` and `docs/CV.md` for the implementation boundary and planned extensions.
-
-## Real public data
-
-Download the [official Olist archive](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), then prepare a local CSV:
+With the development dependencies installed, use Node 22 and npm for the browser checks. The standard verification runs offline after dependencies are installed. Rebuilding the external benchmark needs downloads.
 
 ```bash
-python scripts/import_olist.py --zip /path/to/brazilian-ecommerce.zip --max-rows 10000
+npm ci
+make check
+python scripts/benchmark_analyst_retrieval.py --xquad
+DATAPILOT_RETRIEVAL_DIR=artifacts python scripts/evaluate_analyst.py
+python scripts/benchmark_analyst_http.py
 ```
 
-Upload the generated `data/raw/olist_orders.csv` to the local workbench. The adapter aggregates items before joining, preserves source metadata and outcome availability timestamps, and does not invent missing geographic information. A sample's daily counts are sample counts, not total marketplace demand. The complete delivered-order cohort may exceed the browser's 8 MB CSV upload limit; use the adapter directly for full-data experiments.
+The [release guide](docs/DEPLOYMENT.md) covers allowlisted packaging, Docker smoke checks, Hugging Face Spaces, optional Cloudflare Pages integration and rollback. See [training instructions](docs/PLANNER_MODEL.md) for the isolated PyTorch and PEFT environment. The training checkpoint and raw data stay outside Git.
 
-The source archive was verified locally: 99,441 source orders yield 96,470 delivered orders after status/date filtering. Raw records and prepared CSVs are not included in this repository. Code is MIT licensed; public datasets retain their own licenses and attribution requirements.
+## Data and authorship
 
-The [first full-cohort benchmark](docs/BENCHMARKS.md) is also recorded: the fixed learned models do not yet establish an improvement over simple baselines. In particular, the median duration baseline beats both learned regressors. Those failures are published to guide the next validation and feature-engineering experiments.
+[Olist's Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) is distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This independent educational project includes historical aggregates, numeric samples, model coefficients and bounded review excerpts. It has no connection to current orders. See the [data card](docs/DATA_CARD.md) and [attribution](frontend/DATA_LICENSE.txt).
 
-Build the complete public example from the source archive:
+To rebuild the Olist exports from a separately obtained archive, use a separate checkout and review the resulting fingerprints before replacing the published study.
 
 ```bash
 python scripts/build_public.py --zip /path/to/brazilian-ecommerce.zip
 python scripts/build_browser_sample.py --zip /path/to/brazilian-ecommerce.zip
 ```
 
-The seven connected demo capabilities are late-delivery classification, delivery-duration regression, historical order-count forecasting, exploratory order-profile segmentation, Portuguese review rating-group analysis, source-evidence investigation, and a downloadable combined report. Segments describe order profiles, not validated seller rankings. Review ratings are proxy labels, not independent sentiment annotations.
-
-The Olist-derived public artifact is shared under CC BY-NC-SA 4.0 with publisher attribution. The application code is MIT licensed.
-
-## Why this project
-
-AI analyst platforms already exist. DataPilot is a portfolio implementation focused on reproducibility: baseline comparisons, explicit feature exclusions, training-label availability cutoffs, data fingerprints, source excerpts and visible limitations. It does not claim to be the first or only application of its kind.
+Project by Jashdeep Singh. AI assistance was used for implementation, evaluation fixtures, documentation and tests. The code is [MIT licensed](LICENSE). Data and model licenses apply separately.
 

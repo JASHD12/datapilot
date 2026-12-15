@@ -44,4 +44,5 @@ check: lint typecheck test
 	$(PY) scripts/build_browser_sample.py --check
 	$(PY) scripts/check_research.py
 	$(PY) scripts/evaluate_analyst.py --check
+	$(PY) scripts/train_planner.py verify
 	npm run test:browser

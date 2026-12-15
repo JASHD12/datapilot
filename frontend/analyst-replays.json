@@ -85,7 +85,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.785
+          "total_ms": 0.665
         }
       }
     },
@@ -177,7 +177,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.756
+          "total_ms": 0.668
         }
       }
     },
@@ -240,7 +240,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.551
+          "total_ms": 0.52
         }
       }
     },
@@ -315,7 +315,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.438
+          "total_ms": 0.402
         }
       }
     },
@@ -334,7 +334,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.329
+          "total_ms": 0.319
         }
       }
     },
@@ -397,7 +397,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.502
+          "total_ms": 0.504
         }
       }
     },
@@ -460,7 +460,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.499
+          "total_ms": 0.505
         }
       }
     },
@@ -513,7 +513,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 220.972
+          "total_ms": 275.277
         }
       }
     },
@@ -656,7 +656,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 1.262
+          "total_ms": 2.146
         }
       }
     },
@@ -726,7 +726,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.648
+          "total_ms": 1.168
         }
       }
     },
@@ -796,7 +796,7 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 0.596
+          "total_ms": 1.098
         }
       }
     }

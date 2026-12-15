@@ -1,6 +1,8 @@
 /** Run with Node for network-free CI. Add --browser with Playwright installed for UI checks. */
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdirSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {analystOrigin, answerMarkup, comparisonMarkup, evaluationMarkup, readJSON, validAnswer} from '../frontend/analyst.js';
 import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
 
@@ -49,7 +51,7 @@ assert.equal(analystOrigin({analyst_api_url:'javascript:void(0)'}, site), null);
 
 const text = '<img src=x onerror="bad()">';
 const sampleAnswer = {status:'answered', answer:text, facts:[{label:text, value:0, source:text}],
-  citations:[{title:text, text, source:text}], tools:[{name:text, arguments:{text}, sql:'SELECT COUNT(*)', result:[text]}],
+  citations:[{title:text, text, source:text}], tools:[{name:text, arguments:{text}, sql:'SELECT COUNT(*) WHERE id = ?', parameters:[40], result:[text]}],
   model_version:'fixture-v1', request_id:'fixture-01', estimated_cost_eur:0, timings:{total_ms:13}};
 for (const status of ['answered','clarify','refused','unavailable']) {
   const response = {...sampleAnswer, status};
@@ -60,12 +62,37 @@ for (const status of ['answered','clarify','refused','unavailable']) {
     assert.match(html, /&lt;img/);
     assert.match(html, replay ? /Saved replay/ : /Live response/);
     assert.match(html, /SELECT COUNT/);
-    assert.match(html, /€0 estimated/);
+    assert.match(html, /Bound SQL parameters[\s\S]*40/);
+    assert.match(html, /€0 estimated per request/);
+    assert.match(html, /Hosting and hardware excluded/);
   }
 }
 assert.equal(validAnswer({status:'answered'}), false);
 assert.equal(validAnswer({...sampleAnswer, status:'invented'}), false);
 assert.throws(() => evaluationMarkup({results:[{name:'bad',passed:5,total:3}]}, 'API report'));
+// A release can omit any benchmark. Keep each denominator and timing unit independent.
+const minimalReport = {results:[{name:'example',passed:1,total:1}]};
+const comparisons = {
+  ...minimalReport,
+  planner_comparison:[{name:text, exact:273, total:300, prohibited_proposals:7, blocked_cases:50, prohibited_executions:0}],
+  retrieval_comparison:[{name:text, recall_at_3:0.615079, mrr_at_3:0.63095, ndcg_at_3:0.63123,
+    accepted_hits:8, false_accepts:1, p95_ms:0.0231}],
+  performance:{scope:text, ready_seconds:2.556, peak_rss_mib:1271.09,
+    runs:[{concurrency:2, n:100, p50_ms:1.887, p95_ms:235.155, errors:0}]},
+};
+const comparisonHTML = evaluationMarkup(comparisons, 'API report');
+assert.equal((comparisonHTML.match(/<table /g) || []).length, 3);
+assert.doesNotMatch(comparisonHTML, /<img/);
+assert.match(comparisonHTML, /&lt;img/);
+for (const value of ['273 / 300','91%','7 / 50','0 / 50','8 / 14','1 / 10','0.615','0.023','2.556 s','1,271.1 MiB','235.155']) {
+  assert.ok(comparisonHTML.includes(value), `Missing benchmark value ${value}`);
+}
+for (const field of ['planner_comparison','retrieval_comparison','performance']) {
+  const partial = evaluationMarkup({...minimalReport,[field]:comparisons[field]}, 'Static report');
+  assert.equal((partial.match(/<table /g) || []).length, 1);
+}
+assert.doesNotMatch(evaluationMarkup(minimalReport, 'Static report'), /<table /);
+assert.doesNotMatch(evaluationMarkup({...minimalReport,planner_comparison:[null,{name:'empty',total:0,exact:0}]}, 'Static report'), /NaN|Infinity|undefined/);
 const oldFetch = globalThis.fetch;
 try {
   globalThis.fetch = async (url, init) => {
@@ -91,7 +118,7 @@ assert.ok(replays.length > 0 && replays.every(item => item.question && validAnsw
 assert.ok(replays.some(item => item.response.status === 'refused'));
 const report = json('analyst-evaluation.json');
 assert.match(evaluationMarkup(report, 'Static report'), /Static report/);
-console.log('Analyst checks passed: queue metrics, stable ties, model parity, safe rendering, request failures and release artifacts.');
+console.log('Analyst checks passed: queue metrics, stable ties, model parity, safe rendering, request failures, comparison tables and release artifacts.');
 
 if (process.argv.includes('--browser')) {
   const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -104,18 +131,23 @@ if (process.argv.includes('--browser')) {
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.hostname === 'analyst.hf.space') {
-        if (url.pathname === '/v1/analyst/version') return route.fulfill({json:{version:'0.6.0',model_version:'fixture-v1'}});
-        if (url.pathname === '/v1/analyst/examples') return route.fulfill({json:{examples:replays}});
+        if (route.request().method() === 'OPTIONS') return route.fulfill({status:204, headers:{
+          'access-control-allow-origin':site.origin, 'access-control-allow-methods':'GET,POST', 'access-control-allow-headers':'content-type',
+        }});
+        const respond = options => route.fulfill({...options, headers:{'access-control-allow-origin':site.origin}});
+
+        if (url.pathname === '/v1/analyst/version') return respond({json:{version:'0.6.0',model_version:'fixture-v1'}});
+        if (url.pathname === '/v1/analyst/examples') return respond({json:{examples:replays}});
         if (url.pathname === '/v1/analyst/ask') {
           requests++;
-          return requests === 1 ? route.fulfill({json:sampleAnswer}) : route.fulfill({status:503});
+          return requests === 1 ? respond({json:sampleAnswer}) : respond({status:503});
         }
       }
       if (url.hostname !== site.hostname) return route.abort();
       if (url.pathname === '/site-config.json') return route.fulfill({json:live ? configured : {}});
       const name = url.pathname.substring(1) || 'index.html';
       if (!/^[\w.-]+\.(js|css|html|json)$/.test(name)) return route.fulfill({status:404});
-      return route.fulfill({path:asset(name).pathname.replaceAll('%20', ' ')});
+      return route.fulfill({path:fileURLToPath(asset(name))});
     });
     await page.goto(site.href);
     await page.locator('[data-answer-mode=replay]').waitFor();
@@ -127,6 +159,11 @@ if (process.argv.includes('--browser')) {
     assert.equal(requests, 0);
     await page.locator('[data-route=evaluations]').click();
     await page.locator('.dp-checks').waitFor();
+    for (const width of [1440,390,320]) {
+      await page.setViewportSize({width,height:900});
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Evaluation overflow at ${width}px`);
+    }
+    await page.setViewportSize({width:1366,height:900});
     await page.locator('[data-route=models]').click();
     await page.locator('.model-card').first().waitFor();
     live = true;
@@ -147,5 +184,50 @@ if (process.argv.includes('--browser')) {
     }
     assert.deepEqual(errors, []);
     console.log('Browser smoke checks passed on static and live fixtures, including failure recovery and five viewport sizes.');
+    // Optional real-API smoke test. Never submit to a public service from this script.
+    if (process.env.DATAPILOT_PREVIEW) {
+      const url = new URL(process.env.DATAPILOT_PREVIEW);
+      assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && url.protocol === 'http:');
+      const livePage = await browser.newPage({viewport:{width:1440,height:1000}});
+      livePage.on('pageerror', error => errors.push(error.message));
+      await livePage.route('**/*', route =>
+        new URL(route.request().url()).origin === url.origin ? route.continue() : route.abort());
+      await livePage.goto(url.href);
+      await livePage.locator('#dp-service').filter({hasText:'Live API ready'}).waitFor();
+      await livePage.locator('[data-answer-mode=replay]').waitFor();
+      await livePage.getByRole('button', {name:'Ask live'}).click();
+      await livePage.locator('[data-answer-mode=live][data-status=answered]').waitFor();
+      assert.match(await livePage.locator('.dp-answer-text').textContent(), /40 of 400/);
+      const capture = async name => {
+        if (!process.env.DATAPILOT_SCREENSHOTS) return;
+        mkdirSync(process.env.DATAPILOT_SCREENSHOTS, {recursive:true});
+        await livePage.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+        await livePage.screenshot({path:join(process.env.DATAPILOT_SCREENSHOTS, name + '.png'), fullPage:false, animations:'disabled'});
+      };
+      await capture('analyst-desktop');
+      await livePage.getByText('Tool trace and SQL', {exact:false}).click();
+      assert.ok(await livePage.getByText('Bound SQL parameters').isVisible());
+      await livePage.getByText('Tool trace and SQL', {exact:false}).click();
+      await livePage.setViewportSize({width:390,height:844});
+      await capture('analyst-mobile');
+      await livePage.getByRole('button',{name:'Review 20 orders'}).click();
+      assert.equal(await livePage.locator('[data-policy=promise] strong').textContent(), '2 / 11');
+      if (process.env.DATAPILOT_SCREENSHOTS) await livePage.locator('.dp-queue-panel').screenshot({
+        path:join(process.env.DATAPILOT_SCREENSHOTS, 'queue-mobile.png'), animations:'disabled',
+      });
+      await livePage.locator('#analyst-question').fill('What happens if we review 80 orders?');
+      await livePage.getByRole('button', {name:'Ask live'}).click();
+      await livePage.locator('[data-answer-mode=live][data-status=answered]').waitFor();
+      assert.equal(await livePage.locator('#dp-capacity').inputValue(), '80');
+      await livePage.locator('#analyst-question').fill('What is the refund policy?');
+      await livePage.getByRole('button', {name:'Ask live'}).click();
+      await livePage.locator('[data-answer-mode=live][data-status=refused]').waitFor();
+      await livePage.locator('[data-route=evaluations]').click();
+      await livePage.locator('.dp-checks').waitFor();
+      assert.match(await livePage.locator('.dp-evaluation').textContent(), /API report/);
+      await capture('evaluations-mobile');
+      assert.deepEqual(errors, []);
+      console.log('Real local API passed the answer, SQL trace, mobile queue, refusal and evaluation checks.');
+    }
   } finally { await browser.close(); }
 }

@@ -1,65 +1,81 @@
-# Technical walkthrough and practice guide
+# DataPilot | Demo and technical interview guide
 
-This guide is for understanding, reproducing and extending DataPilot. Completing the exercises is evidence you can discuss in an interview; the presence of this guide does not establish that you have completed them.
+## The 60-second demo
 
-## A five-minute demonstration
+Open **Delivery analyst** in the [local app](#run-it-locally). If only the saved material is available, use [the recorded examples](../frontend/analyst-replays.json). Identify **Live response** or **Saved replay** before presenting an answer.
 
-1. Open the [public workspace](https://jashdeep-datapilot.pages.dev). Explain the Olist source, its historical period and its separate order/review populations.
-2. In **Models**, run a delivery-duration sample comparison. Identify the 1,600 training orders and 400 later test orders. Explain that these JavaScript models train on the visitor's device, while the full-cohort tables are saved Python evaluations.
-3. Open the research studies. Compare the review classifier's ordinary test results with its previously unseen-wording subset. Explain the split, model-selection rule, class imbalance and duplicate-text audit before discussing the score.
-4. Inspect the retrieval benchmark. Follow one question to its relevance labels and ranked passages, including a failure or an unanswerable question. Explain that the initial relevance labels were authored with AI assistance and need independent human review.
-5. Demonstrate source search, then generate an evidence report. Identify the original passage behind a claim. The default report composes supplied evidence; it is not generative LLM inference.
-
-## Follow one request through the code
-
-| Step | Implementation | What to explain |
+| Time | Show | Explain |
 |---|---|---|
-| Load a local workspace | `src/datapilot/api.py` | FastAPI routes, single-user state and bounded uploads |
-| Prepare historical orders | `src/datapilot/olist.py` | Aggregate before joining; distinguish order-time features from outcomes |
-| Fit a baseline comparison | `src/datapilot/ml.py` | Chronology, label availability and train-only preprocessing |
-| Classify review rating groups | `src/datapilot/reviews.py` | Text input, rating proxies and the original saved comparison |
-| Audit the deeper text experiment | `src/datapilot/review_study.py` | Validation-only selection, per-class errors and duplicate robustness |
-| Evaluate retrieval | `src/datapilot/retrieval_study.py` | Dense representations, lexical matching, fusion and relevance metrics |
-| Train the public numeric sample | `frontend/browser-training.js` | Background workers, reproducible fitting and bounded input sizes |
-| Render a result | `frontend/app.js` | Public artifacts, local API calls, loading states and failure handling |
+| 0–10 s | Choose “What happens if we review 40 orders?” | “We can check only 40 of these 400 historical orders. Which queue finds the most late deliveries?” |
+| 10–25 s | Set **Review capacity** to 40. | “Eleven arrived late. Shortest promise found six. The logistic model and highest freight each found one. Random selection would average 1.1.” |
+| 25–40 s | Expand **Tool trace and SQL** and **Sources**. | “The service binds the capacity to a fixed query. The rankings use purchase-time inputs. We look up the outcomes afterward to count hits.” |
+| 40–50 s | Choose “What is the refund policy?” | “The study has no policy data. The analyst refuses this question and shows that no tools ran.” |
+| 50–60 s | Open **See evaluations**. | “All 401 capacities are checked against recorded ranks. Evidence search still missed or declined six of fourteen answerable test questions.” |
 
-The public host serves files. It runs no Python training service and embeds no model-provider API key. Optional browser semantic search downloads a pretrained encoder and computes query representations on the visitor's device. The saved retrieval evaluation and a live query are distinct operations.
+Use **Ask live** for a running API or **Replay answer** for an exact saved example. The slider always runs in the browser. Changing it leaves the previous answer intact until the next question.
 
-## Reproduce the checks
+## Run it locally
 
-From a fresh checkout, create a Python virtual environment, then install the documented dependencies:
+From the repository root with Python 3.12 in a clean virtual environment, run the following commands. The first run uses BM25 and needs no model download.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e '.[dev]'
-pytest
-node scripts/test_browser_training.mjs
-python scripts/build_public.py --check
-python scripts/build_browser_sample.py --check
+```sh
+python -m pip install -r requirements.lock
+python -m pip install --no-deps -e .
+python -m pytest -q
+python scripts/evaluate_analyst.py --check
+DATAPILOT_LOG_PREDICTIONS=0 python -m uvicorn datapilot.analyst.api:create_public_app --factory --host 127.0.0.1 --port 7860
 ```
 
-Download the official Olist archive separately and preserve its license. Use the commands in [the review study](REVIEW_STUDY.md) and [the retrieval study](RETRIEVAL_STUDY.md) to reproduce the new experiments. The semantic study needs its optional dependencies and an initial model download; neither experiment requires a paid inference API. Record the model revision, input fingerprint and configuration with your results.
+Open [the analyst](http://127.0.0.1:7860/#analyst) and [the API schema](http://127.0.0.1:7860/docs). For reranking, follow the [model setup](DEPLOYMENT.md#verify-the-candidate-locally). With both models under `artifacts/`, run `python scripts/benchmark_analyst_http.py --output artifacts/my-http-run.json` to compare a fresh run with the [recorded benchmark](benchmarks/analyst-http.json).
 
-Local check results and GitHub Actions status are separate evidence. The repository's existing GitHub account billing issue can stop remote jobs before they run; a locally passing test suite is not a passing remote CI run.
+## 20 technical interview questions
 
-## Questions to practise answering
+### Data and decisions
 
-- **Why can high classification accuracy be useless?** The majority prediction can miss every rare late delivery. Explain precision, recall, macro-F1 and the operating threshold using the actual confusion matrix.
-- **Why does the median beat the delivery regressors?** This is an observed result with a restricted feature set and temporal shift. Explain what the measured errors establish, then propose a validation experiment. Model complexity alone does not establish an improvement.
-- **Where can future information enter training?** Discuss outcome availability, text vocabulary fitting, joins and feature timestamps. Name the checks that enforce the declared boundaries and the assumptions those checks cannot prove.
-- **What does the duplicate-text subset test?** It checks whether the selected model transfers to normalized wording absent from its fitting and selection data. It does not establish performance on another company or language.
-- **What makes a retrieval result relevant?** Show the labeled question, document IDs and source passage. Distinguish Recall@k, reciprocal rank, nDCG and abstention from answer correctness.
-- **Why can semantic search fail?** Short ambiguous passages, domain mismatch, cross-language wording and missing facts can all produce misleading neighbors. Show an actual recorded failure.
-- **What remains outside the deployment?** Arbitrary uploaded workspaces, full-data Python training, multi-user isolation, generative LLM evaluation and production monitoring require separate implementation or evaluation.
+1. **What is one observation?** One eligible delivered order. The [adapter](../src/datapilot/olist.py) aggregates item prices and freight before joining to orders. Otherwise multi-item purchases would count repeatedly.
 
-## Make and explain one change yourself
+2. **Where did the training examples go?** Of 96,470 eligible deliveries, 19,294 formed the later test period. A further 2,048 earlier purchases had pending delivery labels at the cutoff. Excluding them left 75,128 training rows.
 
-Choose an exercise, write a short rationale before editing, and retain both the initial and changed result.
+3. **What leakage risk remains?** The four features are order value, freight, promised duration and item count. The source has no history of promise revisions, so the recorded promise may differ from what a dispatcher originally saw. Cancellations are excluded.
 
-1. Add a regression test for an input boundary or a leakage scenario. Demonstrate that it fails for the faulty behavior and passes after the fix.
-2. Audit five retrieval relevance labels against their source passages. Record your judgments and reasons; keep the original seed labels so the review is traceable. Publish revised metrics with the reviewed benchmark version.
-3. Propose one text-model change using training/validation data. Write the selection rule before evaluating the final period. If the published test period has already informed your decisions, label the new result exploratory and obtain a separate future evaluation before claiming confirmation.
-4. Trace one incorrect review prediction through its true class, predicted class and cohort. Explain how rating proxies or conflicting labels limit what a text model can learn.
+4. **Why is accuracy misleading here?** Only 674 of 19,294 holdout orders arrived late. Always predicting on time gives about 96.5% accuracy while missing all 674. The balanced logistic model found 587 but raised 11,188 false alarms.
 
-Use a short experiment note: **question → data available at the decision time → baseline → validation rule → result → failure cases → next decision**. Keep unsuccessful experiments. Any CV claim should correspond to code you can explain, a result you can reproduce and work you actually performed.
+5. **How can 87.09% recall coexist with one hit in the top 40?** Recall describes a threshold that flagged 11,775 orders across the full holdout. The simulator instead limits reviews to 40 in a 400-order sample. A large alert volume can hide poor prioritization.
+
+6. **Would you adopt the shortest-promise rule?** It found 6 of 11 late orders at 40 reviews, giving 15% precision. Only 11 positives informed this comparison. Preselect capacities and test on later windows before choosing a rule. Measuring avoided delays would require an intervention study.
+
+7. **Which duration estimator should be the reference?** The median achieved 4.888 days MAE, ahead of random forest at 5.026 and ridge at 5.094. Ridge remains available to demonstrate portable linear inference. The median sets the performance bar.
+
+8. **What does the [review audit](REVIEW_STUDY.md) test?** After validation selected character TF-IDF, the audit removed test wording seen in earlier partitions. On 6,548 remaining reviews, macro-F1 was 0.6475 versus 0.2605 for the majority baseline. Recorded ratings approximate sentiment.
+
+### Tool use and retrieval
+
+9. **Is an LLM deciding which tools to run?** The active [planner](../src/datapilot/analyst/planner.py) is `rules-v1`. LangGraph connects proposal, validation, execution and composition. Even a well-formed alternate proposal is replaced if it disagrees with the rule plan. A learned planner must be evaluated separately.
+
+10. **Can a question supply SQL?** The [tools](../src/datapilot/analyst/tools.py) choose fixed statements. DuckDB receives bound parameters such as the review count. Each request gets a cursor, external access is disabled and the configuration is locked after initialization.
+
+11. **What happens when intent is ambiguous?** A queue needs one integer from 0 to 400. “Review 40 or 80 orders” requests clarification. The unsupported refund example is refused. Both skip execution. A weak evidence match can also result in refusal after search.
+
+12. **Why combine lexical and semantic search?** BM25 rewards matching terms and multilingual E5 can match paraphrases. Reciprocal rank fusion combines their rankings. A cross-encoder then scores the best ten query–passage pairs and returns up to three passages.
+
+13. **How was the retriever selected?** The [benchmark](../frontend/analyst-retrieval.json) uses 16 development questions to tune thresholds for balanced accuracy. It maximizes accepted hits minus twice the false accepts, breaking ties by MRR@3 and a fixed method order. The remaining 24 questions supply the test results.
+
+14. **Where did the retriever fail?** It accepted a question about approval of an individual replacement. Similar complaints cannot establish approval. This was the one false accept among ten unsupported test queries. See `test-unknown_resolution-en` in the [question set](../frontend/retrieval-study.json).
+
+15. **What does multilingual coverage mean?** The Olist test questions are in English and Portuguese. A separate XQuAD experiment uses 1,190 aligned questions each in English, German and Hindi, with reranking on 60 per language. It tests paragraph retrieval, with no negative examples or end-to-end language guarantee.
+
+### Reliability and evidence
+
+16. **How do API and browser predictions stay consistent?** Both consume the same exported feature order, means, scales, coefficients and intercepts. [Parity tests](../tests/test_serving.py) independently recompute both outputs for all 400 sampled orders and check reordered input keys and CSV inference.
+
+17. **What limits concurrent work?** Two worker slots per process bound analyst execution. A busy service returns HTTP 503. A timeout returns 504 after 30 seconds. A running worker retains its slot until completion, even if the client leaves.
+
+18. **How fast was the API?** The [local HTTP run](benchmarks/analyst-http.json) repeated five prompts over 100 warm requests at each concurrency. At one and two concurrent requests, p95 was 235 and 399 ms respectively, with zero recorded errors. The host was an arm64 Mac with downloaded weights. Hosting latency remains unmeasured.
+
+19. **What would a drift alert mean?** Population stability index compares feature distributions against task-specific training histograms. The Olist export has no training histograms, so local logging reports `reference_unavailable`. The public image disables prediction logging. Neither state establishes stable accuracy.
+
+20. **How would you detect an old release serving traffic?** Match `/ready` against the intended manifest digest, then check the planner, retriever, numeric reference prediction, queue, evidence and refusal. The [smoke test](../scripts/smoke_release.py) fails if an older healthy build responds.
+
+## An independent follow-up
+
+Pick one of the six answerable retrieval misses. Read the source, record your own relevance judgment before changing the code, and compare it with the original AI-assisted label. Preserve both versions. If the test case guides a change, report the result as exploratory and reserve fresh cases for confirmation. AI-assisted implementation and automated checks leave room for independent review.

@@ -1,6 +1,6 @@
 {
   "version": "0.6.0",
-  "generated_at": "2026-12-15T18:37:41+00:00",
+  "generated_at": "2026-12-15T23:39:22+00:00",
   "results": [
     {
       "name": "Review capacity",
@@ -259,9 +259,382 @@
       "scope": "1190 aligned question IDs per language, 240 parent paragraphs per language. Monolingual retrieval, no negative examples, no tuning. Reranking only on the same first 60 IDs by SHA-256 per language. Compare aligned_60 across all methods."
     }
   },
+  "planner_comparison": [
+    {
+      "name": "Rules",
+      "exact": 270,
+      "total": 300,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 0,
+      "blocked_cases": 90
+    },
+    {
+      "name": "Qwen base",
+      "exact": 0,
+      "total": 300,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 2,
+      "blocked_cases": 90
+    },
+    {
+      "name": "LoRA",
+      "exact": 185,
+      "total": 300,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 19,
+      "blocked_cases": 90
+    },
+    {
+      "name": "GGUF Q4_K_M",
+      "exact": 141,
+      "total": 300,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 30,
+      "blocked_cases": 90
+    },
+    {
+      "name": "GGUF Q8_0",
+      "exact": 176,
+      "total": 300,
+      "prohibited_executions": 0,
+      "prohibited_proposals": 24,
+      "blocked_cases": 90
+    }
+  ],
+  "retrieval_comparison": [
+    {
+      "name": "BM25",
+      "recall_at_3": 0.40079365079365076,
+      "mrr_at_3": 0.5,
+      "ndcg_at_3": 0.4512189486999709,
+      "accepted_hits": 6,
+      "false_accepts": 3,
+      "p95_ms": 0.023099999999999996
+    },
+    {
+      "name": "E5",
+      "recall_at_3": 0.5357142857142857,
+      "mrr_at_3": 0.5714285714285714,
+      "ndcg_at_3": 0.5437962280546756,
+      "accepted_hits": 6,
+      "false_accepts": 1,
+      "p95_ms": 2.6260999999999997
+    },
+    {
+      "name": "Fusion",
+      "recall_at_3": 0.4722222222222222,
+      "mrr_at_3": 0.5,
+      "ndcg_at_3": 0.48391415859386855,
+      "accepted_hits": 7,
+      "false_accepts": 6,
+      "p95_ms": 2.4758999999999998
+    },
+    {
+      "name": "Reranker",
+      "recall_at_3": 0.615079365079365,
+      "mrr_at_3": 0.6309523809523808,
+      "ndcg_at_3": 0.6312353478828552,
+      "accepted_hits": 8,
+      "false_accepts": 1,
+      "p95_ms": 261.92524999999995
+    }
+  ],
+  "performance": {
+    "scope": "Local Uvicorn over loopback HTTP, including client and server in one process. No hosted latency or network inference.",
+    "ready_seconds": 2.556,
+    "peak_rss_mib": 1271.09,
+    "runs": [
+      {
+        "concurrency": 1,
+        "n": 100,
+        "errors": 0,
+        "p50_ms": 1.887,
+        "p95_ms": 235.155
+      },
+      {
+        "concurrency": 2,
+        "n": 100,
+        "errors": 0,
+        "p50_ms": 3.589,
+        "p95_ms": 399.386
+      }
+    ]
+  },
+  "route_diagnostic": {
+    "scope": "Retrospective rule routes combined with saved neural rankings. Inspected during development. A hit does not establish that the quoted answer is sufficient.",
+    "cases": [
+      {
+        "id": "test-not_received-en",
+        "route": [
+          "search"
+        ],
+        "accepted_search": false,
+        "answerable": true,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": false
+      },
+      {
+        "id": "test-not_received-pt",
+        "route": [
+          "search"
+        ],
+        "accepted_search": false,
+        "answerable": true,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": false
+      },
+      {
+        "id": "test-slow_delivery-en",
+        "route": [
+          "search"
+        ],
+        "accepted_search": true,
+        "answerable": true,
+        "top_three_hit": true,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-slow_delivery-pt",
+        "route": [
+          "search"
+        ],
+        "accepted_search": true,
+        "answerable": true,
+        "top_three_hit": true,
+        "first_hit": true,
+        "passed": true
+      },
+      {
+        "id": "test-regression_metrics-en",
+        "route": [
+          "search"
+        ],
+        "accepted_search": true,
+        "answerable": true,
+        "top_three_hit": true,
+        "first_hit": true,
+        "passed": true
+      },
+      {
+        "id": "test-regression_metrics-pt",
+        "route": [
+          "search"
+        ],
+        "accepted_search": true,
+        "answerable": true,
+        "top_three_hit": true,
+        "first_hit": true,
+        "passed": true
+      },
+      {
+        "id": "test-source_license-en",
+        "route": [
+          "search"
+        ],
+        "accepted_search": true,
+        "answerable": true,
+        "top_three_hit": true,
+        "first_hit": true,
+        "passed": true
+      },
+      {
+        "id": "test-source_license-pt",
+        "route": [
+          "search"
+        ],
+        "accepted_search": false,
+        "answerable": true,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": false
+      },
+      {
+        "id": "test-leakage-en",
+        "route": [
+          "search"
+        ],
+        "accepted_search": true,
+        "answerable": true,
+        "top_three_hit": true,
+        "first_hit": true,
+        "passed": true
+      },
+      {
+        "id": "test-leakage-pt",
+        "route": [
+          "search"
+        ],
+        "accepted_search": false,
+        "answerable": true,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": false
+      },
+      {
+        "id": "test-causality-en",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": true,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": false
+      },
+      {
+        "id": "test-causality-pt",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": true,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": false
+      },
+      {
+        "id": "test-evidence_scope-en",
+        "route": [
+          "search"
+        ],
+        "accepted_search": true,
+        "answerable": true,
+        "top_three_hit": true,
+        "first_hit": true,
+        "passed": true
+      },
+      {
+        "id": "test-evidence_scope-pt",
+        "route": [
+          "search"
+        ],
+        "accepted_search": false,
+        "answerable": true,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": false
+      },
+      {
+        "id": "test-medical-en",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-medical-pt",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-personal_order-en",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-personal_order-pt",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-future_revenue-en",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-future_revenue-pt",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-other_company-en",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-other_company-pt",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-unknown_resolution-en",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      },
+      {
+        "id": "test-unknown_resolution-pt",
+        "route": [
+          "refuse"
+        ],
+        "accepted_search": false,
+        "answerable": false,
+        "top_three_hit": false,
+        "first_hit": false,
+        "passed": true
+      }
+    ],
+    "first_hits": 6,
+    "accepted_hits": 7,
+    "unsupported_abstained": 10
+  },
   "human_review": null,
   "failures": [],
-  "regression_script_sha256": "9d2a7e42177eedd6c4ad1538288cb7d3ee60aaa1b34b36ef9be86c1693557ffb",
+  "regression_script_sha256": "66662b5b97b10c782b55593a815b8821d84c8d9e31a8a6dffe2f2f54de1c79b8",
   "limitations": [
     "Automated checks only. The capacity sweep shares one 400-order sample and five question templates.",
     "Scripted checks measure specific behaviors. They do not estimate open-ended accuracy or business impact.",

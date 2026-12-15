@@ -7,6 +7,9 @@ on:
       - "space/**"
       - "frontend/**"
       - "data/**"
+      - "training/reports/**"
+      - "docs/benchmarks/analyst-http.json"
+      - "scripts/evaluate_analyst.py"
       - "Dockerfile"
       - ".dockerignore"
       - "requirements*.lock"
@@ -17,6 +20,10 @@ on:
       - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
     inputs:
+      confirm_space:
+        description: "For an owner-run release from a tested branch, type the configured owner/space exactly"
+        required: false
+        type: string
       rollback_sha:
         description: "Optional full Git commit of a previously verified main release"
         required: false
@@ -32,7 +39,15 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && vars.DEPLOY_API == 'true' && vars.HF_SPACE != ''
+    # Auto-publish only on an opted-in main. A one-off preview is an explicit
+    # owner dispatch to a named target and cannot redirect a rollback.
+    if: >-
+      vars.HF_SPACE != '' && (
+        (github.ref == 'refs/heads/main' && vars.DEPLOY_API == 'true') ||
+        (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner &&
+         startsWith(github.ref, 'refs/heads/codex/') && inputs.confirm_space == vars.HF_SPACE &&
+         inputs.rollback_sha == '')
+      )
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +76,7 @@ jobs:
           python -m pytest -q
           python scripts/check_research.py
           python scripts/evaluate_analyst.py --check
+          python scripts/train_planner.py verify
           python scripts/package_release.py space --out artifacts/space
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6

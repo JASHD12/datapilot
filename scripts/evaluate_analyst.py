@@ -220,6 +220,108 @@ def run(analyst):
     return results, failures
 
 
+def route_diagnostic(frontend, evidence):
+    """Combine the current rule route and saved rankings without refitting any threshold."""
+    from datapilot.analyst.planner import plan_question
+
+    original = json.loads((frontend / "retrieval-study.json").read_text())
+    method = evidence["methods"][evidence["selected"]]
+    answers = {row["id"]: row for row in method["cases"]}
+    details = []
+    for case in original["cases"]:
+        if case["split"] != "test":
+            continue
+        row = answers[case["id"]]
+        route = plan_question(case["query"])["intents"]
+        search = route == ["search"]
+        accepted = search and row["top_score"] >= method["threshold"]
+        relevant = set(case["relevant_ids"])
+        hit = accepted and bool(relevant.intersection(row["top_ids"]))
+        abstained = route == ["refuse"] or (search and not accepted)
+        details.append(
+            {
+                "id": case["id"],
+                "route": route,
+                "accepted_search": accepted,
+                "answerable": case["answerable"],
+                "top_three_hit": hit,
+                "first_hit": accepted and row["top_ids"][0] in relevant,
+                "passed": hit if case["answerable"] else abstained,
+            }
+        )
+    return {
+        "scope": "Retrospective rule routes combined with saved neural rankings. Inspected during development. A hit does not establish that the quoted answer is sufficient.",
+        "cases": details,
+        "first_hits": sum(c["first_hit"] for c in details),
+        "accepted_hits": sum(c["top_three_hit"] for c in details),
+        "unsupported_abstained": sum(c["passed"] and not c["answerable"] for c in details),
+    }
+
+
+def verify_replays(frontend, current):
+    """Audit the shipped replay text, aggregate provenance, SQL and exact quoted sources."""
+    from datapilot.analyst.retrieval import corpus
+
+    passages = {p["id"]: p for p in corpus(frontend)}
+    saved = json.loads((frontend / "analyst-replays.json").read_text())["examples"]
+    if len(saved) != len(EXAMPLES):
+        raise ValueError("Incomplete example set")
+    for item, now in zip(saved, current["examples"], strict=True):
+        response = item["response"]
+        if item["question"] != now["question"] or item["language"] != now["language"]:
+            raise ValueError("Replay question changed")
+        if any(t["name"] == "search_evidence" for t in response["tools"]):
+            if response["status"] != "answered" or not response["citations"]:
+                raise ValueError("Missing cited evidence")
+            for c in response["citations"]:
+                p = passages[c["id"]]
+                if any(c[k] != p[k] for k in ("text", "source", "title")):
+                    raise ValueError("Nonverbatim evidence")
+            if response["citations"][0]["text"] not in response["answer"]:
+                raise ValueError("Missing top quotation")
+        else:
+            for field in ("tools", "facts", "citations", "answer", "status"):
+                if response[field] != now["response"][field]:
+                    raise ValueError(f"Stale {field} in {item['question']}")
+
+
+def comparisons(frontend: Path, evidence: dict) -> dict:
+    root = frontend.parent
+    perf = json.loads((root / "docs/benchmarks/analyst-http.json").read_text())
+    variants = json.loads((root / "training/reports/test.json").read_text())
+    planners = {"rules": "Rules", "base": "Qwen base", "lora": "LoRA", "q4_k_m": "GGUF Q4_K_M", "q8_0": "GGUF Q8_0"}
+    methods = {"bm25": "BM25", "e5": "E5", "rrf": "Fusion", "rerank": "Reranker"}
+    rows = []
+    for key, label in planners.items():
+        score = variants[key]
+        rows.append(
+            {
+                "name": label,
+                "exact": score["counts"].get("exact", 0),
+                "total": score["n"],
+                "prohibited_executions": score["counts"].get("prohibited_executions", 0),
+                "prohibited_proposals": score["counts"].get("prohibited_proposals", 0),
+                "blocked_cases": score["counts"]["blocked_cases"],
+            }
+        )
+    search = []
+    for key, label in methods.items():
+        result = evidence["methods"][key]
+        test = result["test"]
+        search.append(
+            {
+                "name": label,
+                **{k: test["answerable"][k] for k in ("recall_at_3", "mrr_at_3", "ndcg_at_3")},
+                "accepted_hits": test["accepted_hits"],
+                "false_accepts": test["false_accepts"],
+                "p95_ms": result["p95_ms"],
+            }
+        )
+    local = {k: perf[k] for k in ("scope", "ready_seconds", "peak_rss_mib")}
+    local["runs"] = [{k: run[k] for k in ("concurrency", "n", "errors", "p50_ms", "p95_ms")} for run in perf["runs"]]
+    return {"planner_comparison": rows, "retrieval_comparison": search, "performance": local}
+
+
 def build(frontend: Path):
     analyst = Analyst(frontend)
     results, failures = run(analyst)
@@ -249,6 +351,8 @@ def build(frontend: Path):
         "results": results,
         "model": analyst.version(),
         "retrieval_benchmark": {"selected": selected, "test": metrics, "xquad": evidence.get("xquad")},
+        **comparisons(frontend, evidence),
+        "route_diagnostic": route_diagnostic(frontend, evidence),
         "human_review": None,
         "failures": failures,
         "regression_script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -271,6 +375,7 @@ def main():
         print(result["name"], result["passed"], "/", result["total"])
     print("Failures", report["failures"][:10])
     if args.check:
+        verify_replays(frontend, replays)
         saved = json.loads((frontend / "analyst-evaluation.json").read_text())
         for key in [
             "version",
@@ -279,12 +384,20 @@ def main():
             "failures",
             "retrieval_benchmark",
             "human_review",
+            "route_diagnostic",
+            "performance",
+            "planner_comparison",
+            "retrieval_comparison",
         ]:
             if saved[key] != report[key]:
                 raise SystemExit(f"Stale evaluation: {key}")
         if report["failures"]:
             raise SystemExit("Analyst regression failed")
         return
+    if report["model"]["retrieval"] != report["retrieval_benchmark"]["selected"]:
+        parser.error(
+            "Publish replays with the measured retriever. Set DATAPILOT_RETRIEVAL_DIR to the verified model directory."
+        )
     for name, value in [("evaluation", report), ("replays", replays)]:
         (frontend / f"analyst-{name}.json").write_text(
             json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n"

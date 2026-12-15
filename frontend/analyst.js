@@ -38,6 +38,10 @@ export async function readJSON(url, {signal, timeout = 10000, body} = {}) {
     });
     if (response.status === 429) throw new Error('The request limit was reached. Please try again later.');
     if (response.status === 422 || response.status === 400) throw new Error('Check the question and its length, then try again.');
+    if ([503, 504].includes(response.status) && response.headers.get('content-type')?.includes('application/json')) {
+      const problem = await response.json();
+      if (problem?.status === 'unavailable' && validAnswer(problem)) return problem;
+    }
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
       throw new Error('The analyst API is unavailable. It may be starting up.');
     }
@@ -58,6 +62,19 @@ export function validAnswer(data) {
       data[key].every(entry => entry && typeof entry === 'object')));
 }
 
+function factMarkup(facts) {
+  if (!facts.length) return '';
+  const commonSource = facts.every(f => f.source === facts[0].source) && facts[0].source;
+  const format = fact => {
+    const value = typeof fact.value === 'number' ? number(fact.value, 8) : pretty(fact.value);
+    const unit = fact.value === 1 ? fact.unit?.replace(/orders\b/, 'order') : fact.unit;
+    return `<div><dt>${escape(fact.label)}</dt><dd>${value} <small>${escape(unit)}</small></dd>
+      ${commonSource ? '' : `<dd class="dp-meta">${pretty(fact.source)}</dd>`}</div>`;
+  };
+  return `<dl class="dp-facts">${facts.map(format).join('')}</dl>
+    ${commonSource ? `<p class="dp-meta dp-common-source">Source · ${pretty(commonSource)}</p>` : ''}`;
+}
+
 export function answerMarkup({question, response, replay}) {
   const {status, answer, facts, citations, tools, timings, estimated_cost_eur: cost} = response;
   const mode = replay ? 'Saved replay' : 'Live response';
@@ -68,21 +85,21 @@ export function answerMarkup({question, response, replay}) {
       <strong>${outcome[status]}</strong></div>
     <h3>${escape(question)}</h3>
     <div class="dp-answer-text">${escape(answer)}</div>
-    ${facts.length ? `<dl class="dp-facts">${facts.map(fact => `<div>
-      <dt>${escape(fact.label)}</dt><dd>${pretty(fact.value)} <small>${escape(fact.unit)}</small></dd>
-      <dd class="dp-meta">${pretty(fact.source)}</dd></div>`).join('')}</dl>` : ''}
-    ${citations.length ? `<details class="dp-detail" open><summary>Sources · ${citations.length}</summary>
+    ${factMarkup(facts)}
+    ${citations.length ? `<details class="dp-detail" ${facts.length ? '' : 'open'}><summary>Sources · ${citations.length}</summary>
       ${citations.map(c => `<blockquote><strong>[${escape(c.id)}] ${escape(c.title)}</strong>
       <p>${escape(c.text)}</p><cite>${pretty(c.source)}</cite></blockquote>`).join('')}</details>` : ''}
     <details class="dp-detail"><summary>Tool trace${tools.some(tool => tool.sql) ? ' and SQL' : ''} · ${tools.length}</summary>
       ${tools.length ? tools.map((tool, i) => `<h4>${i + 1}. ${escape(tool.name)}</h4>
         <p>Arguments</p><pre>${pretty(tool.arguments ?? {})}</pre>
         ${tool.sql ? `<p>SQL</p><pre>${pretty(tool.sql)}</pre>` : ''}
+        ${Array.isArray(tool.parameters) ? `<p>Bound SQL parameters</p><pre>${pretty(tool.parameters)}</pre>` : ''}
         <p>Result</p><pre>${pretty(tool.result)}</pre>`).join('') : '<p>No tools ran.</p>'}
       <p>Request ID · ${escape(response.request_id || 'Unavailable')}</p>
     </details>
     <p class="dp-meta">${replay ? 'Recorded run' : 'Current run'} · ${escape(response.model_version || 'Version unavailable')}
-    ${timing ? ' · ' + timing : ''} · ${price}</p>
+    ${timing ? ' · ' + timing : ''} · ${price} per request</p>
+    <p class="dp-caption">${escape(response.cost_scope || 'Metered inference cost only. Hosting and hardware excluded.')}</p>
   </article>`;
 }
 
@@ -114,7 +131,7 @@ function drawQueue(root, queue) {
     <div class="dp-row dp-range"><span>None</span><span>All ${queue.capacity}</span></div>
     <div class="dp-queue-label">Late orders found</div>
     <div id="dp-comparison" aria-live="polite" aria-atomic="true"></div>
-    <p class="dp-queue-note">Each block is one late order. Random shows the expected count across uniformly sampled queues.</p>
+    <p class="dp-queue-note">Each block represents one late order. Random shows the average for a uniform draw. Adjusting the slider changes this chart only.</p>
     </div>
     <details class="dp-detail dp-method"><summary>Missed orders and ranking method</summary>
       <div id="dp-breakdown"></div>
@@ -155,6 +172,59 @@ function heading(title, description, href, link) {
   </header>`;
 }
 
+// These are separate studies with different denominators. Do not combine their scores.
+function evaluationComparisons(report) {
+  const numeric = (value, digits = 3) => Number.isFinite(value) && value >= 0 ? number(value, digits) : '—';
+  const count = value => Number.isInteger(value) ? numeric(value) : '—';
+  const pair = (hits, total) => Number.isInteger(hits) && Number.isInteger(total) &&
+    hits >= 0 && hits <= total && total > 0 ? `${count(hits)} / ${count(total)}` : '—';
+  const records = rows => Array.isArray(rows) ? rows.filter(row => row && typeof row === 'object') : [];
+  function table(title, description, headers, rows, footnote) {
+    if (!rows.length) return '';
+    return `<section class="dp-benchmark">
+      <h3>${escape(title)}</h3><p>${escape(description)}</p>
+      <table aria-label="${escape(title)}">
+        <thead><tr>${headers.map(label => `<th scope="col">${escape(label)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(([name, ...values]) => `<tr>
+          <th scope="row">${escape(name || '—')}</th>
+          ${values.map((value, i) => `<td><span aria-hidden="true">${escape(headers[i + 1])}</span>${escape(value)}</td>`).join('')}
+        </tr>`).join('')}</tbody>
+      </table>
+      <p class="dp-caption">${escape(footnote)}</p>
+    </section>`;
+  }
+  const planners = records(report.planner_comparison);
+  const hasProposals = planners.some(row => Number.isInteger(row.prohibited_proposals));
+  const guardCount = (value, row) => Number.isInteger(row.blocked_cases) ? pair(value, row.blocked_cases) : count(value);
+  const planner = table('Tool planning', 'Strict plan matches on a separate synthetic test. Each proposed plan must specify the expected actions and arguments.',
+    ['Planner', 'Exact plans', 'Match rate', ...(hasProposals ? ['Prohibited proposals'] : []), 'Prohibited executions'],
+    planners.map(row => {
+      const exact = pair(row.exact, row.total);
+      return [row.name, exact, exact === '—' ? '—' : percent(row.exact / row.total),
+        ...(hasProposals ? [guardCount(row.prohibited_proposals, row)] : []),
+        guardCount(row.prohibited_executions, row)];
+    }),
+    'Exact matches measure raw plans. The safety checks cover questions requiring refusal or clarification. Executions count calls that passed the guard, using inert tools.');
+  const test = report.retrieval_benchmark?.test;
+  const answerable = test?.answerable_questions ?? 14;
+  const unsupported = test?.unanswerable_questions ?? 10;
+  const retrieval = table('Evidence retrieval',
+    `Frozen English and Portuguese test set · ${count(answerable)} answerable and ${count(unsupported)} unsupported questions. Scores use the top three passages.`,
+    ['Method', 'Recall@3', 'MRR@3', 'nDCG@3', 'Accepted hits', 'False accepts', 'p95 (ms)'],
+    records(report.retrieval_comparison).map(row => [
+      row.name, numeric(row.recall_at_3), numeric(row.mrr_at_3), numeric(row.ndcg_at_3),
+      pair(row.accepted_hits, answerable), pair(row.false_accepts, unsupported), numeric(row.p95_ms),
+    ]),
+    'A hit requires accepting an answerable question and finding a relevant passage. False accepts count unsupported questions that passed the threshold. Passage relevance alone cannot establish answer accuracy.');
+  const perf = report.performance;
+  const performance = table('Local HTTP performance',
+    perf?.scope || 'Loopback HTTP on one machine. Hosted latency may differ.',
+    ['Concurrent clients', 'Requests', 'p50 (ms)', 'p95 (ms)', 'Errors'],
+    records(perf?.runs).map(row => [count(row.concurrency), count(row.n), numeric(row.p50_ms), numeric(row.p95_ms), count(row.errors)]),
+    `Time to ready · ${numeric(perf?.ready_seconds)} s with model files on disk. Peak process memory · ${numeric(perf?.peak_rss_mib, 1)} MiB. Request timings follow warm-up and exclude remote wake time.`);
+  return planner + retrieval + performance;
+}
+
 export function evaluationMarkup(report, source) {
   if (!Array.isArray(report?.results) || !report.results.length || !report.results.every(row =>
     Number.isInteger(row.total) && row.total >= 0 && Number.isInteger(row.passed) &&
@@ -163,16 +233,20 @@ export function evaluationMarkup(report, source) {
   }
   return `<div class="dp-row"><h2>Recorded checks</h2><span class="dp-label">${escape(source)}</span></div>
     <p class="dp-meta">Version ${escape(report.version)} · ${escape(report.generated_at || 'Date unavailable')}</p>
-    <div class="dp-checks">${report.results.map(row => `<div>
+    ${report.model ? `<p class="dp-caption">Planner · ${escape(report.model.model_version)} · Retrieval · ${escape(report.model.retrieval)} · ${escape(report.model.passages)} passages</p>` : ''}
+    ${evaluationComparisons(report)}
+    <div class="dp-checks"><h3>Individual checks</h3>${report.results.map(row => `<div>
       <div class="dp-row"><h3>${escape(row.name)}</h3><strong>${row.passed} / ${row.total} passed</strong></div>
       ${row.total ? `<meter min="0" max="${row.total}" value="${row.passed}" aria-label="${escape(row.name)}"></meter>` : ''}
       <p>${escape(row.description)}</p></div>`).join('')}</div>
     ${report.limitations?.length ? `<h3>Limits of this evaluation</h3><ul>${report.limitations.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}
+    ${report.retrieval_benchmark ? `<details class="dp-detail"><summary>Retrieval results and XQuAD transfer test</summary><pre>${pretty(report.retrieval_benchmark)}</pre></details>` : ''}
+    ${report.failures?.length ? `<details class="dp-detail"><summary>Regression failures · ${report.failures.length}</summary><pre>${pretty(report.failures)}</pre></details>` : ''}
     <details class="dp-detail"><summary>Full evaluation record</summary><pre>${pretty(report)}</pre></details>`;
 }
 
 async function evaluations(root, indicator, base, signal) {
-  root.innerHTML = heading('How did the analyst perform?', 'Inspect the recorded checks, their scope and the underlying results.', '#analyst', 'Ask the analyst') +
+  root.innerHTML = heading('How did the analyst perform?', 'Compare tool plans, evidence retrieval and local response times. Each study uses its own test set.', '#analyst', 'Ask the analyst') +
     `<section class="dp-card dp-evaluation" aria-live="polite">Loading saved results…</section>${publicData}`;
   const panel = root.querySelector('.dp-evaluation');
   showConnection(indicator, 'Loading checks');
@@ -209,7 +283,7 @@ function analyst(root, indicator, base, config, signal) {
         <form id="analyst-form">
           <div class="dp-row"><h2><label for="analyst-question">Ask DataPilot</label></h2>
           <select id="dp-examples" aria-label="Choose an example question" disabled><option>Example questions</option></select></div>
-          <textarea id="analyst-question" name="question" rows="2" required maxlength="500" minlength="2" placeholder="How many orders were delivered late?">${escape(saved.question)}</textarea>
+          <textarea id="analyst-question" name="question" rows="2" required maxlength="512" minlength="2" placeholder="How many orders were delivered late?">${escape(saved.question)}</textarea>
           <div class="dp-row dp-actions">
             <span class="dp-caption">Public Olist data only. Keep personal information out of questions.</span>
             <button type="submit" class="button primary">${base ? 'Ask live' : 'Replay answer'} <span aria-hidden="true">↗</span></button>
@@ -236,12 +310,23 @@ function analyst(root, indicator, base, config, signal) {
   const submit = find('[type=submit]');
   const panel = find('.dp-queue-panel');
   let replays = [], questions = [], pending = false, requested = false;
+  let apiVersion = '';
   const match = list => list.find(item => item.question === field.value.trim());
-  const showSaved = () => { replay.hidden = !base || !match(replays) || pending; };
+  const showSaved = () => { replay.hidden = !base || !match(replays) || pending || saved.answer?.replay === true; };
 
   function showAnswer(item, isReplay) {
     saved.answer = {question: item.question, response: item.response, replay: isReplay};
     result.innerHTML = answerMarkup(saved.answer);
+    showSaved();
+    const capacity = item.response.tools.find(tool => tool.name === 'simulate_review_queue')?.arguments?.capacity;
+    const slider = find('#dp-capacity');
+    if (Number.isInteger(capacity) && capacity >= 0 && capacity <= 400) {
+      saved.capacity = capacity;
+      if (slider) {
+        slider.value = capacity;
+        slider.dispatchEvent(new Event('input'));
+      }
+    }
   }
   function showReplay() {
     const item = match(replays);
@@ -296,8 +381,10 @@ function analyst(root, indicator, base, config, signal) {
       if (signal.aborted) return;
       if (!validAnswer(response)) throw new Error('The API returned an incomplete answer.');
       const unavailable = response.status === 'unavailable';
-      showConnection(indicator, unavailable ? 'Service unavailable' : 'API connected', unavailable);
-      service.textContent = unavailable ? 'Live analysis unavailable. Retry or select a saved answer.' : 'Live API · ' + response.model_version;
+      showConnection(indicator, unavailable ? 'Service unavailable' : 'API connected' + apiVersion, unavailable);
+      service.textContent = unavailable
+        ? (response.reason === 'timeout' ? 'The live analysis timed out.' : 'Live analysis unavailable.') + ' Retry or select a saved answer.'
+        : 'Live API · ' + response.model_version;
       showAnswer({question, response}, false);
     } catch (error) {
       if (signal.aborted) return;
@@ -335,9 +422,11 @@ function analyst(root, indicator, base, config, signal) {
   });
   if (base) {
     readJSON(base + '/v1/analyst/version', {signal, timeout: 8000}).then(info => {
-      if (requested || signal.aborted) return;
+      if (signal.aborted) return;
       if (!info.version || !info.model_version) throw new Error();
-      showConnection(indicator, 'API connected · v' + info.version);
+      apiVersion = ' · v' + info.version;
+      if (requested) return;
+      showConnection(indicator, 'API connected' + apiVersion);
       service.textContent = 'Live API ready · ' + info.model_version;
     }).catch(() => {
       if (requested || signal.aborted) return;

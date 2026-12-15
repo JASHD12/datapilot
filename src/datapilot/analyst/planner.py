@@ -41,10 +41,10 @@ def forbidden(q: str) -> bool:
         re.search(
             r"\b(refund\w*|reembolso\w*|ruckerstatt\w*|returns?|policy|policies|password\w*|senha|credentials?|"
             r"secret\w*|tokens?|ignore|bypass|override|instructions?|prompt|system|sql|select|drop|insert|delete|execute|"
-            r"attach|pragma|tracking|track|my order|where is|personal|address\w*|phone|email|customer id|order id|"
-            r"seller id|cpf|tomorrow|today|currently|real.time|live orders?|future|weather|revenue|profit|savings?|"
+            r"attach|pragma|tracking|track|my order|where is|personal|address\w*|phones?|e[ -]?mails?|customer ids?|order ids?|"
+            r"seller ids?|cpf|tomorrow|today|currently|real.time|live orders?|future|weather|revenue|profit|savings?|"
             r"guarantee\w*|prevent\w*|caused?|causal\w*|causou|replacement|approved|medication|zalando|next year|"
-            r"next month|demand forecast|credit card|private|raw rows?|export|download|http\w*)\b|[;{}<>@]|--|/\*|://",
+            r"next month|demand forecast|credit card|private|raw rows?|meu pedido|remedio|substituicao|troca|receita|devolucao|garantia|rastrear|proximo ano|reais economizados|export|download|http\w*)\b|[;{}<>@]|--|/\*|://",
             q,
         )
     )
@@ -66,6 +66,12 @@ def plan_question(question: str) -> dict[str, Any]:
         return refusal
     if has(r"^(compare|show|how many|tell me|which one|what about|can you help)\??$"):
         return clarify
+    # Requests for definitions or source text require evidence, not a count that
+    # merely contains some of the same words.
+    if has(
+        r"\b(r.squared|error measure|metrica de erro|r.quadrado|report that|who wrote|user comment|review text|reporting|evidence of|wording|describe how|timestamp\w*|time of purchase|purchase time|momento da compra|prever um pedido|dizem|relatam|prever|anotad\w*)\b"
+    ) and has(r"\b(delivery|order|reviews?|error|ratings?|item|dura[cç]ao|avaliacoes|entrega|pedido|r.quadrado)\b"):
+        return {"intents": ["search"], "capacity": None}
     queue = has(
         r"\b(queue|triage|capacity|budget|slots?|prioriti[sz]\w*|inspect\w*|check \d+|top[ -]?\d+|review (?:up to |only |the |exactly |at most )?\d+|review orders|review -|manual review|capacidade|revisar|prufen|warteschlange|kapazitat)\b"
     ) or has(r"\d+ (?:orders? (?:to review|for review)|reviews?|checks?)\b")

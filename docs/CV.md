@@ -1,21 +1,20 @@
-# CV wording
+# DataPilot | Portfolio and CV notes
 
-Project: **DataPilot — AI Analytics and Machine Learning Workbench**
+**Delivery operations analyst** · Python, FastAPI, DuckDB, LangGraph, scikit-learn, ONNX Runtime, JavaScript
 
-Repository: https://github.com/JASHD12/datapilot
+[Repository](https://github.com/JASHD12/datapilot) · [One-minute demo](WALKTHROUGH.md#the-60-second-demo) · [Architecture](ARCHITECTURE.md) · [Recorded checks](../frontend/analyst-evaluation.json)
 
-Live project: https://jashdeep-datapilot.pages.dev
+> Which orders deserve a manual review when only 40 can be checked? On a 400-order historical sample, sorting by shortest promised duration found six of the eleven late deliveries. The logistic model found one. DataPilot lets a reviewer change the capacity, inspect the SQL and see where a simpler rule wins.
 
-Accurate v0.4 wording; use claims you can explain and reproduce:
+## Choose a focus for the application
 
-- Built a Python/FastAPI workbench for CSV profiling, classification, regression, forecasting and exploratory segmentation, with a browser interface and reproducible demo.
-- Implemented chronological model evaluation with train-only preprocessing, unavailable-label purging and baseline comparisons on a 96,470-order historical Olist cohort.
-- Audited Portuguese review rating-group classification using validation-selected word/character TF-IDF, per-class error analysis and duplicate-text robustness; recorded macro-F1 0.6475 versus a 0.2605 majority baseline on 6,548 later reviews with previously unseen normalized wording.
-- Built multilingual lexical, E5 dense and reciprocal-rank-fusion retrieval over 94 source passages; published a 40-question bilingual seed evaluation and deployed optional browser ONNX inference with runtime checks and source-linked results.
+Use one or two of the following project descriptions. Add a personal contribution only for work you performed, understand and can reproduce. AI tools assisted implementation, documentation and the initial relevance labels.
 
-- Implemented and deployed a grounded LLM workflow using Cloudflare Workers AI, with a 12-question owner-reviewed seed suite, plain-versus-grounded comparisons, citation-format validation, unsupported-query tests and recorded latency. Published raw outputs and abstention failures; generated-answer correctness remains pending human review.
+- **Software engineering** · A FastAPI analyst validates typed plans, runs fixed DuckDB queries and returns traceable results. Across 100 warm [local HTTP requests at concurrency two](benchmarks/analyst-http.json), p95 latency was 399 ms with zero recorded errors.
+- **Applied AI** · A [99-passage retrieval study](../frontend/analyst-retrieval.json) compares BM25, multilingual E5, rank fusion and cross-encoder reranking. On the English and Portuguese test set, the selected method accepted 8 of 14 answerable questions with relevant evidence in the top three and rejected 9 of 10 unsupported questions.
+- **Machine learning and data science** · A [chronological study](../frontend/olist-snapshot.json) of 96,470 eligible deliveries excluded 2,048 pending training labels. On 19,294 later orders, balanced logistic regression achieved 87.09% recall at 4.99% precision, motivating a fixed-capacity comparison.
+- **NLP** · A [Portuguese review audit](REVIEW_STUDY.md) compared word and character TF-IDF with validation-based selection. On 6,548 later reviews with previously unseen normalized wording, character TF-IDF with logistic regression achieved 0.6475 macro-F1 against a 0.2605 majority baseline.
 
-The review study is retrospective, uses recorded ratings as target proxies, and does not establish improvement over the original review model or another marketplace. The retrieval questions form 20 bilingual category pairs; their AI-assisted relevance labels have not been independently human-validated. No production business impact or generative-answer quality was measured.
+## Keep the claims precise
 
-Do not describe the default evidence report as an LLM, lexical retrieval as semantic search, synthetic scores as real-world results, or recorded full-data benchmarks as freshly trained public results. Browser sample training and opt-in live semantic retrieval are separate, bounded capabilities. See [the technical walkthrough](WALKTHROUGH.md) for practice questions and concrete independent exercises.
-
+These are historical studies and automated checks. The analyst uses a rule-based planner and extracts evidence. The [training experiment](../scripts/train_planner.py) and [generation study](GENERATION_STUDY.md) are separate. The project makes no claim of independent human validation, hosted performance, prevented delays or financial savings. Verify the current deployment before sharing a live-service link.
