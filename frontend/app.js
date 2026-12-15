@@ -1,9 +1,10 @@
-'use strict';
+import {mountAnalyst} from './analyst.js?v=0.6.0';
+import {linearPredict} from './review-queue.js?v=0.6.0';
 
 (() => {
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const main = $('#main');
-  const state = {workspace: null, replay: false, config: {}, route: 'project', answer: null, search: [], busy: false, prediction: null, reviewSearch: '', apiWorkspace: null, sampleResults: {}, sampleErrors: {}, samplePending: null, studies: {status:'idle',review:null,retrieval:null,generation:null,errors:{}}, studyTab:'review', studyCohort:'test', studyQuestionSplit:'test', studyQuestionLanguage:'all', studyQuestionKind:'all', studyCaseId:'', studyRetrievalMethod:'lexical', studyGenerationSplit:'test', studyGenerationCaseId:'', studyGenerationMethod:'grounded_validated', semantic:{status:'idle',progress:'',error:null,query:'',mode:'dense',result:null,pending:false}, generation:{status:'idle',progress:'',error:null,query:'Why can accuracy be misleading for late delivery?',result:null,retrieval:null,pending:false}};
+  const state = {workspace: null, replay: false, config: {}, route: 'analyst', answer: null, search: [], busy: false, prediction: null, reviewSearch: '', apiWorkspace: null, sampleResults: {}, sampleErrors: {}, samplePending: null, studies: {status:'idle',review:null,retrieval:null,generation:null,errors:{}}, studyTab:'review', studyCohort:'test', studyQuestionSplit:'test', studyQuestionLanguage:'all', studyQuestionKind:'all', studyCaseId:'', studyRetrievalMethod:'lexical', studyGenerationSplit:'test', studyGenerationCaseId:'', studyGenerationMethod:'grounded_validated', semantic:{status:'idle',progress:'',error:null,query:'',mode:'dense',result:null,pending:false}, generation:{status:'idle',progress:'',error:null,query:'Why can accuracy be misleading for late delivery?',result:null,retrieval:null,pending:false}};
   let sampleRequestId = 0;
   let sampleWorker = null;
   let samplePayload = null;
@@ -14,8 +15,10 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
   const number = (value, digits = 0) => Number.isFinite(Number(value)) && value !== null ? Number(value).toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';
   const percent = value => Number.isFinite(Number(value)) && value !== null ? `${(Number(value) * 100).toFixed(1)}%` : '—';
-  const labels = {project: 'Project overview', explore: 'Data exploration', models: 'Model evaluation', forecast: 'Time-series forecasting', segments: 'Segments & unusual profiles', reviews: 'Customer review analysis', knowledge: 'Document library', ask: 'Evidence reports', studies:'Research studies'};
+  const labels = {analyst: 'Delivery analyst', evaluations: 'Analyst evaluations', project: 'Project overview', explore: 'Data exploration', models: 'Model evaluation', forecast: 'Time-series forecasting', segments: 'Segments & unusual profiles', reviews: 'Customer review analysis', knowledge: 'Document library', ask: 'Evidence reports', studies:'Research studies'};
   const paths = {
+    analyst: '<path d="M3 4h16v12h-8l-5 4v-4H3zM6 12l3-4 3 3 4-4"/>',
+    evaluations: '<rect x="3" y="3" width="16" height="16" rx="3"/><path d="m6 11 3 3 7-7"/>',
     explore: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/>',
     models: '<path d="m4 16 4-6 5 3 5-8"/><circle cx="4" cy="16" r="2"/><circle cx="8" cy="10" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="18" cy="5" r="2"/>',
     forecast: '<path d="M3 3v16h16M5 14l4-5 4 3 6-7"/><path d="M15 5h4v4"/>',
@@ -156,7 +159,7 @@
   function ask() {
     const examples = state.workspace.examples || [];
     const suggestions = ['Summarize this Olist workspace', 'Compare the delivery model results', 'What do customer reviews say about delivery problems?', 'Show the historical order forecast'];
-    return heading('07 / Ask DataPilot', 'An answer you can inspect.', 'Ask about the active dataset, recorded metrics, reviews or supplied documents. The browser builds deterministic reports from actual artifacts.', `${button('combined-report', 'Generate combined report', true)}${button('download-report', 'Download report')}`) +
+    return heading('07 / Evidence reports', 'An answer you can inspect.', 'Ask about the active dataset, recorded metrics, reviews or supplied documents. The browser builds deterministic reports from actual artifacts.', `${button('combined-report', 'Generate combined report', true)}${button('download-report', 'Download report')}`) +
       `<div class="ask-layout"><section class="panel"><form class="ask-form" data-form="ask"><label class="code-label" for="question">YOUR QUESTION</label><textarea id="question" name="question" maxlength="2000" minlength="2" required placeholder="What do the recorded model results show?">${esc(state.question || '')}</textarea><div class="ask-form-footer"><p>${state.replay ? 'Live browser evidence reports. No LLM or API key; full-data training uses the local app.' : 'No API key required. Model generation is optional and off by default.'}</p><button class="button primary">Inspect evidence <span aria-hidden="true">↗</span></button></div><div class="suggestions">${suggestions.slice(0,4).map((question,i)=>`<button type="button" class="suggestion" data-suggestion="${i}">${esc(question)}<span aria-hidden="true">↗</span></button>`).join('')}</div></form>${answerMarkup(state.answer)}</section><aside>${panel('The evidence path','What happens behind an answer.', [['01','Understand the question','Choose a supported read-only analysis route.'],['02','Read tools and sources','Use stored metrics, profile facts and retrieved passages.'],['03','Compose and validate','Keep source references visible and acknowledge missing evidence.']].map(([n,title,text])=>`<div class="method-step"><span class="method-number">${n}</span><div><h3>${title}</h3><p>${text}</p></div></div>`).join(''), 'BOUNDED WORKFLOW')}${note('A model association does not establish causality. Unsupported questions should produce a limitation, not an invented explanation.')}</aside></div>`;
   }
   function repoButton(className = 'button') {
@@ -179,18 +182,6 @@
     let prediction='';
     if(state.prediction) prediction=`<div class="prediction-output"><div><span>Uncalibrated late-delivery score</span><strong>${number(state.prediction.probability,3)}</strong><small>Logistic regression · ${state.prediction.probability >= (c.threshold ?? .5) ? 'late flag' : 'on-time flag'} at threshold ${number(c.threshold ?? .5,2)}</small></div><div><span>Delivery-duration estimate</span><strong>${number(state.prediction.duration,2)} <small>days</small></strong><small>Ridge regression · historical model</small></div></div>${note(state.prediction.warning || 'This balanced classifier score is not a calibrated probability. These illustrative historical models were trained on delivered orders and do not represent canceled or undelivered orders.')}`;
     return `<section class="panel inference-panel"><div class="panel-head"><div><h2>Try an order prediction</h2><p class="panel-subtitle">Real trained linear models run in your browser. Inputs stay on your device.</p></div><span class="panel-tag">LIVE BROWSER INFERENCE</span></div><div class="panel-body"><form data-form="predict-order"><div class="prediction-fields">${inputs}</div><button class="button primary">Calculate prediction</button></form>${prediction}${details('Interactive model provenance',{classification:c.model||c.name||'Logistic regression',regression:bundle.regression.model||bundle.regression.name||'Ridge regression',cutoff:c.cutoff,metrics:c.metrics,limitations:c.limitations})}</div></section>`;
-  }
-  function linearPredict(model, values) {
-    const coefficients=Array.isArray(model.coefficients?.[0])?model.coefficients[0]:model.coefficients;
-    const intercept=Array.isArray(model.intercept)?model.intercept[0]:model.intercept;
-    let result=Number(intercept||0);
-    (model.features||[]).forEach((name,i)=>{
-      let value=values[name] === null || values[name] === undefined || values[name] === '' ? NaN : Number(values[name]);
-      if(!Number.isFinite(value)) value=Number(model.impute?.[i] ?? 0);
-      result+=Number(coefficients?.[i]||0)*(value-Number(model.mean?.[i]||0))/Number(model.scale?.[i]||1);
-    });
-    if(!Number.isFinite(result)) throw new Error('The model artifact could not produce a finite result.');
-    return result;
   }
   function predictOrder(values) {
     try {
@@ -604,7 +595,7 @@
       ['ask','Further AI experiments','Independent retrieval judgments, neural reranking, transformer fine-tuning and broader evaluation datasets.',['Human review','Neural models'],'ROADMAP'],
     ];
     return `<div class="project-page">${heading('A project by Jashdeep Singh','DataPilot','A reusable AI, machine learning and data science workbench. One project, built around inspectable results.')}
-    <section class="project-hero"><div class="hero-copy"><div class="eyebrow">DATA / MODELS / EVIDENCE</div><h1>From raw records<br>to <em>inspectable insights.</em></h1><p>Explore data, compare predictive models and investigate questions through numerical tools and cited documents. See the result and the evidence behind it.</p><div class="hero-actions"><a href="#explore" class="button primary large">Open the workbench <span aria-hidden="true">↗</span></a>${repoButton('button large')}</div><p class="hero-note">${state.replay ? source().kind === 'public' ? 'PUBLIC OLIST WORKSPACE · HISTORICAL DATA / LIVE BROWSER TOOLS' : 'SYNTHETIC REPLAY · LOCALLY COMPUTED RESULTS' : 'LOCAL APPLICATION · UPLOAD AND TRAIN'}</p></div><div class="hero-instrument"><div class="instrument-top"><span><span class="status-dot"></span>ACTIVE DATASET</span><span>DATAPILOT / 01</span></div><div class="instrument-number"><strong>${number(profile().rows)}</strong><span>RECORDED ROWS</span></div>${lineChart(rows.slice(-45),undefined,170)}<div class="instrument-foot"><span>${esc(source().label)}</span><span>PROVENANCE VISIBLE</span></div></div></section>
+    <section class="project-hero"><div class="hero-copy"><div class="eyebrow">DATA / MODELS / EVIDENCE</div><h1>From raw records<br>to <em>inspectable insights.</em></h1><p>Explore data, compare predictive models and investigate questions through numerical tools and cited documents. See the result and the evidence behind it.</p><div class="hero-actions"><a href="#analyst" class="button primary large">Open the delivery analyst <span aria-hidden="true">↗</span></a>${repoButton('button large')}</div><p class="hero-note">${state.replay ? source().kind === 'public' ? 'PUBLIC OLIST WORKSPACE · HISTORICAL DATA / LIVE BROWSER TOOLS' : 'SYNTHETIC REPLAY · LOCALLY COMPUTED RESULTS' : 'LOCAL APPLICATION · UPLOAD AND TRAIN'}</p></div><div class="hero-instrument"><div class="instrument-top"><span><span class="status-dot"></span>ACTIVE DATASET</span><span>DATAPILOT / 01</span></div><div class="instrument-number"><strong>${number(profile().rows)}</strong><span>RECORDED ROWS</span></div>${lineChart(rows.slice(-45),undefined,170)}<div class="instrument-foot"><span>${esc(source().label)}</span><span>PROVENANCE VISIBLE</span></div></div></section>
     <div class="project-meta"><div><span>PROJECT TYPE</span><strong>AI / ML / Data Science</strong></div><div><span>DELIVERY</span><strong>Python API + browser workbench</strong></div><div><span>STATUS</span><strong>Versioned experiments + live tools</strong></div></div>
     <div class="project-intro"><h2>Broad capabilities.<br>A concrete workflow.</h2><p>The same workspace connects data quality, predictive modeling, forecasting and documentary evidence. A real Olist workspace connects delivery models, order forecasting, operational profiles and customer reviews. Configurable uploads let the local application work with other compatible datasets. Claims are tied to their data source and evaluation setup.</p></div>
     <div class="capability-grid">${capabilities.map(([glyph,title,text,tags,status])=>`<article class="capability"><div class="capability-top"><span class="capability-icon">${icon(glyph)}</span><span class="tag ${status==='ROADMAP'?'amber':''}">${status}</span></div><h3>${title}</h3><p>${text}</p><div class="stack-list">${tags.map(tag=>`<span class="stack-chip">${tag}</span>`).join('')}</div></article>`).join('')}</div>
@@ -615,12 +606,25 @@
     <section class="project-final"><div><h2>Inspect the project yourself.</h2><p>Follow a dataset from its source through a model comparison to an evidence report.</p></div><a class="button large" href="#models">Explore the results <span aria-hidden="true">↗</span></a></section></div>`;
   }
 
+  let unmountAnalyst, loadingWorkspace = false;
   function render() {
-    if (!state.workspace) return;
-    const candidate = location.hash.slice(1) || 'project';
-    state.route = Object.hasOwn(labels,candidate) ? candidate : 'project';
+    unmountAnalyst?.();
+    unmountAnalyst = null;
+    const candidate = location.hash.slice(1);
+    state.route = Object.hasOwn(labels,candidate) ? candidate : 'analyst';
     $('#breadcrumb-title').textContent = labels[state.route];
     document.querySelectorAll('[data-route]').forEach(link => { link.classList.toggle('active',link.dataset.route===state.route); link.setAttribute('aria-current',link.dataset.route===state.route?'page':'false'); });
+    if (['analyst', 'evaluations'].includes(state.route)) {
+      $('#replay-banner').hidden = true;
+      unmountAnalyst = mountAnalyst(main, $('#connection-indicator'), state.route, state.config);
+      return;
+    }
+    if (!state.workspace) {
+      main.innerHTML = '<div class="loading-state"><span class="loader"></span><p>Opening your workspace…</p></div>';
+      if (!loadingWorkspace) loadWorkspace();
+      return;
+    }
+    markConnection();
     main.innerHTML = ({project,explore,models,forecast,segments,reviews,knowledge,ask,studies})[state.route]();
     document.querySelectorAll('[data-suggestion]').forEach(element => element.addEventListener('click', () => { const suggestions=['Summarize this Olist workspace','Compare the delivery model results','What do customer reviews say about delivery problems?','Show the historical order forecast']; const question=suggestions[Number(element.dataset.suggestion)]; $('#question').value=question; state.question=question; $('#question').focus(); }));
     if(state.route==='studies'&&state.studies.status==='idle')loadStudies();
@@ -778,9 +782,17 @@
   window.addEventListener('hashchange',()=>{if(location.hash!=='#studies'&&(state.generation.pending||state.generation.status==='loading'))cancelGeneration(false);render();window.scrollTo({top:0,behavior:'auto'});});
   async function initialize() {
     try { const configResponse=await fetch('./site-config.json');if(configResponse.ok)state.config=await configResponse.json(); }catch{}
+    render();
+  }
+
+  // The analyst reads public artifacts only. Load the local user's separate
+  // workbench lazily, without blocking the analyst or requesting private data.
+  async function loadWorkspace() {
+    loadingWorkspace = true;
     try { state.workspace=await api('/api/workspace'); state.apiWorkspace=state.workspace; }
-    catch { try { let snapshot=await fetch('./olist-snapshot.json');if(!snapshot.ok)snapshot=await fetch('./demo-snapshot.json');if(!snapshot.ok)throw new Error('Snapshot not found');state.workspace=await snapshot.json();state.replay=true; }catch { $('#connection-indicator').className='connection offline';$('#connection-indicator').textContent='Not connected';main.innerHTML='<div class="error-page"><div class="eyebrow">WORKSPACE UNAVAILABLE</div><h1>Start the local application.</h1><p>The Python API and saved demonstration are unavailable at this address. From the project directory, install the dependencies and run <code>datapilot serve</code>.</p><p>To prepare a demonstration, run <code>python scripts/build_olist_demo.py --help</code>.</p><button class="button primary" onclick="location.reload()">Try again</button></div>';return; } }
-    markConnection();render();
+    catch { try { let snapshot=await fetch('./olist-snapshot.json');if(!snapshot.ok)snapshot=await fetch('./demo-snapshot.json');if(!snapshot.ok)throw new Error('Snapshot not found');state.workspace=await snapshot.json();state.replay=true; }catch { loadingWorkspace=false; if (unmountAnalyst) return; $('#connection-indicator').className='connection offline';$('#connection-indicator').textContent='Not connected';main.innerHTML='<div class="error-page"><div class="eyebrow">WORKSPACE UNAVAILABLE</div><h1>Start the local application.</h1><p>The Python API and saved demonstration are unavailable at this address. From the project directory, install the dependencies and run <code>datapilot serve</code>.</p><p>To prepare a demonstration, run <code>python scripts/build_olist_demo.py --help</code>.</p><button class="button primary" onclick="location.reload()">Try again</button></div>';return; } }
+    loadingWorkspace = false;
+    if (!unmountAnalyst) render();
   }
   initialize();
 })();

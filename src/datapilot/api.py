@@ -1,4 +1,4 @@
-"""Single-user local API. Public hosting serves the sanitized static replay only."""
+"""Single-user local API. Uploads and arbitrary training stay on the loopback workbench."""
 from __future__ import annotations
 
 import json
@@ -93,7 +93,7 @@ class Workspace:
 
 def create_app(state_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="DataPilot", version=__version__,
-                  description="Local single-user ML workbench. Bind to loopback; the public demo is static.")
+                  description="Local single-user ML workbench. Bind to loopback. Public serving excludes workspace routes.")
     resolved_state = state_dir or Path(os.getenv("DATAPILOT_STATE_DIR", ROOT / ".datapilot"))
     app.state.workspace = Workspace(resolved_state)
     from .serving import install_serving

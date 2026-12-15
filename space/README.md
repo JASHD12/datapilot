@@ -1,5 +1,5 @@
 ---
-title: DataPilot API
+title: DataPilot Operations Analyst
 emoji: 📈
 colorFrom: green
 colorTo: blue
@@ -9,10 +9,12 @@ pinned: false
 license: mit
 ---
 
-# DataPilot serving API
+# DataPilot Operations Analyst
 
-Versioned order-time delivery predictions with per-request reasons, drift monitoring and Prometheus metrics.
-Interactive docs at `/docs`. Source: https://github.com/JASHD12/datapilot
+Ask which historical orders to review under a fixed capacity, inspect the cited evidence and compare the results with a simple rule. This public demonstration uses a fixed Olist dataset. Keep personal or confidential information out of requests.
 
-Set `PORT=7860` (Space default is provided by the Dockerfile `CMD` via the `PORT` variable).
-Without a trained bundle the API trains and clearly labels a synthetic demo model.
+[Source and setup](https://github.com/JASHD12/datapilot) · [Data attribution](frontend/DATA_LICENSE.txt) · [Release manifest](release-manifest.json)
+
+The API provides interactive documentation at `/docs`, release readiness at `/ready`, runtime information at `/v1/analyst/version`, and recorded automatic checks at `/v1/evaluations/latest`. Public serving has no workbench upload or training routes. Batch prediction accepts only the delivery input schema. The reference models describe historical delivered orders. Scores are uncalibrated. No customer savings or current Olist integration are claimed.
+
+The application code is MIT licensed. Olist-derived artifacts retain CC BY-NC-SA 4.0 attribution and terms. Pretrained model weights retain their publishers' licenses.

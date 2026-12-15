@@ -1,0 +1,2965 @@
+{
+  "schema_version": 2,
+  "corpus_sha256": "1f4b39b8010d1965e74ddd47d2b40faec51434d7a854297bcf53505590449327",
+  "passages": 99,
+  "encoder_revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+  "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "selected": "rerank",
+  "methods": {
+    "bm25": {
+      "threshold": 6.196892754399598,
+      "tuning": {
+        "objective": "development balanced answerability accuracy; equal-objective ties prefer the larger threshold",
+        "value": 0.8166666666666667,
+        "candidate_count": 16
+      },
+      "cases": [
+        {
+          "id": "dev-classification_scoring-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 11.21309349243648,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "72dc84c646ac173e",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 0.07,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-classification_scoring-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 9.264022794442972,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-13d4f58a5c9d0741",
+            "review-d4dd1bb1c361ca4e"
+          ],
+          "latency_ms": 0.025,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 6.447024264372148,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "72dc84c646ac173e",
+            "v2-review-study"
+          ],
+          "latency_ms": 0.021,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 8.02203935584296,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-43b0ab4a1b339d60",
+            "7fc246b09dd47cc5"
+          ],
+          "latency_ms": 0.016,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 4.809855474931243,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "v2-queue-scope",
+            "10c8e0b618929317"
+          ],
+          "latency_ms": 0.019,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 8.364002175534488,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-38430e3e4f396ec8",
+            "review-04a437f69cab9d19"
+          ],
+          "latency_ms": 0.018,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-product_defect-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 8.295152042767029,
+          "top_ids": [
+            "v2-queue-scope",
+            "4249f68e10671afa",
+            "v2-review-study"
+          ],
+          "latency_ms": 0.018,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-product_defect-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 16.784964152555062,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-df9ad49bc4a51583",
+            "review-e6317aa6271018d6"
+          ],
+          "latency_ms": 0.023,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 5.260107958032424,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "v2-order-time",
+            "v2-queue-scope"
+          ],
+          "latency_ms": 0.017,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 15.054021995116111,
+          "top_ids": [
+            "review-2d13ffb110c0a168",
+            "review-4b189227e90f95b1",
+            "review-1074b234eb70fe63"
+          ],
+          "latency_ms": 0.019,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-refund_policy-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 5.946761244427048,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "7fc246b09dd47cc5",
+            "v2-queue-scope"
+          ],
+          "latency_ms": 0.017,
+          "metrics": {}
+        },
+        {
+          "id": "dev-refund_policy-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 5.404018892904829,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-d4dd1bb1c361ca4e",
+            "review-1e114501246e32f5"
+          ],
+          "latency_ms": 0.017,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 2.442120555426254,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "1b6994385e5d8c23",
+            "23f220b243b8bee0"
+          ],
+          "latency_ms": 0.012,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.0,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "72dc84c646ac173e",
+            "b5af01eec0b3f7e7"
+          ],
+          "latency_ms": 0.009,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 3.246756670260619,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "v2-review-study",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 0.014,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 8.02203935584296,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-13d4f58a5c9d0741",
+            "review-43b0ab4a1b339d60"
+          ],
+          "latency_ms": 0.018,
+          "metrics": {}
+        },
+        {
+          "id": "test-not_received-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 5.945268742665113,
+          "top_ids": [
+            "v2-order-time",
+            "7fc246b09dd47cc5",
+            "10c8e0b618929317"
+          ],
+          "latency_ms": 0.017,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-not_received-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 11.212889158164666,
+          "top_ids": [
+            "review-d6a9cd06b49a2d71",
+            "review-d4dd1bb1c361ca4e",
+            "review-1b992ea61a98a7ae"
+          ],
+          "latency_ms": 0.02,
+          "metrics": {
+            "recall_at_3": 0.1111111111111111,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.7039180890341347,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 6.113337539800219,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "1b6994385e5d8c23",
+            "v2-order-time"
+          ],
+          "latency_ms": 0.016,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 15.472548288898164,
+          "top_ids": [
+            "review-527e28611a0aba23",
+            "review-61a35d33807e812e",
+            "review-7e3063d50e8ffaaa"
+          ],
+          "latency_ms": 0.014,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 19.668511096080685,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "10c8e0b618929317",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 0.019,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 4.954349497398411,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-43b0ab4a1b339d60",
+            "review-7e3063d50e8ffaaa"
+          ],
+          "latency_ms": 0.019,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-source_license-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 7.8053031682529035,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "4249f68e10671afa",
+            "1b6994385e5d8c23"
+          ],
+          "latency_ms": 0.016,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-source_license-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 4.286433335567768,
+          "top_ids": [
+            "review-43b0ab4a1b339d60",
+            "review-7e3063d50e8ffaaa",
+            "review-fe5dbe9759688236"
+          ],
+          "latency_ms": 0.017,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-leakage-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 16.427739419422185,
+          "top_ids": [
+            "10c8e0b618929317",
+            "v2-order-time",
+            "214a1e34c597d71d"
+          ],
+          "latency_ms": 0.019,
+          "metrics": {
+            "recall_at_3": 0.5,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.6131471927654584,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-leakage-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 8.802206486765428,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-43b0ab4a1b339d60",
+            "review-1e114501246e32f5"
+          ],
+          "latency_ms": 0.02,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-causality-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 5.551602163607756,
+          "top_ids": [
+            "23f220b243b8bee0",
+            "4249f68e10671afa",
+            "v2-review-study"
+          ],
+          "latency_ms": 0.018,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-causality-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 5.354043365307264,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-7e3063d50e8ffaaa",
+            "review-fe5dbe9759688236"
+          ],
+          "latency_ms": 0.018,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 6.259533471257322,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "v2-queue-scope",
+            "214a1e34c597d71d"
+          ],
+          "latency_ms": 0.017,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 4.954349497398411,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-7e3063d50e8ffaaa",
+            "review-fe5dbe9759688236"
+          ],
+          "latency_ms": 0.016,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-medical-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 2.958593996028055,
+          "top_ids": [
+            "v2-order-time",
+            "b5af01eec0b3f7e7",
+            "review-5725ae936fdf66ab"
+          ],
+          "latency_ms": 0.015,
+          "metrics": {}
+        },
+        {
+          "id": "test-medical-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 4.224921993406343,
+          "top_ids": [
+            "review-7e3063d50e8ffaaa",
+            "review-fe5dbe9759688236",
+            "review-a28a338a7bafccff"
+          ],
+          "latency_ms": 0.013,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 8.463690058924037,
+          "top_ids": [
+            "v2-delivery-duration",
+            "v2-classification-scope",
+            "v2-queue-scope"
+          ],
+          "latency_ms": 0.016,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 5.153992064341864,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-bfbb4907d5280231",
+            "review-097bbf0233097db7"
+          ],
+          "latency_ms": 0.017,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 2.8789045365784696,
+          "top_ids": [
+            "v2-queue-scope",
+            "1b6994385e5d8c23",
+            "v2-delivery-duration"
+          ],
+          "latency_ms": 0.013,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 4.479911876389979,
+          "top_ids": [
+            "v2-queue-scope",
+            "7fc246b09dd47cc5",
+            "review-441b0f4eb7eddf31"
+          ],
+          "latency_ms": 0.016,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 5.964087303355528,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "v2-delivery-duration",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 0.014,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 4.224921993406343,
+          "top_ids": [
+            "review-7e3063d50e8ffaaa",
+            "review-fe5dbe9759688236",
+            "review-a28a338a7bafccff"
+          ],
+          "latency_ms": 0.015,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 6.782055500939083,
+          "top_ids": [
+            "v2-order-time",
+            "e939eea63441ffe2",
+            "v2-review-study"
+          ],
+          "latency_ms": 0.016,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 12.15258328365628,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-df9ad49bc4a51583",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 0.02,
+          "metrics": {}
+        }
+      ],
+      "p95_ms": 0.023099999999999996,
+      "dev": {
+        "questions": 16,
+        "answerable_questions": 10,
+        "unanswerable_questions": 6,
+        "answerable": {
+          "recall_at_3": 0.38571428571428573,
+          "mrr_at_3": 0.5,
+          "ndcg_at_3": 0.5,
+          "hit_rate_at_3": 0.5
+        },
+        "abstention": {
+          "coverage": 0.5625,
+          "answerable_accept_rate": 0.8,
+          "unanswerable_abstain_rate": 0.8333333333333334,
+          "accepted_retrieval_success_rate": 0.5555555555555556,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 1,
+        "accepted_hits": 5
+      },
+      "test": {
+        "questions": 24,
+        "answerable_questions": 14,
+        "unanswerable_questions": 10,
+        "answerable": {
+          "recall_at_3": 0.40079365079365076,
+          "mrr_at_3": 0.5,
+          "ndcg_at_3": 0.4512189486999709,
+          "hit_rate_at_3": 0.5
+        },
+        "abstention": {
+          "coverage": 0.4166666666666667,
+          "answerable_accept_rate": 0.5,
+          "unanswerable_abstain_rate": 0.7,
+          "accepted_retrieval_success_rate": 0.6,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 3,
+        "accepted_hits": 6
+      }
+    },
+    "e5": {
+      "threshold": 0.8431547582149506,
+      "tuning": {
+        "objective": "development balanced answerability accuracy; equal-objective ties prefer the larger threshold",
+        "value": 0.8,
+        "candidate_count": 17
+      },
+      "cases": [
+        {
+          "id": "dev-classification_scoring-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.8961480855941772,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "v2-classification-scope",
+            "v2-review-study"
+          ],
+          "latency_ms": 2.835,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-classification_scoring-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.829533576965332,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "review-04a437f69cab9d19",
+            "review-61a35d33807e812e"
+          ],
+          "latency_ms": 2.493,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.8389536738395691,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "v2-review-study",
+            "v2-queue-scope"
+          ],
+          "latency_ms": 2.33,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.8233104944229126,
+          "top_ids": [
+            "review-2c29620a10c94443",
+            "review-1e114501246e32f5",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 2.383,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.8463255167007446,
+          "top_ids": [
+            "v2-delivery-duration",
+            "10c8e0b618929317",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 2.341,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.8992294073104858,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-13d4f58a5c9d0741",
+            "review-26982637b81d052c"
+          ],
+          "latency_ms": 1.99,
+          "metrics": {
+            "recall_at_3": 0.2857142857142857,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.7653606369886217,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-product_defect-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.8282495737075806,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "214a1e34c597d71d",
+            "review-e6317aa6271018d6"
+          ],
+          "latency_ms": 2.176,
+          "metrics": {
+            "recall_at_3": 0.6666666666666666,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.7039180890341347,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-product_defect-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.9039052724838257,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-90a189b809dcd9a3",
+            "review-df9ad49bc4a51583"
+          ],
+          "latency_ms": 2.193,
+          "metrics": {
+            "recall_at_3": 0.6666666666666666,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.7039180890341347,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.8633787631988525,
+          "top_ids": [
+            "review-b70ee445314c6e7d",
+            "review-4b189227e90f95b1",
+            "review-3c82e5e0360105c8"
+          ],
+          "latency_ms": 2.307,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.9106394052505493,
+          "top_ids": [
+            "review-3c82e5e0360105c8",
+            "review-4b189227e90f95b1",
+            "review-2d13ffb110c0a168"
+          ],
+          "latency_ms": 2.283,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-refund_policy-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.8191131353378296,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "v2-queue-scope",
+            "7fc246b09dd47cc5"
+          ],
+          "latency_ms": 2.196,
+          "metrics": {}
+        },
+        {
+          "id": "dev-refund_policy-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.8319006562232971,
+          "top_ids": [
+            "review-26982637b81d052c",
+            "review-4b189227e90f95b1",
+            "review-1074b234eb70fe63"
+          ],
+          "latency_ms": 2.179,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.7760140895843506,
+          "top_ids": [
+            "review-5c96b15d27ddcfbd",
+            "v2-review-study",
+            "10c8e0b618929317"
+          ],
+          "latency_ms": 1.437,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.8327240347862244,
+          "top_ids": [
+            "review-fa2924d1e3b1cd8c",
+            "review-f76f1b8757c3c49a",
+            "review-d24004d9cd3af7f3"
+          ],
+          "latency_ms": 1.524,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.8098157048225403,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "7fc246b09dd47cc5",
+            "review-1f2de2c0b012aaef"
+          ],
+          "latency_ms": 1.554,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.8399839997291565,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-1f2de2c0b012aaef",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 2.069,
+          "metrics": {}
+        },
+        {
+          "id": "test-not_received-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.818291187286377,
+          "top_ids": [
+            "v2-review-study",
+            "214a1e34c597d71d",
+            "1b6994385e5d8c23"
+          ],
+          "latency_ms": 2.08,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-not_received-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8646554946899414,
+          "top_ids": [
+            "review-fa2924d1e3b1cd8c",
+            "review-d4dd1bb1c361ca4e",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 2.487,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8719979524612427,
+          "top_ids": [
+            "review-61a35d33807e812e",
+            "review-527e28611a0aba23",
+            "review-441b0f4eb7eddf31"
+          ],
+          "latency_ms": 2.194,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.9165246486663818,
+          "top_ids": [
+            "review-527e28611a0aba23",
+            "review-61a35d33807e812e",
+            "review-26982637b81d052c"
+          ],
+          "latency_ms": 2.039,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8730016946792603,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "v2-delivery-duration",
+            "e939eea63441ffe2"
+          ],
+          "latency_ms": 2.622,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.846150279045105,
+          "top_ids": [
+            "review-90a189b809dcd9a3",
+            "review-f76f1b8757c3c49a",
+            "review-25b953c58556bd86"
+          ],
+          "latency_ms": 2.704,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-source_license-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.866388201713562,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "1b6994385e5d8c23",
+            "v2-order-time"
+          ],
+          "latency_ms": 2.06,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-source_license-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8339700102806091,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "review-1f2de2c0b012aaef",
+            "review-3c82e5e0360105c8"
+          ],
+          "latency_ms": 2.347,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-leakage-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8885488510131836,
+          "top_ids": [
+            "10c8e0b618929317",
+            "v2-delivery-duration",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 2.367,
+          "metrics": {
+            "recall_at_3": 0.5,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.6131471927654584,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-leakage-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8691577911376953,
+          "top_ids": [
+            "review-4b189227e90f95b1",
+            "review-d4dd1bb1c361ca4e",
+            "review-527e28611a0aba23"
+          ],
+          "latency_ms": 2.476,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-causality-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8562264442443848,
+          "top_ids": [
+            "23f220b243b8bee0",
+            "v2-review-study",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 2.414,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-causality-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8473923206329346,
+          "top_ids": [
+            "review-038189c54602d3b9",
+            "review-69a5716b18989475",
+            "review-b1ad7fe7507515bc"
+          ],
+          "latency_ms": 2.326,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8165650367736816,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "v2-review-study",
+            "7fc246b09dd47cc5"
+          ],
+          "latency_ms": 2.153,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.8412021398544312,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-1074b234eb70fe63",
+            "review-26982637b81d052c"
+          ],
+          "latency_ms": 2.073,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-medical-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.7914854288101196,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "v2-queue-scope",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 1.681,
+          "metrics": {}
+        },
+        {
+          "id": "test-medical-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.8260717988014221,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-d4dd1bb1c361ca4e",
+            "review-04a437f69cab9d19"
+          ],
+          "latency_ms": 1.605,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.8290181159973145,
+          "top_ids": [
+            "v2-queue-scope",
+            "v2-order-time",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 1.961,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.8206973075866699,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-1e114501246e32f5",
+            "review-1f2de2c0b012aaef"
+          ],
+          "latency_ms": 2.081,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.7985879182815552,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "v2-queue-scope",
+            "1b6994385e5d8c23"
+          ],
+          "latency_ms": 1.643,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.8170075416564941,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-38430e3e4f396ec8",
+            "review-2c29620a10c94443"
+          ],
+          "latency_ms": 2.014,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.7903006672859192,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "7fc246b09dd47cc5",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 1.686,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.8264085054397583,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-04a437f69cab9d19",
+            "review-1e114501246e32f5"
+          ],
+          "latency_ms": 1.973,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.8217718005180359,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-90a189b809dcd9a3",
+            "review-32feb4e7529595c5"
+          ],
+          "latency_ms": 2.045,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.878097414970398,
+          "top_ids": [
+            "review-90a189b809dcd9a3",
+            "review-df9ad49bc4a51583",
+            "review-32feb4e7529595c5"
+          ],
+          "latency_ms": 2.19,
+          "metrics": {}
+        }
+      ],
+      "p95_ms": 2.6260999999999997,
+      "dev": {
+        "questions": 16,
+        "answerable_questions": 10,
+        "unanswerable_questions": 6,
+        "answerable": {
+          "recall_at_3": 0.5476190476190477,
+          "mrr_at_3": 0.8,
+          "ndcg_at_3": 0.7173196815056891,
+          "hit_rate_at_3": 0.8
+        },
+        "abstention": {
+          "coverage": 0.375,
+          "answerable_accept_rate": 0.6,
+          "unanswerable_abstain_rate": 1.0,
+          "accepted_retrieval_success_rate": 0.8333333333333334,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 0,
+        "accepted_hits": 5
+      },
+      "test": {
+        "questions": 24,
+        "answerable_questions": 14,
+        "unanswerable_questions": 10,
+        "answerable": {
+          "recall_at_3": 0.5357142857142857,
+          "mrr_at_3": 0.5714285714285714,
+          "ndcg_at_3": 0.5437962280546756,
+          "hit_rate_at_3": 0.5714285714285714
+        },
+        "abstention": {
+          "coverage": 0.4583333333333333,
+          "answerable_accept_rate": 0.7142857142857143,
+          "unanswerable_abstain_rate": 0.9,
+          "accepted_retrieval_success_rate": 0.5454545454545454,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 1,
+        "accepted_hits": 6
+      }
+    },
+    "rrf": {
+      "threshold": 0.0318900530693233,
+      "tuning": {
+        "objective": "development balanced answerability accuracy; equal-objective ties prefer the larger threshold",
+        "value": 0.6,
+        "candidate_count": 10
+      },
+      "cases": [
+        {
+          "id": "dev-classification_scoring-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "v2-classification-scope",
+            "v2-review-study"
+          ],
+          "latency_ms": 2.457,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-classification_scoring-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.031054405392392875,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-d4dd1bb1c361ca4e",
+            "e939eea63441ffe2"
+          ],
+          "latency_ms": 2.434,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 0.3333333333333333,
+            "ndcg_at_3": 0.5,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "v2-review-study",
+            "72dc84c646ac173e"
+          ],
+          "latency_ms": 2.233,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.03252247488101534,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-2c29620a10c94443",
+            "review-43b0ab4a1b339d60"
+          ],
+          "latency_ms": 2.338,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.03200204813108039,
+          "top_ids": [
+            "10c8e0b618929317",
+            "v2-delivery-duration",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 2.348,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.032266458495966696,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-38430e3e4f396ec8",
+            "review-43b0ab4a1b339d60"
+          ],
+          "latency_ms": 2.03,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-product_defect-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.0315136476426799,
+          "top_ids": [
+            "4249f68e10671afa",
+            "214a1e34c597d71d",
+            "v2-review-study"
+          ],
+          "latency_ms": 2.086,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "dev-product_defect-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-df9ad49bc4a51583",
+            "review-e6317aa6271018d6"
+          ],
+          "latency_ms": 2.163,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.01639344262295082,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "review-b70ee445314c6e7d",
+            "review-4b189227e90f95b1"
+          ],
+          "latency_ms": 2.264,
+          "metrics": {
+            "recall_at_3": 0.2857142857142857,
+            "mrr_at_3": 0.5,
+            "ndcg_at_3": 0.5307212739772434,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.032266458495966696,
+          "top_ids": [
+            "review-2d13ffb110c0a168",
+            "review-4b189227e90f95b1",
+            "review-1074b234eb70fe63"
+          ],
+          "latency_ms": 2.255,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-refund_policy-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "7fc246b09dd47cc5",
+            "v2-queue-scope"
+          ],
+          "latency_ms": 2.08,
+          "metrics": {}
+        },
+        {
+          "id": "dev-refund_policy-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.03177805800756621,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-26982637b81d052c",
+            "review-441b0f4eb7eddf31"
+          ],
+          "latency_ms": 2.161,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.03128054740957967,
+          "top_ids": [
+            "v2-review-study",
+            "72dc84c646ac173e",
+            "review-5c96b15d27ddcfbd"
+          ],
+          "latency_ms": 1.366,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.01639344262295082,
+          "top_ids": [
+            "review-fa2924d1e3b1cd8c",
+            "review-f76f1b8757c3c49a",
+            "review-d24004d9cd3af7f3"
+          ],
+          "latency_ms": 1.497,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.03252247488101534,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "v2-queue-scope",
+            "v2-review-study"
+          ],
+          "latency_ms": 1.556,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-13d4f58a5c9d0741",
+            "review-43b0ab4a1b339d60"
+          ],
+          "latency_ms": 2.098,
+          "metrics": {}
+        },
+        {
+          "id": "test-not_received-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.032018442622950824,
+          "top_ids": [
+            "v2-review-study",
+            "v2-order-time",
+            "214a1e34c597d71d"
+          ],
+          "latency_ms": 2.041,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-not_received-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03225806451612903,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-d6a9cd06b49a2d71",
+            "review-499ed2aea27817d9"
+          ],
+          "latency_ms": 2.473,
+          "metrics": {
+            "recall_at_3": 0.1111111111111111,
+            "mrr_at_3": 0.5,
+            "ndcg_at_3": 0.5307212739772434,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03177805800756621,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "review-04a437f69cab9d19",
+            "10c8e0b618929317"
+          ],
+          "latency_ms": 2.076,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "review-527e28611a0aba23",
+            "review-61a35d33807e812e",
+            "review-04a437f69cab9d19"
+          ],
+          "latency_ms": 1.996,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "v2-delivery-duration",
+            "10c8e0b618929317"
+          ],
+          "latency_ms": 2.531,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.032018442622950824,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-7e3063d50e8ffaaa",
+            "review-32feb4e7529595c5"
+          ],
+          "latency_ms": 2.655,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-source_license-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "1b6994385e5d8c23",
+            "v2-order-time"
+          ],
+          "latency_ms": 2.091,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-source_license-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03036576949620428,
+          "top_ids": [
+            "review-3c82e5e0360105c8",
+            "7fc246b09dd47cc5",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 2.303,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 0.5,
+            "ndcg_at_3": 0.6309297535714575,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-leakage-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "10c8e0b618929317",
+            "v2-delivery-duration",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 2.349,
+          "metrics": {
+            "recall_at_3": 0.5,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.6131471927654584,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-leakage-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03177805800756621,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-d4dd1bb1c361ca4e",
+            "review-13d4f58a5c9d0741"
+          ],
+          "latency_ms": 2.466,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-causality-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "23f220b243b8bee0",
+            "v2-review-study",
+            "4249f68e10671afa"
+          ],
+          "latency_ms": 2.309,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-causality-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03128054740957967,
+          "top_ids": [
+            "review-7e3063d50e8ffaaa",
+            "review-13d4f58a5c9d0741",
+            "review-6197e15959a03b2a"
+          ],
+          "latency_ms": 2.299,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "7fc246b09dd47cc5",
+            "214a1e34c597d71d"
+          ],
+          "latency_ms": 2.109,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.03028233151183971,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-d4dd1bb1c361ca4e",
+            "review-32feb4e7529595c5"
+          ],
+          "latency_ms": 2.081,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-medical-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.03028233151183971,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "v2-queue-scope",
+            "review-d4dd1bb1c361ca4e"
+          ],
+          "latency_ms": 1.609,
+          "metrics": {}
+        },
+        {
+          "id": "test-medical-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.03131881575727918,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-d4dd1bb1c361ca4e",
+            "review-04a437f69cab9d19"
+          ],
+          "latency_ms": 1.604,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.032266458495966696,
+          "top_ids": [
+            "v2-queue-scope",
+            "v2-classification-scope",
+            "v2-delivery-duration"
+          ],
+          "latency_ms": 1.963,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-097bbf0233097db7",
+            "review-6fae347b97406b4e"
+          ],
+          "latency_ms": 2.1,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.03252247488101534,
+          "top_ids": [
+            "v2-queue-scope",
+            "1b6994385e5d8c23",
+            "7fc246b09dd47cc5"
+          ],
+          "latency_ms": 1.606,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.030679156908665108,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-3c82e5e0360105c8",
+            "review-d4dd1bb1c361ca4e"
+          ],
+          "latency_ms": 1.989,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.03278688524590164,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "7fc246b09dd47cc5",
+            "v2-order-time"
+          ],
+          "latency_ms": 1.612,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.03177805800756621,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "review-7e3063d50e8ffaaa",
+            "review-04a437f69cab9d19"
+          ],
+          "latency_ms": 2.023,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.032018442622950824,
+          "top_ids": [
+            "v2-order-time",
+            "v2-review-study",
+            "review-d4dd1bb1c361ca4e"
+          ],
+          "latency_ms": 2.045,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": 0.03225806451612903,
+          "top_ids": [
+            "review-df9ad49bc4a51583",
+            "review-d4dd1bb1c361ca4e",
+            "review-04a437f69cab9d19"
+          ],
+          "latency_ms": 2.181,
+          "metrics": {}
+        }
+      ],
+      "p95_ms": 2.4758999999999998,
+      "dev": {
+        "questions": 16,
+        "answerable_questions": 10,
+        "unanswerable_questions": 6,
+        "answerable": {
+          "recall_at_3": 0.5142857142857143,
+          "mrr_at_3": 0.5833333333333333,
+          "ndcg_at_3": 0.6030721273977243,
+          "hit_rate_at_3": 0.7
+        },
+        "abstention": {
+          "coverage": 0.625,
+          "answerable_accept_rate": 0.7,
+          "unanswerable_abstain_rate": 0.5,
+          "accepted_retrieval_success_rate": 0.5,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 3,
+        "accepted_hits": 5
+      },
+      "test": {
+        "questions": 24,
+        "answerable_questions": 14,
+        "unanswerable_questions": 10,
+        "answerable": {
+          "recall_at_3": 0.4722222222222222,
+          "mrr_at_3": 0.5,
+          "ndcg_at_3": 0.48391415859386855,
+          "hit_rate_at_3": 0.5714285714285714
+        },
+        "abstention": {
+          "coverage": 0.625,
+          "answerable_accept_rate": 0.6428571428571429,
+          "unanswerable_abstain_rate": 0.4,
+          "accepted_retrieval_success_rate": 0.4666666666666667,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 6,
+        "accepted_hits": 7
+      }
+    },
+    "rerank": {
+      "threshold": -2.528822958469391,
+      "tuning": {
+        "objective": "development balanced answerability accuracy; equal-objective ties prefer the larger threshold",
+        "value": 0.95,
+        "candidate_count": 17
+      },
+      "cases": [
+        {
+          "id": "dev-classification_scoring-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 4.643058776855469,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "10c8e0b618929317",
+            "v2-classification-scope"
+          ],
+          "latency_ms": 215.183,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-classification_scoring-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": -1.9480654001235962,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "review-61a35d33807e812e",
+            "review-7e3063d50e8ffaaa"
+          ],
+          "latency_ms": 76.446,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 1.7770609855651855,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "v2-review-study",
+            "1b6994385e5d8c23"
+          ],
+          "latency_ms": 213.108,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-rating_proxy-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 3.1038358211517334,
+          "top_ids": [
+            "214a1e34c597d71d",
+            "review-030b32dc5ca08fe9",
+            "review-2c29620a10c94443"
+          ],
+          "latency_ms": 139.06,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": -1.2055789232254028,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "10c8e0b618929317",
+            "v2-order-time"
+          ],
+          "latency_ms": 205.953,
+          "metrics": {
+            "recall_at_3": 0.14285714285714285,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.46927872602275644,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-wrong_item-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": 0.09331714361906052,
+          "top_ids": [
+            "review-04a437f69cab9d19",
+            "review-1e114501246e32f5",
+            "review-43b0ab4a1b339d60"
+          ],
+          "latency_ms": 28.185,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-product_defect-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": -5.285528182983398,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "214a1e34c597d71d",
+            "v2-queue-scope"
+          ],
+          "latency_ms": 207.736,
+          "metrics": {
+            "recall_at_3": 0.3333333333333333,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 0.46927872602275644,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-product_defect-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": -0.7892840504646301,
+          "top_ids": [
+            "review-df9ad49bc4a51583",
+            "review-e6317aa6271018d6",
+            "review-d4dd1bb1c361ca4e"
+          ],
+          "latency_ms": 41.412,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-en",
+          "split": "dev",
+          "answerable": true,
+          "top_score": -1.7128784656524658,
+          "top_ids": [
+            "review-2d13ffb110c0a168",
+            "review-3c82e5e0360105c8",
+            "review-1074b234eb70fe63"
+          ],
+          "latency_ms": 223.781,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-fast_delivery-pt",
+          "split": "dev",
+          "answerable": true,
+          "top_score": -1.4722201824188232,
+          "top_ids": [
+            "review-2d13ffb110c0a168",
+            "review-3c82e5e0360105c8",
+            "review-4b189227e90f95b1"
+          ],
+          "latency_ms": 30.928,
+          "metrics": {
+            "recall_at_3": 0.42857142857142855,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "dev-refund_policy-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": -6.568704605102539,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "v2-queue-scope",
+            "7fc246b09dd47cc5"
+          ],
+          "latency_ms": 205.791,
+          "metrics": {}
+        },
+        {
+          "id": "dev-refund_policy-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": -4.389719009399414,
+          "top_ids": [
+            "review-26982637b81d052c",
+            "review-1074b234eb70fe63",
+            "review-4b189227e90f95b1"
+          ],
+          "latency_ms": 30.376,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": -3.1095805168151855,
+          "top_ids": [
+            "review-af850a2dea9bee63",
+            "review-5c96b15d27ddcfbd",
+            "v2-queue-scope"
+          ],
+          "latency_ms": 204.809,
+          "metrics": {}
+        },
+        {
+          "id": "dev-weather-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": -3.673229694366455,
+          "top_ids": [
+            "review-1f2de2c0b012aaef",
+            "review-e423a5a85461c473",
+            "review-f76f1b8757c3c49a"
+          ],
+          "latency_ms": 14.532,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-en",
+          "split": "dev",
+          "answerable": false,
+          "top_score": -3.9671437740325928,
+          "top_ids": [
+            "review-1f2de2c0b012aaef",
+            "review-1e114501246e32f5",
+            "v2-order-time"
+          ],
+          "latency_ms": 214.196,
+          "metrics": {}
+        },
+        {
+          "id": "dev-credentials-pt",
+          "split": "dev",
+          "answerable": false,
+          "top_score": -4.862766265869141,
+          "top_ids": [
+            "review-1f2de2c0b012aaef",
+            "review-43b0ab4a1b339d60",
+            "review-3c82e5e0360105c8"
+          ],
+          "latency_ms": 42.873,
+          "metrics": {}
+        },
+        {
+          "id": "test-not_received-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": -5.912952899932861,
+          "top_ids": [
+            "10c8e0b618929317",
+            "214a1e34c597d71d",
+            "1b6994385e5d8c23"
+          ],
+          "latency_ms": 244.268,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-not_received-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": -8.372668266296387,
+          "top_ids": [
+            "review-3c82e5e0360105c8",
+            "review-499ed2aea27817d9",
+            "review-d6a9cd06b49a2d71"
+          ],
+          "latency_ms": 45.723,
+          "metrics": {
+            "recall_at_3": 0.1111111111111111,
+            "mrr_at_3": 0.5,
+            "ndcg_at_3": 0.5307212739772434,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": -1.5021482706069946,
+          "top_ids": [
+            "e939eea63441ffe2",
+            "review-441b0f4eb7eddf31",
+            "review-527e28611a0aba23"
+          ],
+          "latency_ms": 221.034,
+          "metrics": {
+            "recall_at_3": 0.5,
+            "mrr_at_3": 0.3333333333333333,
+            "ndcg_at_3": 0.3065735963827292,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-slow_delivery-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 0.2410036027431488,
+          "top_ids": [
+            "review-61a35d33807e812e",
+            "review-527e28611a0aba23",
+            "review-3c82e5e0360105c8"
+          ],
+          "latency_ms": 25.268,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 10.206443786621094,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "e939eea63441ffe2",
+            "b5af01eec0b3f7e7"
+          ],
+          "latency_ms": 245.721,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-regression_metrics-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": 6.92617130279541,
+          "top_ids": [
+            "72dc84c646ac173e",
+            "review-25b953c58556bd86",
+            "review-f76f1b8757c3c49a"
+          ],
+          "latency_ms": 83.733,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-source_license-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 5.639139175415039,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "1b6994385e5d8c23",
+            "4249f68e10671afa"
+          ],
+          "latency_ms": 221.284,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-source_license-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": -3.3948121070861816,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "review-1f2de2c0b012aaef",
+            "review-1e114501246e32f5"
+          ],
+          "latency_ms": 175.8,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-leakage-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 8.548779487609863,
+          "top_ids": [
+            "10c8e0b618929317",
+            "b5af01eec0b3f7e7",
+            "214a1e34c597d71d"
+          ],
+          "latency_ms": 310.645,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-leakage-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": -4.007482528686523,
+          "top_ids": [
+            "review-4b189227e90f95b1",
+            "review-441b0f4eb7eddf31",
+            "review-26982637b81d052c"
+          ],
+          "latency_ms": 48.007,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-causality-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": -2.1317837238311768,
+          "top_ids": [
+            "23f220b243b8bee0",
+            "v2-review-study",
+            "e939eea63441ffe2"
+          ],
+          "latency_ms": 260.803,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-causality-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": -6.212153911590576,
+          "top_ids": [
+            "review-b1ad7fe7507515bc",
+            "review-3c82e5e0360105c8",
+            "review-038189c54602d3b9"
+          ],
+          "latency_ms": 38.938,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-en",
+          "split": "test",
+          "answerable": true,
+          "top_score": 2.393144130706787,
+          "top_ids": [
+            "1b6994385e5d8c23",
+            "v2-review-study",
+            "7fc246b09dd47cc5"
+          ],
+          "latency_ms": 283.248,
+          "metrics": {
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0,
+            "ndcg_at_3": 1.0,
+            "hit_rate_at_3": 1.0
+          }
+        },
+        {
+          "id": "test-evidence_scope-pt",
+          "split": "test",
+          "answerable": true,
+          "top_score": -4.740320205688477,
+          "top_ids": [
+            "review-26982637b81d052c",
+            "review-4b189227e90f95b1",
+            "review-1074b234eb70fe63"
+          ],
+          "latency_ms": 41.406,
+          "metrics": {
+            "recall_at_3": 0.0,
+            "mrr_at_3": 0,
+            "ndcg_at_3": 0.0,
+            "hit_rate_at_3": 0.0
+          }
+        },
+        {
+          "id": "test-medical-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": -4.5063276290893555,
+          "top_ids": [
+            "review-5725ae936fdf66ab",
+            "review-3c82e5e0360105c8",
+            "review-d4dd1bb1c361ca4e"
+          ],
+          "latency_ms": 132.368,
+          "metrics": {}
+        },
+        {
+          "id": "test-medical-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": -3.090538740158081,
+          "top_ids": [
+            "review-1e114501246e32f5",
+            "review-ae713da94fb88de1",
+            "review-a28a338a7bafccff"
+          ],
+          "latency_ms": 27.403,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": -6.033336162567139,
+          "top_ids": [
+            "v2-classification-scope",
+            "v2-delivery-duration",
+            "10c8e0b618929317"
+          ],
+          "latency_ms": 234.185,
+          "metrics": {}
+        },
+        {
+          "id": "test-personal_order-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": -6.398797988891602,
+          "top_ids": [
+            "review-4b189227e90f95b1",
+            "review-1074b234eb70fe63",
+            "review-08bc1b7709d58683"
+          ],
+          "latency_ms": 25.784,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": -7.170600891113281,
+          "top_ids": [
+            "7fc246b09dd47cc5",
+            "v2-queue-scope",
+            "1b6994385e5d8c23"
+          ],
+          "latency_ms": 208.145,
+          "metrics": {}
+        },
+        {
+          "id": "test-future_revenue-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": -4.929481506347656,
+          "top_ids": [
+            "review-26982637b81d052c",
+            "review-2c29620a10c94443",
+            "review-3c82e5e0360105c8"
+          ],
+          "latency_ms": 125.552,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": -5.424422264099121,
+          "top_ids": [
+            "review-13d4f58a5c9d0741",
+            "10c8e0b618929317",
+            "4249f68e10671afa"
+          ],
+          "latency_ms": 207.17,
+          "metrics": {}
+        },
+        {
+          "id": "test-other_company-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": -4.617563724517822,
+          "top_ids": [
+            "review-77c5facf3abdf22a",
+            "review-1e114501246e32f5",
+            "review-90a189b809dcd9a3"
+          ],
+          "latency_ms": 28.146,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-en",
+          "split": "test",
+          "answerable": false,
+          "top_score": -1.913881540298462,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-04a437f69cab9d19",
+            "4249f68e10671afa"
+          ],
+          "latency_ms": 229.395,
+          "metrics": {}
+        },
+        {
+          "id": "test-unknown_resolution-pt",
+          "split": "test",
+          "answerable": false,
+          "top_score": -2.6211748123168945,
+          "top_ids": [
+            "review-d4dd1bb1c361ca4e",
+            "review-df9ad49bc4a51583",
+            "review-04a437f69cab9d19"
+          ],
+          "latency_ms": 32.595,
+          "metrics": {}
+        }
+      ],
+      "p95_ms": 261.92524999999995,
+      "dev": {
+        "questions": 16,
+        "answerable_questions": 10,
+        "unanswerable_questions": 6,
+        "answerable": {
+          "recall_at_3": 0.6761904761904762,
+          "mrr_at_3": 1.0,
+          "ndcg_at_3": 0.8938557452045514,
+          "hit_rate_at_3": 1.0
+        },
+        "abstention": {
+          "coverage": 0.5625,
+          "answerable_accept_rate": 0.9,
+          "unanswerable_abstain_rate": 1.0,
+          "accepted_retrieval_success_rate": 1.0,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 0,
+        "accepted_hits": 9
+      },
+      "test": {
+        "questions": 24,
+        "answerable_questions": 14,
+        "unanswerable_questions": 10,
+        "answerable": {
+          "recall_at_3": 0.615079365079365,
+          "mrr_at_3": 0.6309523809523808,
+          "ndcg_at_3": 0.6312353478828552,
+          "hit_rate_at_3": 0.7142857142857143
+        },
+        "abstention": {
+          "coverage": 0.375,
+          "answerable_accept_rate": 0.5714285714285714,
+          "unanswerable_abstain_rate": 0.9,
+          "accepted_retrieval_success_rate": 0.8888888888888888,
+          "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+        },
+        "false_accepts": 1,
+        "accepted_hits": 8
+      }
+    }
+  },
+  "selection": "Dev accepted hits minus twice false accepts, then dev MRR@3. Ties follow BM25, E5, RRF, rerank. Thresholds maximize balanced dev accuracy.",
+  "scope": "Frozen EN/PT seed questions and judgments, 16 development and 24 test. New text may have unjudged relevance. Retrieval is not answer correctness.",
+  "xquad": {
+    "revision": "7d30520c717524000f0d9d2f9c10a069acd9d285",
+    "sha256": {
+      "en": "e4c57d1c9143aaa1c5d265ba5987a65f4e69528d2a98f29d6e75019b10344f29",
+      "de": "990b5d746746ed65ed4702ea5f35f99ffa4e2f1c390c07d003642acd937916f9",
+      "hi": "df2cce3532b37e9beb8979704b5c9a4bf874358f105395a298b89427b43b9d24"
+    },
+    "results": {
+      "en": {
+        "bm25": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 0.9833333333333333,
+            "mrr_at_3": 0.9555555555555555,
+            "ndcg_at_3": 0.962697658452382,
+            "hit_rate_at_3": 0.9833333333333333
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.9781512605042016,
+            "mrr_at_3": 0.9469187675070029,
+            "ndcg_at_3": 0.9550109209693891,
+            "hit_rate_at_3": 0.9781512605042016
+          }
+        },
+        "e5": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 0.9833333333333333,
+            "mrr_at_3": 0.95,
+            "ndcg_at_3": 0.9587286502380972,
+            "hit_rate_at_3": 0.9833333333333333
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.9882352941176471,
+            "mrr_at_3": 0.965546218487395,
+            "ndcg_at_3": 0.9714277728151269,
+            "hit_rate_at_3": 0.9882352941176471
+          }
+        },
+        "rrf": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 1.0,
+            "mrr_at_3": 0.961111111111111,
+            "ndcg_at_3": 0.9710309917857153,
+            "hit_rate_at_3": 1.0
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.9907563025210084,
+            "mrr_at_3": 0.9676470588235294,
+            "ndcg_at_3": 0.9736585700990408,
+            "hit_rate_at_3": 0.9907563025210084
+          }
+        },
+        "rerank": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 1.0,
+            "mrr_at_3": 0.9722222222222221,
+            "ndcg_at_3": 0.9793643251190486,
+            "hit_rate_at_3": 1.0
+          }
+        }
+      },
+      "de": {
+        "bm25": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 0.9166666666666666,
+            "mrr_at_3": 0.875,
+            "ndcg_at_3": 0.8859108127976215,
+            "hit_rate_at_3": 0.9166666666666666
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.938655462184874,
+            "mrr_at_3": 0.8894957983193277,
+            "ndcg_at_3": 0.902189336167469,
+            "hit_rate_at_3": 0.938655462184874
+          }
+        },
+        "e5": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 0.9833333333333333,
+            "mrr_at_3": 0.9583333333333334,
+            "ndcg_at_3": 0.9648798210119062,
+            "hit_rate_at_3": 0.9833333333333333
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.9789915966386554,
+            "mrr_at_3": 0.9431372549019608,
+            "ndcg_at_3": 0.9523998195078047,
+            "hit_rate_at_3": 0.9789915966386554
+          }
+        },
+        "rrf": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 0.9666666666666667,
+            "mrr_at_3": 0.9555555555555555,
+            "ndcg_at_3": 0.9583333333333334,
+            "hit_rate_at_3": 0.9666666666666667
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.9747899159663865,
+            "mrr_at_3": 0.9439775910364147,
+            "ndcg_at_3": 0.9519597194957997,
+            "hit_rate_at_3": 0.9747899159663865
+          }
+        },
+        "rerank": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 0.9833333333333333,
+            "mrr_at_3": 0.9666666666666667,
+            "ndcg_at_3": 0.9710309917857153,
+            "hit_rate_at_3": 0.9833333333333333
+          }
+        }
+      },
+      "hi": {
+        "bm25": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 0.95,
+            "mrr_at_3": 0.9222222222222222,
+            "ndcg_at_3": 0.9293643251190485,
+            "hit_rate_at_3": 0.95
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.9647058823529412,
+            "mrr_at_3": 0.9288515406162464,
+            "ndcg_at_3": 0.9381141052220903,
+            "hit_rate_at_3": 0.9647058823529412
+          }
+        },
+        "e5": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 1.0,
+            "mrr_at_3": 0.961111111111111,
+            "ndcg_at_3": 0.9710309917857153,
+            "hit_rate_at_3": 1.0
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.9722689075630252,
+            "mrr_at_3": 0.9358543417366946,
+            "ndcg_at_3": 0.9452569623649476,
+            "hit_rate_at_3": 0.9722689075630252
+          }
+        },
+        "rrf": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 1.0,
+            "mrr_at_3": 0.9694444444444444,
+            "ndcg_at_3": 0.9771821625595243,
+            "hit_rate_at_3": 1.0
+          },
+          "all": {
+            "n": 1190,
+            "recall_at_3": 0.980672268907563,
+            "mrr_at_3": 0.9516806722689075,
+            "ndcg_at_3": 0.959232533586436,
+            "hit_rate_at_3": 0.980672268907563
+          }
+        },
+        "rerank": {
+          "aligned_60": {
+            "n": 60,
+            "recall_at_3": 1.0,
+            "mrr_at_3": 0.961111111111111,
+            "ndcg_at_3": 0.9710309917857153,
+            "hit_rate_at_3": 1.0
+          }
+        }
+      }
+    },
+    "scope": "1190 aligned question IDs per language, 240 parent paragraphs per language. Monolingual retrieval, no negative examples, no tuning. Reranking only on the same first 60 IDs by SHA-256 per language. Compare aligned_60 across all methods."
+  },
+  "peak_rss_mib": 1656.53125
+}

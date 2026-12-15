@@ -2,33 +2,82 @@ name: Deploy web (Cloudflare Pages)
 on:
   push:
     branches: [main]
-    paths: ["web/**", "frontend/**", "cloudflare/**", "scripts/build_generation_worker.mjs", ".github/workflows/deploy-web.yml"]
+    paths:
+      - "frontend/**"
+      - "cloudflare/**"
+      - "data/**"
+      - "package*.json"
+      - "requirements*.lock"
+      - "scripts/build_generation_worker.mjs"
+      - "scripts/package_release.py"
+      - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: datapilot-pages-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Needs repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (owner-provided).
-    if: vars.DEPLOY_WEB == 'true'
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_WEB == 'true' && vars.ANALYST_API_URL != ''
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.lock
+            pyproject.toml
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build site
+          cache: npm
+      - name: Check studies and build only approved assets
+        env:
+          ANALYST_API_URL: ${{ vars.ANALYST_API_URL }}
         run: |
-          if [ -f web/package.json ]; then
-            cd web && npm ci && npm run build && cd ..
-            node scripts/build_generation_worker.mjs web/dist
-            echo "DIST=web/dist" >> "$GITHUB_ENV"
-          else
-            pip install -r requirements.lock && pip install --no-deps -e .
-            python scripts/build_public.py --package-only
-            node scripts/build_generation_worker.mjs dist
-            echo "DIST=dist" >> "$GITHUB_ENV"
-          fi
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps -e .
+          python scripts/build_public.py --check
+          python scripts/build_browser_sample.py --check
+          python scripts/evaluate_analyst.py --check
+          npm ci
+          npm run test:browser
+          python scripts/package_release.py web --out dist --api-url "$ANALYST_API_URL"
+          node --check dist/_worker.js
+          python scripts/package_release.py web --out dist --verify
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ${{ env.DIST }} --project-name=jashdeep-datapilot --branch=main
+          command: pages deploy dist --project-name=jashdeep-datapilot --branch=main
+      - name: Verify the production manifest and analyst origin
+        run: |
+          python - <<'PYWEB'
+          import json, time, urllib.request
+          from pathlib import Path
+          site = "https://jashdeep-datapilot.pages.dev"
+          for attempt in range(24):
+              try:
+                  for name in ("release-manifest.json", "site-config.json"):
+                      req = urllib.request.Request(f"{site}/{name}", headers={"Cache-Control": "no-cache"})
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          if json.load(response) != json.loads((Path("dist") / name).read_text()):
+                              raise ValueError("Previous production release still visible")
+                  break
+              except (ValueError, OSError):
+                  if attempt == 23:
+                      raise
+                  time.sleep(10)
+          PYWEB
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-release-manifest
+          path: dist/release-manifest.json

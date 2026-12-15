@@ -1,8 +1,11 @@
 name: CI
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "codex/**", "claude/**"]
   pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -21,8 +24,18 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: pip install -r requirements.lock
-      - run: pip install --no-deps -e . && pip install ruff mypy pytest-cov
+          cache-dependency-path: |
+            requirements*.lock
+            pyproject.toml
+      # The lock targets the recorded 3.12 runtime. Resolve compatible wheels on 3.11.
+      - if: matrix.python-version == '3.12'
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps -e .
+          python -m pip install 'ruff>=0.8' 'mypy>=1.13,<2' 'pytest-cov>=5,<8'
+      - if: matrix.python-version == '3.11'
+        run: python -m pip install -e '.[dev]'
+      - run: python -m pip check
       - run: ruff check . && ruff format --check .
       - run: mypy
       - run: pytest --cov --cov-report=xml --cov-report=term
@@ -30,6 +43,7 @@ jobs:
       - run: python scripts/build_public.py --check
       - run: python scripts/build_browser_sample.py --check
       - run: python scripts/check_research.py
+      - run: python scripts/evaluate_analyst.py --check
       - uses: actions/upload-artifact@v4
         if: matrix.python-version == '3.12'
         with:
@@ -43,37 +57,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check frontend/app.js && node --check frontend/semantic-search.js && node --check frontend/generation.js
-      - run: npm run test:browser
-
-  web:
-    runs-on: ubuntu-latest
-    if: hashFiles('web/package.json') != ''
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test -- --run
-      - run: npm run build
+      - run: for file in frontend/*.js cloudflare/*.js; do node --check "$file"; done
+      - run: npm run test:browser
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/package_release.py web --out dist && node --check dist/_worker.js
+      - run: python scripts/package_release.py web --out dist --verify
 
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/package_release.py space --out artifacts/space
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
-          context: .
-          push: false
+          context: artifacts/space
+          load: true
           tags: datapilot:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Verify live container with the staged manifest
+        run: |
+          docker run -d --name analyst -p 127.0.0.1:7860:7860 datapilot:ci
+          python scripts/smoke_release.py --url http://127.0.0.1:7860 --manifest artifacts/space/release-manifest.json --wait 180
+      - if: failure()
+        run: docker logs analyst || true

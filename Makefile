@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test cov serve pipeline web-dev web-build docker check
+.PHONY: install lint format typecheck test cov serve serve-api web-dev web-build docker check
 
 PY ?= python
 
@@ -25,14 +25,15 @@ cov:
 serve:
 	datapilot serve
 
-pipeline:
-	datapilot pipeline
+serve-api:
+	datapilot serve-api --host 127.0.0.1
 
 web-dev:
-	cd web && npm run dev
+	$(PY) -m http.server 5173 --bind 127.0.0.1 --directory frontend
 
 web-build:
-	cd web && npm ci && npm run build
+	$(PY) scripts/build_public.py --check
+	$(PY) scripts/package_release.py web --out dist --api-url "$$ANALYST_API_URL"
 
 docker:
 	docker build -t datapilot:local .
@@ -42,4 +43,5 @@ check: lint typecheck test
 	$(PY) scripts/build_public.py --check
 	$(PY) scripts/build_browser_sample.py --check
 	$(PY) scripts/check_research.py
+	$(PY) scripts/evaluate_analyst.py --check
 	npm run test:browser

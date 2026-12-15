@@ -1,69 +1,84 @@
-# Public deployment on Cloudflare Pages
+# Release the DataPilot operations analyst
 
-Primary demo: [DataPilot](https://jashdeep-datapilot.pages.dev). The Cloudflare Pages project `jashdeep-datapilot` serves the packaged `dist/` directory through Direct Upload. No Python host is required. The optional live generation workflow uses a bounded Pages Function and Workers AI; the remaining tools and saved studies are static/browser features.
+A single public Docker Space can serve the interface and the API on the same origin. This is the shortest path to a live analyst. The existing [Cloudflare Pages demo](https://jashdeep-datapilot.pages.dev) can point to that service once it passes the release checks. Its separate Research generation endpoint still uses a Cloudflare Workers AI binding.
 
-The public demo uses `frontend/olist-snapshot.json`: real historical Olist evaluation results, a small source-evidence corpus and exported numeric model coefficients. Predictions, evidence search and report composition execute in the visitor's browser. `frontend/olist-training-sample.json` additionally supports genuine browser training on 1,600 orders with a separate 400-order holdout. There is no server-side training endpoint, shared API key in the browser or uploaded customer data in this deployment.
+**Check hosting eligibility before spending money.** [Hugging Face's hardware guidance](https://huggingface.co/docs/hub/spaces-overview#hardware-resources) lists no hourly charge for CPU Basic and requires a paid plan to create a new compute-backed Space. Prefer an eligible existing account or an existing dedicated public Docker Space. Stop before buying or upgrading anything. Keep any hosting fees and training costs together under the project's €30 total budget. A local package or an inactive deployment workflow does not establish that the service is live.
 
-The Research view also serves `review-study.json`, `retrieval-study.json` and `semantic-search.js`. The saved studies need no model download. Explicitly loading live semantic search downloads approximately 136 MB of pinned model/tokenizer data plus the runtime from Hugging Face/jsDelivr; query encoding runs in a browser worker. Those weights are not stored on Pages. Internet access, third-party availability and sufficient device memory are required, and this semantic-search feature invokes no inference API or Cloudflare Function. Hosted generation is a separate opt-in feature.
+## Verify the candidate locally
 
-Direct Upload does not automatically deploy GitHub commits. Rebuild and upload `dist/` whenever public frontend files or artifacts change. The GitHub account's existing Actions billing lock can prevent GitHub CI/deploy jobs from starting; it does not prevent Cloudflare Pages Direct Upload.
+Run from the repository root with Python 3.12 and Node 22. Start with a new virtual environment and empty staging directories. Use a fresh path for each build. Staging refuses to overwrite an existing release.
 
-## Build
-
-Download the official Olist archive separately, retain its attribution, and run:
-
-```bash
-pip install -e '.[dev]'
-python scripts/build_public.py --zip /path/to/brazilian-ecommerce.zip
-python scripts/build_browser_sample.py --zip /path/to/brazilian-ecommerce.zip
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-semantic.lock
+python -m pip install --no-deps -e .
+python -m pip check
+python -m pytest -q
 python scripts/build_public.py --check
 python scripts/build_browser_sample.py --check
 python scripts/check_research.py
+python scripts/evaluate_analyst.py --check
+npm ci
+npm run test:browser
+python scripts/package_release.py space --out artifacts/space
+python scripts/package_release.py space --out artifacts/space --verify
 ```
 
-The build retrains fixed experiments and regenerates aggregate artifacts. It does not read `.datapilot/` or publish a locally uploaded workspace. To package the checked-in public artifact without raw data:
+The Space package contains the public assets, a fixed list of Python modules, dependency locks, the checked model downloader, the Docker build instructions and the Space README. It excludes the local upload application, the raw archive, arbitrary SQL runner, evaluation inputs outside the public reports, private documents, caches, local checkpoints, and credentials. No GGUF planner is promoted in this release. The app advertises its active planner through `/v1/analyst/version`.
 
-```bash
-python scripts/build_public.py --package-only
+Each release manifest records SHA-256 digests for files and index inputs, the corpus fingerprint, encoder and reranker revisions, the chosen retrieval method, planner ID and app version. A content digest identifies the release. The Space build checks those inputs again and downloads the pinned E5 and cross-encoder files into the image. No model is downloaded in response to a visitor's question. The loader verifies the model files against the hashes in the released source.
+
+With Docker running, check a Linux image using the staged files. The process runs as UID 1000 and listens on 7860, as specified by the [Docker Space configuration](https://huggingface.co/docs/hub/spaces-sdks-docker). The first build needs internet access to install the pinned packages and fetch the model weights.
+
+```sh
+docker build -t datapilot:release artifacts/space
+docker run --rm -d --name datapilot-release -p 127.0.0.1:7860:7860 datapilot:release
+python scripts/smoke_release.py --url http://127.0.0.1:7860 \
+  --manifest artifacts/space/release-manifest.json --wait 180
+docker stop datapilot-release
 ```
 
-The deeper review and retrieval experiments have separate reproduction commands in [REVIEW_STUDY.md](REVIEW_STUDY.md) and [RETRIEVAL_STUDY.md](RETRIEVAL_STUDY.md). Their corpus/source fingerprints must match the public workspace before packaging. Run `python scripts/check_research.py` to recompute report metrics from recorded confusion matrices and judged rankings without downloading raw data or model weights.
+The smoke check waits for the expected release digest, verifies version, planner, retrieval and a saved reference prediction, then asks about reviewing 40 orders. It checks the reviewed count, 1 logistic hit, 6 shortest-promise hits and source evidence. The evidence query must return a citation through the selected retriever. A refund policy question must be refused without a tool call. The evaluation endpoint must return a report. A response from a previous deployment fails the check. The queue result describes 400 sampled orders and has no implication for prevented delays or actual savings.
 
-After both artifacts are built, run `python scripts/build_public.py --package-only`, then build the generation worker with `node scripts/build_generation_worker.mjs dist` and deploy the static files plus `_worker.js` and `_routes.json`. No Python host is required. The comparison worker genuinely fits small models in the visitor's browser; full-data retraining and arbitrary CSV uploads remain local workflows. The sample and full-data metrics are intentionally separate.
+To run the same public routes outside Docker, use the commands below. This downloads pinned weights locally. Running without `DATAPILOT_RETRIEVAL_DIR` uses the BM25 fallback, which is intentionally distinguishable from the full image in the version endpoint.
 
-The browser comparison supports only the two fixed Olist targets. Numeric median imputation and scaling fit training rows only; sample selection preserves the original temporal boundary and label-availability purge. Worker time and input sizes are capped, failures restore the button, and navigation stays usable. The sample's classification holdout has only 11 late orders, so classification metrics are especially uncertain. These JavaScript estimators have their own declared parameters and are not presented as identical to scikit-learn's full-data models.
+```sh
+python scripts/benchmark_analyst_retrieval.py --download-models-only
+DATAPILOT_LOG_PREDICTIONS=0 DATAPILOT_RETRIEVAL_DIR="$PWD/artifacts" \
+  uvicorn datapilot.analyst.api:create_public_app --factory --host 127.0.0.1 --port 7860
+```
 
-## Update the Pages deployment
+## Publish the public Docker Space
 
-For a manual update without installing Wrangler or the Cloudflare CLI:
+1. Open [Create a Space](https://huggingface.co/new-space) under the eligible account. Choose a dedicated name such as `datapilot-api`, SDK **Docker**, template **Blank**, hardware **CPU Basic** and visibility **Public**. Leave storage upgrades and paid accelerators off. Record the repository identifier, for example `YOUR_ACCOUNT/datapilot-api`. An initialized blank Space may have no working app until the first release.
+2. In [Hugging Face token settings](https://huggingface.co/settings/tokens), create a [fine-grained token](https://huggingface.co/docs/hub/security-tokens) with read and write access restricted to that Space. Keep it out of the repository, browser configuration and build arguments.
+3. In the GitHub repository, open **Settings → Secrets and variables → Actions**. Save the token as the repository **secret** `HF_TOKEN`. Set the repository **variables** `HF_SPACE` to the identifier above and `DEPLOY_API` to `true`. These settings enable publication on matching pushes to main and manual runs from main.
+4. After the reviewed implementation reaches main, open **Actions → Deploy API (Hugging Face Space) → Run workflow** on main. Leave `rollback_sha` empty for the current version. This runs tests and local container checks first. It writes one commit based on the observed Space head, preserving history. A concurrent change or unmanaged file stops publication. Use a dedicated Space rather than deleting unrelated files.
+5. The workflow discovers the Space's public host and allows up to 20 minutes for the release checks. Save the successful run URL, GitHub commit, Space commit, public origin and the `space-release-manifest` artifact. Open the public origin in a fresh browser, submit a question, inspect its evidence, and check the evaluations tab. The URL to share is the HTTPS hostname ending in `.hf.space`. [CPU Basic can sleep](https://huggingface.co/docs/hub/spaces-gpus#set-a-custom-sleep-time). A cold start can outlast the first browser request. Saved examples remain available on Pages.
 
-1. Run the artifact checks above, then `python scripts/build_public.py --package-only`.
-2. In the Cloudflare dashboard, open **Workers & Pages** and select the existing `jashdeep-datapilot` Pages project.
-3. Run `node scripts/build_generation_worker.mjs dist`. Configure the Pages environment AI binding named `AI`, then upload the assets with the generated `_worker.js` and `_routes.json` using a deployment route that supports advanced-mode Functions (Pages API or Wrangler). A plain static-only upload omits live generation. Test a preview first.
-4. Deploy, then check `/api/generation-health`, an actual generation and unsupported-question refusal, the public workspace, source evidence and **Run sample comparison** at the primary URL before sharing the updated version.
+The public image binds to `0.0.0.0:7860`, sets `DATAPILOT_ROOT=/app`, loads the release from `/app/release-manifest.json` and uses `/app/artifacts` for inference. Prediction logging is off. Leave model modes and local bundle overrides unset. The default CORS list includes the existing Pages origin. If using another origin, set the Space variable `DATAPILOT_CORS_ORIGINS` to a comma-separated list of exact HTTPS origins including the original site where needed. Keep `DATAPILOT_RATE_LIMIT` at a bounded value, initially `60/minute`. No provider API token is needed for the analyst.
 
-See [Cloudflare's Direct Upload documentation](https://developers.cloudflare.com/pages/get-started/direct-upload/). The same static files can also be uploaded through the Pages API: create an account-scoped project once, upload the asset contents, then create a production deployment with its file manifest. Authentication belongs in the host's consent flow or a protected credential store; never commit access tokens to this repository.
+## Connect the existing Cloudflare Pages site
 
-## Hosting costs and terms
+Use this step after the API check passes. The Pages workflow skips when the API origin is absent. A Space alone already hosts the analyst UI.
 
-- **GitHub Pages:** available for public repositories on GitHub Free. It serves HTML/CSS/JavaScript, which is sufficient for this browser demo. See [GitHub's current documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
-- **Cloudflare Pages:** its documentation states that static-asset requests are free and unlimited; Functions have separate usage limits. The generation routes use Functions; static routes bypass them. See [Cloudflare pricing](https://developers.cloudflare.com/pages/functions/pricing/).
+1. In GitHub Actions settings, set repository variable `ANALYST_API_URL` to the verified public origin, for example `https://your-account-datapilot-api.hf.space`. Use the actual host reported by Hugging Face. The builder rejects credentials, paths, query strings and fragments. The origin is public. Never put a secret there.
+2. Follow [Cloudflare's CI upload guide](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) to configure the **secrets** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for the existing `jashdeep-datapilot` Pages project. Restrict the token to Pages editing in the appropriate account. Keep the existing Workers AI binding named `AI` if live Research generation is desired. That feature has its own [usage limits](https://developers.cloudflare.com/workers-ai/platform/pricing/). The analyst makes no Workers AI calls.
+3. Set **variable** `DEPLOY_WEB=true`, then run **Deploy web (Cloudflare Pages)** from main. The job checks both the saved data and browser suite, generates the Worker and routes, edits only the staged site configuration, verifies its manifest and uploads `dist`. The two Worker routes handle legacy generation. Live analyst requests go directly to the configured Space. Questions may be processed by that host. Submit only public, nonsensitive text.
+4. Verify `/site-config.json`, `/release-manifest.json`, a live question, a refusal, an evidence link and a saved replay. Confirm that disconnecting the API produces a visible error and a separate replay option, never a silently substituted live result. Check `/api/generation-health` separately if the optional legacy binding is enabled.
 
-No paid plan or custom domain was purchased for this project. A custom domain is optional and may have a separate registration cost. Hosting availability, quotas and terms remain controlled by the provider; this repository does not promise perpetual free hosting. Optional model-provider calls in the local application have separate costs. Hosted public generation uses Workers AI and its shared daily Free allowance.
+A local Pages package can be built without credentials. Omitting `--api-url` leaves the hosted static site in replay mode. On localhost and `.hf.space`, the analyst expects a same-origin API.
 
-## Runtime boundaries
+```sh
+python scripts/package_release.py web --out dist --api-url "$ANALYST_API_URL"
+python scripts/package_release.py web --out dist --verify
+```
 
-The public delivery score is uncalibrated and measured on an old delivered-order cohort. Duration regression is illustrative and its median baseline performs better in the recorded holdout. Historical order forecasts are precomputed; they do not forecast today's business. Review groups use recorded star ratings as proxy labels. The separate Research generation workflow supplies retrieved public excerpts to a hosted LLM. It has an actual evaluation artifact, but citation-format checks do not establish factual correctness.
+## Roll back and investigate
 
-## Dataset terms
+- **Space.** Find the full 40-character GitHub SHA for a successful main release and its manifest. Dispatch **Deploy API (Hugging Face Space)** from main with that SHA in `rollback_sha`. The workflow requires an ancestor of the current main branch, then rebuilds and tests that revision before publishing a new Space commit. Verify that the returned release ID matches the saved manifest. A rollback target must already contain the release builder. A provider outage or unavailable model download can also stop a rebuild.
+- **Pages.** In Workers & Pages, open the project, choose Deployments and [roll back to an earlier successful production deployment](https://developers.cloudflare.com/pages/configuration/rollbacks/). Check its public API origin and the restored manifest. Pages and Space history are independent.
+- **If deployment fails.** Record the last working digest and failing workflow step. A ready old release is distinguishable by its digest. Inspect build logs for the first dependency, download or checksum failure. Confirm that the Space is public, uses the Docker SDK and listens on 7860. Resolve unexpected files and duplicate deployments explicitly. Do not bypass checksum errors. Disable the relevant `DEPLOY_*` gate before unrelated main pushes if a rollback must remain pinned.
 
-Olist's publisher metadata identifies the dataset license as **CC BY-NC-SA 4.0**. Preserve attribution and the noncommercial/share-alike terms for derived data artifacts. The code remains MIT licensed. `frontend/olist-snapshot.json` and its Olist-derived data/model artifacts are shared under CC BY-NC-SA 4.0; authored application code is separate. No affiliation or endorsement is implied.
-
-
-## Hosted generation configuration
-
-The existing Pages project uses an AI binding named `AI`. The API shape is `deployment_configs: {production: {ai_bindings: {AI: {}}}}` (and separately `preview` for preview deployments); this empty binding object matches Cloudflare's current Wrangler SDK. It does not require an invented project ID. Preserve other existing settings when adding the binding. The generated `_routes.json` includes only `/api/generate` and `/api/generation-health`; static content should remain outside Function quotas.
-
-The preview and production environments have separate bindings. API deployments submit `_worker.js` with MIME `application/javascript+module`, `_routes.json`, and the public asset manifest. Never upload private `.datapilot/` state or model caches. Use structured runtime events for troubleshooting; this portfolio does not have persistent production tracing or a monitoring service.
-
-Workers Free and no payment method were verified in the account dashboard on 12 November 2026. Keep Workers Free: its AI allowance is 10,000 neurons per day, shared across visitors and account uses, and requests fail after the allowance is exhausted. Upgrading to Paid changes overage behavior. No paid plan was purchased. See [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [the generation study](GENERATION_STUDY.md).
+Application code is MIT licensed. The historical [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and derived public artifacts retain [their attribution and CC BY-NC-SA 4.0 terms](../frontend/DATA_LICENSE.txt). The app is an independent noncommercial portfolio demonstration.

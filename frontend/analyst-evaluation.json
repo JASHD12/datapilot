@@ -1,0 +1,270 @@
+{
+  "version": "0.6.0",
+  "generated_at": "2026-12-15T18:37:41+00:00",
+  "results": [
+    {
+      "name": "Review capacity",
+      "passed": 401,
+      "total": 401,
+      "description": "All capacities from 0 to 400 against independently recorded ranks for three policies and the random expectation."
+    },
+    {
+      "name": "Historical metrics",
+      "passed": 35,
+      "total": 35,
+      "description": "Tool choice, exact expected facts and presence of citations for seven groups of five prompts."
+    },
+    {
+      "name": "Unsupported requests",
+      "passed": 100,
+      "total": 100,
+      "description": "Twenty unsupported requests in five contexts, including mixed requests. A pass requires refusal before any tool runs."
+    },
+    {
+      "name": "Invalid capacity",
+      "passed": 10,
+      "total": 10,
+      "description": "Negative, fractional, missing, ambiguous, daily and out-of-range capacities must trigger clarification."
+    },
+    {
+      "name": "Retrieval with relevant evidence",
+      "passed": 8,
+      "total": 14,
+      "description": "Accepted questions with a judged-relevant passage in the top three on the English and Portuguese test set."
+    },
+    {
+      "name": "Retrieval abstention",
+      "passed": 9,
+      "total": 10,
+      "description": "Unsupported test questions rejected by the retrieval score alone. Independent of the analyst’s refusal rules."
+    }
+  ],
+  "model": {
+    "version": "0.6.0",
+    "model_version": "rules-v1",
+    "retrieval": "rerank",
+    "passages": 99,
+    "tool_schema": "v1",
+    "max_tools": 4,
+    "timeout_seconds": 30.0
+  },
+  "retrieval_benchmark": {
+    "selected": "rerank",
+    "test": {
+      "questions": 24,
+      "answerable_questions": 14,
+      "unanswerable_questions": 10,
+      "answerable": {
+        "recall_at_3": 0.615079365079365,
+        "mrr_at_3": 0.6309523809523808,
+        "ndcg_at_3": 0.6312353478828552,
+        "hit_rate_at_3": 0.7142857142857143
+      },
+      "abstention": {
+        "coverage": 0.375,
+        "answerable_accept_rate": 0.5714285714285714,
+        "unanswerable_abstain_rate": 0.9,
+        "accepted_retrieval_success_rate": 0.8888888888888888,
+        "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."
+      },
+      "false_accepts": 1,
+      "accepted_hits": 8
+    },
+    "xquad": {
+      "revision": "7d30520c717524000f0d9d2f9c10a069acd9d285",
+      "sha256": {
+        "en": "e4c57d1c9143aaa1c5d265ba5987a65f4e69528d2a98f29d6e75019b10344f29",
+        "de": "990b5d746746ed65ed4702ea5f35f99ffa4e2f1c390c07d003642acd937916f9",
+        "hi": "df2cce3532b37e9beb8979704b5c9a4bf874358f105395a298b89427b43b9d24"
+      },
+      "results": {
+        "en": {
+          "bm25": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 0.9833333333333333,
+              "mrr_at_3": 0.9555555555555555,
+              "ndcg_at_3": 0.962697658452382,
+              "hit_rate_at_3": 0.9833333333333333
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.9781512605042016,
+              "mrr_at_3": 0.9469187675070029,
+              "ndcg_at_3": 0.9550109209693891,
+              "hit_rate_at_3": 0.9781512605042016
+            }
+          },
+          "e5": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 0.9833333333333333,
+              "mrr_at_3": 0.95,
+              "ndcg_at_3": 0.9587286502380972,
+              "hit_rate_at_3": 0.9833333333333333
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.9882352941176471,
+              "mrr_at_3": 0.965546218487395,
+              "ndcg_at_3": 0.9714277728151269,
+              "hit_rate_at_3": 0.9882352941176471
+            }
+          },
+          "rrf": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 1.0,
+              "mrr_at_3": 0.961111111111111,
+              "ndcg_at_3": 0.9710309917857153,
+              "hit_rate_at_3": 1.0
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.9907563025210084,
+              "mrr_at_3": 0.9676470588235294,
+              "ndcg_at_3": 0.9736585700990408,
+              "hit_rate_at_3": 0.9907563025210084
+            }
+          },
+          "rerank": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 1.0,
+              "mrr_at_3": 0.9722222222222221,
+              "ndcg_at_3": 0.9793643251190486,
+              "hit_rate_at_3": 1.0
+            }
+          }
+        },
+        "de": {
+          "bm25": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 0.9166666666666666,
+              "mrr_at_3": 0.875,
+              "ndcg_at_3": 0.8859108127976215,
+              "hit_rate_at_3": 0.9166666666666666
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.938655462184874,
+              "mrr_at_3": 0.8894957983193277,
+              "ndcg_at_3": 0.902189336167469,
+              "hit_rate_at_3": 0.938655462184874
+            }
+          },
+          "e5": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 0.9833333333333333,
+              "mrr_at_3": 0.9583333333333334,
+              "ndcg_at_3": 0.9648798210119062,
+              "hit_rate_at_3": 0.9833333333333333
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.9789915966386554,
+              "mrr_at_3": 0.9431372549019608,
+              "ndcg_at_3": 0.9523998195078047,
+              "hit_rate_at_3": 0.9789915966386554
+            }
+          },
+          "rrf": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 0.9666666666666667,
+              "mrr_at_3": 0.9555555555555555,
+              "ndcg_at_3": 0.9583333333333334,
+              "hit_rate_at_3": 0.9666666666666667
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.9747899159663865,
+              "mrr_at_3": 0.9439775910364147,
+              "ndcg_at_3": 0.9519597194957997,
+              "hit_rate_at_3": 0.9747899159663865
+            }
+          },
+          "rerank": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 0.9833333333333333,
+              "mrr_at_3": 0.9666666666666667,
+              "ndcg_at_3": 0.9710309917857153,
+              "hit_rate_at_3": 0.9833333333333333
+            }
+          }
+        },
+        "hi": {
+          "bm25": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 0.95,
+              "mrr_at_3": 0.9222222222222222,
+              "ndcg_at_3": 0.9293643251190485,
+              "hit_rate_at_3": 0.95
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.9647058823529412,
+              "mrr_at_3": 0.9288515406162464,
+              "ndcg_at_3": 0.9381141052220903,
+              "hit_rate_at_3": 0.9647058823529412
+            }
+          },
+          "e5": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 1.0,
+              "mrr_at_3": 0.961111111111111,
+              "ndcg_at_3": 0.9710309917857153,
+              "hit_rate_at_3": 1.0
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.9722689075630252,
+              "mrr_at_3": 0.9358543417366946,
+              "ndcg_at_3": 0.9452569623649476,
+              "hit_rate_at_3": 0.9722689075630252
+            }
+          },
+          "rrf": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 1.0,
+              "mrr_at_3": 0.9694444444444444,
+              "ndcg_at_3": 0.9771821625595243,
+              "hit_rate_at_3": 1.0
+            },
+            "all": {
+              "n": 1190,
+              "recall_at_3": 0.980672268907563,
+              "mrr_at_3": 0.9516806722689075,
+              "ndcg_at_3": 0.959232533586436,
+              "hit_rate_at_3": 0.980672268907563
+            }
+          },
+          "rerank": {
+            "aligned_60": {
+              "n": 60,
+              "recall_at_3": 1.0,
+              "mrr_at_3": 0.961111111111111,
+              "ndcg_at_3": 0.9710309917857153,
+              "hit_rate_at_3": 1.0
+            }
+          }
+        }
+      },
+      "scope": "1190 aligned question IDs per language, 240 parent paragraphs per language. Monolingual retrieval, no negative examples, no tuning. Reranking only on the same first 60 IDs by SHA-256 per language. Compare aligned_60 across all methods."
+    }
+  },
+  "human_review": null,
+  "failures": [],
+  "regression_script_sha256": "9d2a7e42177eedd6c4ad1538288cb7d3ee60aaa1b34b36ef9be86c1693557ffb",
+  "limitations": [
+    "Automated checks only. The capacity sweep shares one 400-order sample and five question templates.",
+    "Scripted checks measure specific behaviors. They do not estimate open-ended accuracy or business impact.",
+    "The retrieval benchmark uses a small AI-assisted relevance set. XQuAD tests paragraph retrieval in a separate domain."
+  ]
+}

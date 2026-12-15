@@ -54,3 +54,14 @@ def test_document_search_and_default_assistant_no_provider(tmp_path, monkeypatch
     assert response.json()["mode"] == "deterministic"
     assert "1400" in response.json()["answer"]
 
+
+
+def test_workbench_uploads_have_their_own_limits(tmp_path):
+    api = client(tmp_path)
+    # A legitimate CSV larger than the serving API's one-megabyte JSON request limit.
+    content = b"x,y\n" + (b"123456789,123456789\n" * 51_000)
+    assert len(content) > 1_000_000
+    uploaded = api.post("/api/datasets/upload", files={"file": ("large.csv", content, "text/csv")})
+    assert uploaded.status_code == 200, uploaded.text[:500]
+    too_large = api.post("/api/datasets/upload", files={"file": ("large.csv", b"x" * (8 * 1024 * 1024 + 1))})
+    assert too_large.status_code == 413 and "8 MB" in too_large.json()["detail"]

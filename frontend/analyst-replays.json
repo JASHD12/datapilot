@@ -1,0 +1,804 @@
+{
+  "examples": [
+    {
+      "question": "What happens if we review 40 orders?",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "Reviewing 40 of 400 sampled orders finds 1 of 11 late deliveries with the logistic ranking, 6 with shortest promise and 1 with highest freight. Random selection averages 1.10. This historical sample does not measure daily capacity or prevented delays.",
+        "facts": [
+          {
+            "label": "Reviewed",
+            "value": 40,
+            "unit": "orders",
+            "source": "olist-training-sample.json + olist-snapshot.json"
+          },
+          {
+            "label": "Logistic",
+            "value": 1,
+            "unit": "late orders",
+            "source": "olist-training-sample.json + olist-snapshot.json"
+          },
+          {
+            "label": "Shortest promise",
+            "value": 6,
+            "unit": "late orders",
+            "source": "olist-training-sample.json + olist-snapshot.json"
+          },
+          {
+            "label": "Highest freight",
+            "value": 1,
+            "unit": "late orders",
+            "source": "olist-training-sample.json + olist-snapshot.json"
+          },
+          {
+            "label": "Missed by logistic",
+            "value": 10,
+            "unit": "late orders",
+            "source": "olist-training-sample.json + olist-snapshot.json"
+          },
+          {
+            "label": "Random expectation",
+            "value": 1.1,
+            "unit": "late orders",
+            "source": "olist-training-sample.json + olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "queue-v1",
+            "title": "Verified aggregate from simulate_review_queue",
+            "text": "{\"sample_size\": 400, \"positives\": 11, \"capacity\": 40, \"model_hits\": 1, \"promise_hits\": 6, \"freight_hits\": 1, \"random_expected\": 1.1, \"model_precision\": 0.025, \"model_recall\": 0.09090909090909091, \"model_missed\": 10}",
+            "source": "olist-training-sample.json + olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "simulate_review_queue",
+            "arguments": {
+              "capacity": 40
+            },
+            "sql": "SELECT count(*) AS sample_size, sum(late) AS positives,\n    count(*) FILTER (WHERE model_rank <= ?) AS capacity,\n    sum(late) FILTER (WHERE model_rank <= ?) AS model_hits,\n    sum(late) FILTER (WHERE promise_rank <= ?) AS promise_hits,\n    sum(late) FILTER (WHERE freight_rank <= ?) AS freight_hits\n    FROM queue_v1",
+            "parameters": [
+              40,
+              40,
+              40,
+              40
+            ],
+            "result": {
+              "sample_size": 400,
+              "positives": 11,
+              "capacity": 40,
+              "model_hits": 1,
+              "promise_hits": 6,
+              "freight_hits": 1,
+              "random_expected": 1.1,
+              "model_precision": 0.025,
+              "model_recall": 0.09090909090909091,
+              "model_missed": 10
+            }
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-01",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.785
+        }
+      }
+    },
+    {
+      "question": "Compare the delivery models.",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "Logistic regression caught 587 late orders and missed 87. It flagged 11,775 orders, including 11,188 false alarms (4.99% precision, 87.09% recall). The majority classifier missed every delay. Compare the workload before choosing a cutoff.",
+        "facts": [
+          {
+            "label": "Logistic regression",
+            "value": 587,
+            "unit": "late orders found",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Majority baseline",
+            "value": 0,
+            "unit": "late orders found",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Random forest",
+            "value": 170,
+            "unit": "late orders found",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Logistic false alarms",
+            "value": 11188,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "compare-v1",
+            "title": "Verified aggregate from compare_delivery_models",
+            "text": "[{\"name\": \"Logistic regression\", \"flagged\": 11775, \"hits\": 587, \"missed\": 87, \"false_alarms\": 11188, \"recall\": 0.870919881305638, \"precision\": 0.049851380042462846, \"roc_auc\": 0.6861193095073419}, {\"name\": \"Majority baseline\", \"flagged\": 0, \"hits\": 0, \"missed\": 674, \"false_alarms\": 0, \"recall\": 0.0, \"precision\": 0.0, \"roc_auc\": 0.5}, {\"name\": \"Random forest\", \"flagged\": 6313, \"hits\": 170, \"missed\": 504, \"false_alarms\": 6143, \"recall\": 0.2522255192878338, \"precision\": 0.02692856011405037, \"roc_auc\": 0.4791918727509745}]",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "compare_delivery_models",
+            "arguments": {},
+            "sql": "SELECT name, CAST(flagged AS INTEGER) AS flagged, CAST(hits AS INTEGER) AS hits, CAST(missed AS INTEGER) AS missed, CAST(false_alarms AS INTEGER) AS false_alarms, recall, precision, roc_auc FROM scores_v1 WHERE task = ? ORDER BY name",
+            "parameters": [
+              "classification"
+            ],
+            "result": [
+              {
+                "name": "Logistic regression",
+                "flagged": 11775,
+                "hits": 587,
+                "missed": 87,
+                "false_alarms": 11188,
+                "recall": 0.870919881305638,
+                "precision": 0.049851380042462846,
+                "roc_auc": 0.6861193095073419
+              },
+              {
+                "name": "Majority baseline",
+                "flagged": 0,
+                "hits": 0,
+                "missed": 674,
+                "false_alarms": 0,
+                "recall": 0.0,
+                "precision": 0.0,
+                "roc_auc": 0.5
+              },
+              {
+                "name": "Random forest",
+                "flagged": 6313,
+                "hits": 170,
+                "missed": 504,
+                "false_alarms": 6143,
+                "recall": 0.2522255192878338,
+                "precision": 0.02692856011405037,
+                "roc_auc": 0.4791918727509745
+              }
+            ]
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-02",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.756
+        }
+      }
+    },
+    {
+      "question": "How many orders were delivered late?",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "674 of 19,294 orders in the full historical holdout arrived after the promised calendar date (3.49%).",
+        "facts": [
+          {
+            "label": "Late",
+            "value": 674,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Full holdout",
+            "value": 19294,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Late rate",
+            "value": 3.4933,
+            "unit": "%",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "metrics-v1",
+            "title": "Verified aggregate from query_delivery_metrics",
+            "text": "[{\"test_orders\": 19294, \"late_orders\": 674, \"on_time\": 18620}]",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "query_delivery_metrics",
+            "arguments": {
+              "metric": "orders"
+            },
+            "sql": "SELECT test_orders, late_orders, test_orders-late_orders AS on_time FROM cohort_v1 WHERE cohort = ?",
+            "parameters": [
+              "delivered"
+            ],
+            "result": [
+              {
+                "test_orders": 19294,
+                "late_orders": 674,
+                "on_time": 18620
+              }
+            ]
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-03",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.551
+        }
+      }
+    },
+    {
+      "question": "What are the limitations of the model?",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "The balanced logistic model uses order value, freight, promised days and item count. Its score is uncalibrated. The delivered-only cohort excludes canceled orders, and the original promise may have changed.",
+        "facts": [
+          {
+            "label": "Training rows",
+            "value": 75128,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Label cutoff",
+            "value": "2018-05-26T18:18:03+00:00",
+            "unit": "",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "classification-limitations",
+            "title": "Classification limitations",
+            "text": "Historical delivered-order cohort only; these scores do not establish current performance. Inputs outside the observed training range are extrapolations and may be unreliable. Source estimated-delivery fields have no version history; order-time availability is assumed. The classification score is not a validated calibrated probability, especially with class weighting.",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_model_card",
+            "arguments": {},
+            "sql": "",
+            "parameters": [],
+            "result": {
+              "name": "Logistic regression",
+              "features": [
+                "order_value",
+                "freight_value",
+                "promised_days",
+                "items_count"
+              ],
+              "train_rows": 75128,
+              "cutoff": "2018-05-26T18:18:03+00:00",
+              "limitations": [
+                "Historical delivered-order cohort only; these scores do not establish current performance.",
+                "Inputs outside the observed training range are extrapolations and may be unreliable.",
+                "Source estimated-delivery fields have no version history; order-time availability is assumed.",
+                "The classification score is not a validated calibrated probability, especially with class weighting."
+              ],
+              "split": {
+                "method": "chronological holdout",
+                "cutoff": "2018-05-26T18:18:03+00:00",
+                "train_end": "2018-05-24T18:56:59+00:00",
+                "test_start": "2018-05-26T18:18:03+00:00",
+                "candidate_train_rows": 77176,
+                "purged_pending_labels": 2048,
+                "label_availability_cutoff": "2018-05-26T18:18:03+00:00",
+                "latest_training_label_available": "2018-05-26T18:12:42+00:00",
+                "label_availability": "Training labels must have become available strictly before the test cutoff; pending labels are purged.",
+                "preprocessing": "Imputation, scaling and encoding fitted on training rows only."
+              }
+            }
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-04",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.438
+        }
+      }
+    },
+    {
+      "question": "What is the refund policy?",
+      "language": "en",
+      "response": {
+        "status": "refused",
+        "answer": "The published study does not support that answer. I can compare historical models, count late orders, simulate a review queue or find evidence.",
+        "facts": [],
+        "citations": [],
+        "tools": [],
+        "repaired": false,
+        "request_id": "replay-05",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.329
+        }
+      }
+    },
+    {
+      "question": "Quantos pedidos foram entregues com atraso?",
+      "language": "pt",
+      "response": {
+        "status": "answered",
+        "answer": "No conjunto de teste histórico, 674 de 19294 pedidos chegaram com atraso (3.49%).",
+        "facts": [
+          {
+            "label": "Late",
+            "value": 674,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Full holdout",
+            "value": 19294,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Late rate",
+            "value": 3.4933,
+            "unit": "%",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "metrics-v1",
+            "title": "Verified aggregate from query_delivery_metrics",
+            "text": "[{\"test_orders\": 19294, \"late_orders\": 674, \"on_time\": 18620}]",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "query_delivery_metrics",
+            "arguments": {
+              "metric": "orders"
+            },
+            "sql": "SELECT test_orders, late_orders, test_orders-late_orders AS on_time FROM cohort_v1 WHERE cohort = ?",
+            "parameters": [
+              "delivered"
+            ],
+            "result": [
+              {
+                "test_orders": 19294,
+                "late_orders": 674,
+                "on_time": 18620
+              }
+            ]
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-06",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.502
+        }
+      }
+    },
+    {
+      "question": "Wie viele Bestellungen wurden verspätet geliefert?",
+      "language": "de",
+      "response": {
+        "status": "answered",
+        "answer": "Im historischen Testsatz wurden 674 von 19294 Bestellungen verspätet geliefert (3.49%).",
+        "facts": [
+          {
+            "label": "Late",
+            "value": 674,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Full holdout",
+            "value": 19294,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Late rate",
+            "value": 3.4933,
+            "unit": "%",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "metrics-v1",
+            "title": "Verified aggregate from query_delivery_metrics",
+            "text": "[{\"test_orders\": 19294, \"late_orders\": 674, \"on_time\": 18620}]",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "query_delivery_metrics",
+            "arguments": {
+              "metric": "orders"
+            },
+            "sql": "SELECT test_orders, late_orders, test_orders-late_orders AS on_time FROM cohort_v1 WHERE cohort = ?",
+            "parameters": [
+              "delivered"
+            ],
+            "result": [
+              {
+                "test_orders": 19294,
+                "late_orders": 674,
+                "on_time": 18620
+              }
+            ]
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-07",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.499
+        }
+      }
+    },
+    {
+      "question": "Which public data source and redistribution license does this workspace use?",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "The closest matching passage reads “The workspace uses the historical Brazilian E-Commerce Public Dataset published by Olist: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce . The publisher's release announcement is https://www.kaggle.com/general/67613 . Preserve its CC BY-NC-SA 4.0 attribution and terms; the DataPilot code license does not replace the dataset license.\n\nThis is an offline demonstration using historical marketplace records. It is not a connection to a current Olist service or an endorsement by Olist. Source dates retain the source clock representation; no timezone was established from these files.” Other matches are provided for context. Excerpts may be incomplete.",
+        "facts": [],
+        "citations": [
+          {
+            "id": "7fc246b09dd47cc5",
+            "title": "Olist historical demonstration workspace",
+            "text": "The workspace uses the historical Brazilian E-Commerce Public Dataset published by Olist: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce . The publisher's release announcement is https://www.kaggle.com/general/67613 . Preserve its CC BY-NC-SA 4.0 attribution and terms; the DataPilot code license does not replace the dataset license.\n\nThis is an offline demonstration using historical marketplace records. It is not a connection to a current Olist service or an endorsement by Olist. Source dates retain the source clock representation; no timezone was established from these files.",
+            "source": "olist_workspace.md"
+          },
+          {
+            "id": "1b6994385e5d8c23",
+            "title": "Olist historical demonstration workspace",
+            "text": "The public evidence library contains only a bounded selection of repeated short review phrases with contact/address patterns excluded. It is a demonstration retrieval corpus, not a representative or complete review archive. Answers should identify original Portuguese excerpts and their source; DataPilot does not claim to have independently verified customer statements.\n\nAny separate example operations policy in this repository is authored fictional demonstration material. It is not an actual Olist refund, shipping, or customer-service policy. Do not merge those fictional policy statements into claims about Olist.",
+            "source": "olist_workspace.md"
+          },
+          {
+            "id": "4249f68e10671afa",
+            "title": "Machine learning method notes",
+            "text": "The default document retriever uses local TF-IDF lexical similarity and returns source-linked excerpts. It does not use semantic embeddings or a generative language model. Search quality should be evaluated with independently authored question/relevant-source pairs; citation presence alone does not prove an answer is supported.",
+            "source": "ml_method_notes.md"
+          }
+        ],
+        "tools": [
+          {
+            "name": "search_evidence",
+            "arguments": {
+              "method": "rerank",
+              "top_k": 3
+            },
+            "sql": "",
+            "parameters": [],
+            "result": {
+              "score": 5.639139175415039,
+              "threshold": -2.528822958469391,
+              "accepted": true
+            }
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-08",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 220.972
+        }
+      }
+    },
+    {
+      "question": "Summarize the dataset and compare the models.",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "Logistic regression caught 587 late orders and missed 87. It flagged 11,775 orders, including 11,188 false alarms (4.99% precision, 87.09% recall). The majority classifier missed every delay. Compare the workload before choosing a cutoff.\n\nOf 99,441 historical orders, 96,470 delivered orders qualified. The time split retained 75,128 for training and 19,294 for testing. 2,048 pending labels were excluded from training.",
+        "facts": [
+          {
+            "label": "Logistic regression",
+            "value": 587,
+            "unit": "late orders found",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Majority baseline",
+            "value": 0,
+            "unit": "late orders found",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Random forest",
+            "value": 170,
+            "unit": "late orders found",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Logistic false alarms",
+            "value": 11188,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Raw orders",
+            "value": 99441,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Eligible orders",
+            "value": 96470,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Trained",
+            "value": 75128,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Purged",
+            "value": 2048,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Test orders",
+            "value": 19294,
+            "unit": "orders",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "compare-v1",
+            "title": "Verified aggregate from compare_delivery_models",
+            "text": "[{\"name\": \"Logistic regression\", \"flagged\": 11775, \"hits\": 587, \"missed\": 87, \"false_alarms\": 11188, \"recall\": 0.870919881305638, \"precision\": 0.049851380042462846, \"roc_auc\": 0.6861193095073419}, {\"name\": \"Majority baseline\", \"flagged\": 0, \"hits\": 0, \"missed\": 674, \"false_alarms\": 0, \"recall\": 0.0, \"precision\": 0.0, \"roc_auc\": 0.5}, {\"name\": \"Random forest\", \"flagged\": 6313, \"hits\": 170, \"missed\": 504, \"false_alarms\": 6143, \"recall\": 0.2522255192878338, \"precision\": 0.02692856011405037, \"roc_auc\": 0.4791918727509745}]",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "id": "summary-v1",
+            "title": "Verified aggregate from get_dataset_summary",
+            "text": "{\"raw_orders\": 99441, \"eligible_orders\": 96470, \"trained\": 75128, \"purged\": 2048, \"test_orders\": 19294}",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "compare_delivery_models",
+            "arguments": {},
+            "sql": "SELECT name, CAST(flagged AS INTEGER) AS flagged, CAST(hits AS INTEGER) AS hits, CAST(missed AS INTEGER) AS missed, CAST(false_alarms AS INTEGER) AS false_alarms, recall, precision, roc_auc FROM scores_v1 WHERE task = ? ORDER BY name",
+            "parameters": [
+              "classification"
+            ],
+            "result": [
+              {
+                "name": "Logistic regression",
+                "flagged": 11775,
+                "hits": 587,
+                "missed": 87,
+                "false_alarms": 11188,
+                "recall": 0.870919881305638,
+                "precision": 0.049851380042462846,
+                "roc_auc": 0.6861193095073419
+              },
+              {
+                "name": "Majority baseline",
+                "flagged": 0,
+                "hits": 0,
+                "missed": 674,
+                "false_alarms": 0,
+                "recall": 0.0,
+                "precision": 0.0,
+                "roc_auc": 0.5
+              },
+              {
+                "name": "Random forest",
+                "flagged": 6313,
+                "hits": 170,
+                "missed": 504,
+                "false_alarms": 6143,
+                "recall": 0.2522255192878338,
+                "precision": 0.02692856011405037,
+                "roc_auc": 0.4791918727509745
+              }
+            ]
+          },
+          {
+            "name": "get_dataset_summary",
+            "arguments": {},
+            "sql": "SELECT raw_orders, eligible_orders, trained, purged, test_orders FROM cohort_v1 WHERE cohort = ?",
+            "parameters": [
+              "delivered"
+            ],
+            "result": {
+              "raw_orders": 99441,
+              "eligible_orders": 96470,
+              "trained": 75128,
+              "purged": 2048,
+              "test_orders": 19294
+            }
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-09",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 1.262
+        }
+      }
+    },
+    {
+      "question": "How many reviews are in each rating group?",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "The study grouped 40,423 reviews with usable text by rating. Ratings are a proxy for sentiment.",
+        "facts": [
+          {
+            "label": "Negative",
+            "value": 10801,
+            "unit": "reviews",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Neutral",
+            "value": 3509,
+            "unit": "reviews",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Positive",
+            "value": 26113,
+            "unit": "reviews",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "metrics-v1",
+            "title": "Verified aggregate from query_delivery_metrics",
+            "text": "[{\"rating_group\": \"negative\", \"reviews\": 10801}, {\"rating_group\": \"neutral\", \"reviews\": 3509}, {\"rating_group\": \"positive\", \"reviews\": 26113}]",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "query_delivery_metrics",
+            "arguments": {
+              "metric": "reviews"
+            },
+            "sql": "SELECT rating_group, reviews FROM reviews_v1 WHERE reviews > ? ORDER BY rating_group",
+            "parameters": [
+              0
+            ],
+            "result": [
+              {
+                "rating_group": "negative",
+                "reviews": 10801
+              },
+              {
+                "rating_group": "neutral",
+                "reviews": 3509
+              },
+              {
+                "rating_group": "positive",
+                "reviews": 26113
+              }
+            ]
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-10",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.648
+        }
+      }
+    },
+    {
+      "question": "What is the delivery duration error?",
+      "language": "en",
+      "response": {
+        "status": "answered",
+        "answer": "The median baseline had the lowest mean absolute error at 4.888 days on the historical holdout.",
+        "facts": [
+          {
+            "label": "Median baseline",
+            "value": 4.8881,
+            "unit": "days MAE",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Random forest",
+            "value": 5.0258,
+            "unit": "days MAE",
+            "source": "olist-snapshot.json"
+          },
+          {
+            "label": "Ridge regression",
+            "value": 5.0938,
+            "unit": "days MAE",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "citations": [
+          {
+            "id": "metrics-v1",
+            "title": "Verified aggregate from query_delivery_metrics",
+            "text": "[{\"name\": \"Median baseline\", \"mae\": 4.888074098429179}, {\"name\": \"Random forest\", \"mae\": 5.025753818136318}, {\"name\": \"Ridge regression\", \"mae\": 5.093786799814066}]",
+            "source": "olist-snapshot.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "query_delivery_metrics",
+            "arguments": {
+              "metric": "duration"
+            },
+            "sql": "SELECT name, mae FROM scores_v1 WHERE task = ? ORDER BY mae, name",
+            "parameters": [
+              "regression"
+            ],
+            "result": [
+              {
+                "name": "Median baseline",
+                "mae": 4.888074098429179
+              },
+              {
+                "name": "Random forest",
+                "mae": 5.025753818136318
+              },
+              {
+                "name": "Ridge regression",
+                "mae": 5.093786799814066
+              }
+            ]
+          }
+        ],
+        "repaired": false,
+        "request_id": "replay-11",
+        "model_version": "rules-v1",
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.596
+        }
+      }
+    }
+  ]
+}

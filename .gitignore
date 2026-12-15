@@ -16,4 +16,9 @@ dist/
 .openai/
 *.egg-info/
 node_modules/
-
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ruff_cache/
+.mypy_cache/

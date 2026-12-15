@@ -1,6 +1,7 @@
 """Train, persist, verify and apply the served model bundle.
 
-A bundle is a directory holding ``manifest.json`` plus one joblib artifact per
+The public reference reads pinned browser coefficients without loading a pickle.
+A locally trained bundle is a directory holding ``manifest.json`` plus one joblib artifact per
 model. The manifest records artifact hashes (verified on load), metrics against
 baselines, the training window and a reference distribution for drift checks.
 Only load bundles you produced: joblib uses pickle internally.
@@ -25,6 +26,8 @@ from sklearn.pipeline import Pipeline
 
 from ..data import demo_frame
 from ..ml import RANDOM_SEED, _prepare, _preprocessor
+from ..public_demo import PUBLIC_FEATURES, predict_exported
+from .settings import ServingSettings
 
 MANIFEST = "manifest.json"
 TASKS = {
@@ -32,6 +35,8 @@ TASKS = {
     "delivery_days": {"target": "delivery_days", "classification": False},
 }
 NUMERIC_BINS = 10
+# Pin the exact supervised exports and their data lineage, independently of unrelated UI assets.
+OLIST_MODEL_SHA256 = "294c5aff47fa1caede95ba568ef2fc80ce3f7484cc3e03001fd316d2dd54d677"
 
 
 class BundleError(RuntimeError):
@@ -68,7 +73,6 @@ def train_bundle(frame: pd.DataFrame, out_dir: Path, *, synthetic: bool, source:
     """Fit the served models on a chronological split, then refit nothing: the fitted-on-train model ships."""
     out_dir.mkdir(parents=True, exist_ok=True)
     models: dict[str, Any] = {}
-    reference_features: list[str] = []
     for task, spec in TASKS.items():
         target, classification = str(spec["target"]), bool(spec["classification"])
         _, x, y, _labels, names, excluded, train, test, split = _prepare(frame, target, None, classification)
@@ -113,15 +117,18 @@ def train_bundle(frame: pd.DataFrame, out_dir: Path, *, synthetic: bool, source:
             "train_rows": int(len(train)),
             "test_rows": int(len(test)),
             "split": split,
+            "reference": _reference(x.iloc[train], names),
         }
-        reference_features = names
     manifest = {
-        "bundle_version": hashlib.sha256("".join(m["sha256"] for m in models.values()).encode()).hexdigest()[:12],
+        "bundle_version": hashlib.sha256(
+            json.dumps(
+                {"models": models, "synthetic": synthetic, "source": source}, sort_keys=True, allow_nan=False
+            ).encode()
+        ).hexdigest()[:16],
         "created_at": datetime.now(UTC).isoformat(),
         "synthetic": synthetic,
         "data_source": source,
         "models": models,
-        "reference": _reference(frame, reference_features),
         "model_card": {
             "intended_use": "Order-time delivery risk scoring demonstration."
             if synthetic
@@ -140,25 +147,68 @@ def train_bundle(frame: pd.DataFrame, out_dir: Path, *, synthetic: bool, source:
 @dataclass
 class LoadedModel:
     name: str
-    pipeline: Pipeline
+    pipeline: Pipeline | None
     features: list[str]
     meta: dict[str, Any]
 
 
 class ModelBundle:
     def __init__(self, directory: Path):
+        self.models: dict[str, LoadedModel] = {}
+        self.manifest: dict[str, Any]
+        if directory.is_file():
+            self._load_public(directory)
+            return
         manifest_path = directory / MANIFEST
         if not manifest_path.exists():
             raise BundleError(f"No {MANIFEST} in {directory}.")
-        self.manifest: dict[str, Any] = json.loads(manifest_path.read_text())
-        self.directory = directory
-        self.models: dict[str, LoadedModel] = {}
+        self.manifest = json.loads(manifest_path.read_text())
+        if set(self.manifest.get("models", {})) != set(TASKS):
+            raise BundleError("Bundle must contain both delivery models.")
         for name, meta in self.manifest["models"].items():
             path = directory / meta["file"]
             if _sha256(path) != meta["sha256"]:
                 raise BundleError(f"Integrity check failed for {meta['file']}.")
             payload = joblib.load(path)
             self.models[name] = LoadedModel(name, payload["pipeline"], payload["features"], meta)
+
+    def _load_public(self, path: Path) -> None:
+        try:
+            snapshot = json.loads(path.read_text())
+            exported = snapshot["browser_models"]
+            payload = {
+                "browser_models": exported,
+                "dataset_hash": snapshot["dataset_hash"],
+                "archive_sha256": snapshot["source"]["archive_sha256"],
+            }
+            encoded = json.dumps(payload, sort_keys=True, allow_nan=False, separators=(",", ":"), ensure_ascii=False)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            raise BundleError("Invalid Olist model export.") from exc
+        digest = hashlib.sha256(encoded.encode()).hexdigest()
+        if digest != OLIST_MODEL_SHA256:
+            raise BundleError("Integrity check failed for the Olist model export.")
+        for name, kind in (("late_delivery", "classification"), ("delivery_days", "regression")):
+            meta = exported[kind]
+            if meta["features"] != PUBLIC_FEATURES or meta["target"] != TASKS[name]["target"]:
+                raise BundleError("Unexpected order-time feature or target mapping.")
+            for example in meta["validation_examples"]:
+                if abs(predict_exported(meta, example["input"]) - example["expected"]) > 1e-9:
+                    raise BundleError("The export failed its prediction probes.")
+            self.models[name] = LoadedModel(name, None, meta["features"], meta | {"estimator": meta["name"]})
+        self.manifest = {
+            "bundle_version": "olist-" + digest[:16],
+            "artifact_sha256": digest,
+            "dataset_hash": payload["dataset_hash"],
+            "archive_sha256": payload["archive_sha256"],
+            "created_at": None,
+            "synthetic": False,
+            "data_source": "Olist historical delivered orders (CC BY-NC-SA 4.0)",
+            "models": {name: model.meta for name, model in self.models.items()},
+            "model_card": {
+                "intended_use": "Historical demonstration of the browser reference models.",
+                "limitations": list(dict.fromkeys(item for meta in exported.values() for item in meta["limitations"])),
+            },
+        }
 
     @property
     def version(self) -> str:
@@ -177,11 +227,18 @@ class ModelBundle:
             "bundle_version": self.version,
             "synthetic": self.synthetic,
             "created_at": self.manifest["created_at"],
+            "artifact_sha256": self.manifest.get("artifact_sha256"),
+            "dataset_hash": self.manifest.get("dataset_hash"),
+            "archive_sha256": self.manifest.get("archive_sha256"),
             "data_source": self.manifest["data_source"],
             "model_card": self.manifest["model_card"],
             "models": {
                 n: {k: m.meta[k] for k in ("estimator", "target", "features", "metrics", "train_rows", "test_rows")}
-                | {"training_window_end": m.meta["split"].get("train_end")}
+                | {
+                    "training_window_end": m.meta["split"].get("train_end"),
+                    "reference_available": bool(m.meta.get("reference")),
+                    "input_units": m.meta.get("input_units"),
+                }
                 for n, m in self.models.items()
             },
         }
@@ -189,16 +246,25 @@ class ModelBundle:
     def predict(self, name: str, rows: pd.DataFrame, top_k: int = 4) -> list[dict[str, Any]]:
         model = self.models[name]
         x = rows.reindex(columns=model.features)
-        pre = model.pipeline.named_steps["preprocessor"]
-        estimator = model.pipeline.named_steps["model"]
-        transformed = np.asarray(pre.transform(x), dtype=float)
-        names = list(pre.get_feature_names_out())
-        coefficients = np.asarray(estimator.coef_, dtype=float).reshape(-1)
-        contributions = transformed * coefficients
-        if name == "late_delivery":
-            outputs = model.pipeline.predict_proba(x)[:, 1]
+        if model.pipeline is None:
+            # Reuse the published, stable sigmoid implementation and named input order.
+            meta = model.meta
+            names = model.features
+            outputs = [predict_exported(meta, row) for row in x.to_dict("records")]
+            values = x.to_numpy(dtype=float)
+            imputed = np.where(np.isfinite(values), values, meta["impute"])
+            contributions = (imputed - meta["mean"]) / meta["scale"] * meta["coefficients"]
         else:
-            outputs = model.pipeline.predict(x)
+            pre = model.pipeline.named_steps["preprocessor"]
+            estimator = model.pipeline.named_steps["model"]
+            transformed = np.asarray(pre.transform(x), dtype=float)
+            names = list(pre.get_feature_names_out())
+            coefficients = np.asarray(estimator.coef_, dtype=float).reshape(-1)
+            contributions = transformed * coefficients
+            if name == "late_delivery":
+                outputs = model.pipeline.predict_proba(x)[:, 1]
+            else:
+                outputs = model.pipeline.predict(x)
         results = []
         for i, value in enumerate(outputs):
             order = np.argsort(-np.abs(contributions[i]))[:top_k]
@@ -215,11 +281,17 @@ class ModelBundle:
         return results
 
 
-def load_or_train(model_dir: Path | None, state_dir: Path) -> ModelBundle:
-    """Load a configured bundle, else train (once) a clearly labelled synthetic demo bundle."""
-    if model_dir is not None:
-        return ModelBundle(model_dir)
-    fallback = state_dir / "models"
+def load_or_train(settings: ServingSettings) -> ModelBundle:
+    """Never silently substitute fixture predictions for a missing public artifact."""
+    if settings.model_dir is not None:
+        return ModelBundle(settings.model_dir)
+    if settings.model_mode == "olist":
+        if not settings.snapshot_path.is_file():
+            raise BundleError("The pinned Olist snapshot is missing.")
+        return ModelBundle(settings.snapshot_path)
+    if settings.model_mode != "synthetic":
+        raise BundleError("Unrecognized model mode.")
+    fallback = settings.state_dir / "models"
     if not (fallback / MANIFEST).exists():
         train_bundle(
             demo_frame(),
@@ -227,7 +299,10 @@ def load_or_train(model_dir: Path | None, state_dir: Path) -> ModelBundle:
             synthetic=True,
             source="Synthetic demonstration generated by DataPilot; not real company data.",
         )
-    return ModelBundle(fallback)
+    fixture = ModelBundle(fallback)
+    if not fixture.synthetic:
+        raise BundleError("The configured fixture is not synthetic.")
+    return fixture
 
 
 __all__ = ["BundleError", "ModelBundle", "load_or_train", "train_bundle"]

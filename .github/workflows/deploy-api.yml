@@ -2,26 +2,94 @@ name: Deploy API (Hugging Face Space)
 on:
   push:
     branches: [main]
-    paths: ["src/**", "space/**", "Dockerfile", "pyproject.toml", "models/**", ".github/workflows/deploy-api.yml"]
+    paths:
+      - "src/**"
+      - "space/**"
+      - "frontend/**"
+      - "data/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "requirements*.lock"
+      - "pyproject.toml"
+      - "scripts/benchmark_analyst_retrieval.py"
+      - "scripts/package_release.py"
+      - "scripts/smoke_release.py"
+      - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
+    inputs:
+      rollback_sha:
+        description: "Optional full Git commit of a previously verified main release"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: datapilot-space-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Needs secret HF_TOKEN and variables HF_SPACE (e.g. user/datapilot-api) and DEPLOY_API=true (owner-provided).
-    if: vars.DEPLOY_API == 'true'
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_API == 'true' && vars.HF_SPACE != ''
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Push to Space
+          persist-credentials: false
+      - name: Select a prior release on the main branch
+        if: inputs.rollback_sha != ''
+        env:
+          SHA: ${{ inputs.rollback_sha }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$SHA" "$GITHUB_SHA"
+          git checkout --detach "$SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.lock
+            pyproject.toml
+      - name: Verify repository and build allowlisted Space
+        run: |
+          python -m pip install -r requirements-semantic.lock
+          python -m pip install --no-deps -e .
+          python -m pytest -q
+          python scripts/check_research.py
+          python scripts/evaluate_analyst.py --check
+          python scripts/package_release.py space --out artifacts/space
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: artifacts/space
+          load: true
+          tags: datapilot:release
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Check the staged image before publishing
+        run: |
+          docker run -d --name analyst -p 127.0.0.1:7860:7860 datapilot:release
+          python scripts/smoke_release.py --url http://127.0.0.1:7860 --manifest artifacts/space/release-manifest.json --wait 180
+      - name: Publish one parent-checked Space commit
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_SPACE: ${{ vars.HF_SPACE }}
+        run: python scripts/package_release.py space --out artifacts/space --publish-space "$HF_SPACE"
+      - name: Wait for the new release and verify actual requests
+        env:
+          HF_SPACE: ${{ vars.HF_SPACE }}
         run: |
-          rm -rf /tmp/space && mkdir /tmp/space
-          git archive HEAD | tar -x -C /tmp/space
-          cp space/README.md /tmp/space/README.md
-          cd /tmp/space && git init -q -b main && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Deploy ${GITHUB_SHA}"
-          git push -f "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main
+          API_URL="$(python -c 'from huggingface_hub import HfApi; import os; print(HfApi(token=False).space_info(os.environ["HF_SPACE"]).host or "")')"
+          [[ "$API_URL" == https://*.hf.space ]]
+          echo "Public analyst origin: $API_URL"
+          python scripts/smoke_release.py --url "$API_URL" --manifest artifacts/space/release-manifest.json --wait 1200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: space-release-manifest
+          path: artifacts/space/release-manifest.json
+          if-no-files-found: ignore
