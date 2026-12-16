@@ -45,5 +45,6 @@ check: lint typecheck test
 	$(PY) scripts/check_research.py
 	$(PY) scripts/evaluate_analyst.py --check
 	$(PY) scripts/evaluate_planner_hybrid.py --check
+	$(PY) scripts/power_analysis.py --check
 	$(PY) scripts/train_planner.py verify
 	npm run test:browser

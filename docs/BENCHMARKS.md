@@ -2,6 +2,8 @@
 
 Measured on **11 November 2026** using the full eligible delivered-order cohort from the [Olist public dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). These are historical offline results, not production results or customer savings. No raw dataset is committed to this repository.
 
+> **v2 is declared, not yet run.** The [protocol](EXPERIMENT_PROTOCOL.md) fixes the metric (late orders caught at 1, 2, 5 and 10 % review capacity on the full holdout), the baselines and three candidates before any result. Point-in-time features are in `src/datapilot/features.py` with leakage tests. Results will appear here, next to v1, once `scripts/train_delivery.py` has run on the pinned archive. The section below is v1.
+
 The first benchmark identifies a useful failure: **the fixed random forest does not outperform the simpler baselines on this holdout**. It remains an offline comparison. The browser and public API use predeclared logistic and ridge exports for transparent inference. See the [capacity analysis](ANALYST.md). The synthetic demonstration is useful for checking the workflow but cannot substitute for these real-data measurements.
 
 ## Data and evaluation
