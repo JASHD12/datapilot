@@ -204,7 +204,7 @@ jobs:
             -f "labels[]=deploy"
       - name: Attest the release manifest
         if: success()
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: artifacts/space/release-manifest.json
       - name: Bill of materials for the release
