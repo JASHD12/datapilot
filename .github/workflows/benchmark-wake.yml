@@ -27,7 +27,7 @@ jobs:
           HF_SPACE: ${{ vars.HF_SPACE }}
           TRIALS: ${{ inputs.trials }}
         run: python scripts/benchmark_wake.py --space "$HF_SPACE" --trials "$TRIALS"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: analyst-wake
           path: docs/benchmarks/analyst-wake.json
