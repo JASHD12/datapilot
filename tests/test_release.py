@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from datapilot.serving.settings import verify_release
+from test_security import csp_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -111,7 +112,8 @@ def test_pages_release_external_origin_and_static_fallback(staged_inputs, tmp_pa
         assert (folder / "_worker.js").is_file() and (folder / "_routes.json").is_file()
         headers = (folder / "_headers").read_text()
         assert "default-src 'self'" in headers and "X-Content-Type-Options: nosniff" in headers
-        assert ("https://example.hf.space" in headers) == bool(origin)
+        policy = next(line.split(":", 1)[1] for line in headers.splitlines() if "Content-Security-Policy:" in line)
+        assert ("https://example.hf.space" in csp_sources(policy, "connect-src")) == bool(origin)
         assert "fonts.googleapis.com" not in (folder / "styles.css").read_text()
         assert not (folder / "leaked.json").exists()
         assert release.verify(folder, "web")["version"] == config["version"]

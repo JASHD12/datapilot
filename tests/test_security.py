@@ -55,10 +55,20 @@ def test_key_tracker_window():
     assert tracker.count(now=30) == 0
 
 
+def csp_sources(policy: str, directive: str) -> list[str]:
+    """Sources listed for one CSP directive, parsed rather than matched as a substring."""
+    for part in policy.split(";"):
+        name, *sources = part.split()
+        if name == directive:
+            return sources
+    return []
+
+
 def test_policy_and_cache_rules():
     policy = content_security_policy(["https://api.example.hf.space"])
     assert "default-src 'self'" in policy and "object-src 'none'" in policy
-    assert "https://api.example.hf.space" in policy and "unsafe-eval'" not in policy.replace("wasm-unsafe-eval", "")
+    assert "https://api.example.hf.space" in csp_sources(policy, "connect-src")
+    assert "'unsafe-eval'" not in csp_sources(policy, "script-src")
     assert "frame-ancestors 'self' https://huggingface.co" in policy
     assert cache_control("/v1/analyst/ask", "") == "no-store"
     assert cache_control("/app.js", "v=0.7.0") == "public, max-age=31536000, immutable"
