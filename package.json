@@ -1,6 +1,6 @@
 {
   "name": "datapilot-browser-studies",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Browser checks for the delivery analyst, model training and grounded generation.",

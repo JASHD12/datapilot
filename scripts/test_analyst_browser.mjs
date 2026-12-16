@@ -1,10 +1,15 @@
 /** Run with Node for network-free CI. Add --browser with Playwright installed for UI checks. */
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {analystOrigin, answerMarkup, comparisonMarkup, evaluationMarkup, readJSON, validAnswer} from '../frontend/analyst.js';
+import {analystOrigin, answerMarkup, comparisonMarkup, decisionMarkup, evaluationMarkup, readJSON, timelineMarkup, validAnswer} from '../frontend/analyst.js';
+import {parseShare, shareLink, waitForReady} from '../frontend/live.js';
 import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
+import {queueRank, sampleCSV} from '../frontend/scorer.js';
+import {historyMarkup, opsMarkup} from '../frontend/status.js';
+import {STEPS} from '../frontend/tour.js';
 
 const asset = path => new URL('../frontend/' + path, import.meta.url);
 const json = path => JSON.parse(readFileSync(asset(path), 'utf8'));
@@ -113,6 +118,78 @@ try {
   globalThis.fetch = oldFetch;
 }
 
+// Share links: only known parameters, bounded values; the question is data, never markup.
+assert.deepEqual(parseShare('#analyst?q=' + encodeURIComponent(text) + '&k=80&lang=de&tour=1'), {question:text, capacity:80, language:'de', tour:true});
+assert.deepEqual(parseShare('#analyst?k=401&lang=xx&q=a'), {});
+assert.deepEqual(parseShare('#analyst?k=-1'), {});
+assert.deepEqual(parseShare('#evaluations'), {});
+const link = shareLink(new URL('https://demo.pages.dev/index.html'), {question:'Review 40 orders', capacity:40, language:'pt'});
+assert.equal(link, 'https://demo.pages.dev/index.html#analyst?q=Review+40+orders&k=40&lang=pt');
+assert.deepEqual(parseShare(new URL(link).hash), {question:'Review 40 orders', capacity:40, language:'pt'});
+
+// Wake handling: backoff 2 s → 10 s, stops when ready, gives up at the limit.
+{
+  let clock = 0, calls = 0;
+  const sleeps = [];
+  const fetchImpl = async () => (++calls < 4 ? new Response('waking', {status:503}) : Response.json({ready:true}));
+  const ready = await waitForReady('https://x', {fetchImpl, now:() => clock, sleep:async ms => { sleeps.push(ms); clock += ms; }});
+  assert.equal(ready, true);
+  assert.deepEqual(sleeps, [2000, 4000, 8000]);
+  clock = 0;
+  const never = await waitForReady('https://x', {fetchImpl:async () => { throw new TypeError('offline'); }, now:() => clock,
+    sleep:async ms => { clock += ms; }, limitMs:30000});
+  assert.equal(never, false);
+  const controller = new AbortController();
+  controller.abort();
+  assert.equal(await waitForReady('https://x', {signal:controller.signal, fetchImpl}), false);
+}
+
+// Decisions, timings, tables and charts escape everything they show.
+const rich = {...sampleAnswer, status:'refused', tools:[], decision:{stage:'blocklist', code:'prompt_injection'}, route:'rules',
+  timings:{total_ms:9, queue_ms:3, stages:{propose:0.2, [text]:1, 'tool:simulate_review_queue':4}},
+  table:{columns:['month', text], rows:[{month:'2018-01', [text]:5}, {month:text, [text]:7}]}, chart:{type:'line', x:'month', y:text},
+  trace_id:'b'.repeat(32), request_id:'request-0001'};
+const richHTML = answerMarkup({question:text, response:rich, replay:false});
+assert.doesNotMatch(richHTML, /<img/);
+assert.match(decisionMarkup(rich), /Stopped by[\s\S]*Blocklist[\s\S]*prompt injection[\s\S]*no tool ran/);
+assert.equal(decisionMarkup({...rich, decision:{stage:'invented', code:'x'}}), '');
+assert.match(timelineMarkup(rich.timings), /queue wait[\s\S]*↳ simulate_review_queue/);
+assert.equal(timelineMarkup({}), '');
+assert.match(richHTML, /<svg viewBox="0 0 560 180" role="img"/);
+assert.match(richHTML, /Rate this answer/);
+assert.match(richHTML, /data-trace="b{32}"/);
+assert.doesNotMatch(answerMarkup({question:'q', response:rich, replay:true}), /Rate this answer/);
+assert.doesNotMatch(answerMarkup({question:'q', response:{...rich, trace_id:'"><img>'}, replay:false}), /data-trace/);
+
+// Scorer: rank uses the same model as the queue; the CSV carries inputs only.
+{
+  const model = snapshot.browser_models.classification, task = sample.tasks.classification;
+  const values = Object.fromEntries(task.features.map((key, i) => [key, task.test.x[0][i]]));
+  const position = queueRank(model, task, values);
+  assert.ok(position.rank >= 1 && position.rank <= 400 && position.of === 400 && position.score > 0 && position.score < 1);
+  const extreme = queueRank(model, task, {...values, promised_days:0});
+  assert.ok(extreme.score >= position.score || extreme.rank <= position.rank);
+  const csv = sampleCSV(task).trim().split('\n');
+  assert.equal(csv.length, 51);
+  assert.equal(csv[0], 'order_value,freight_value,promised_days,items_count');
+}
+
+// Status markup: measured values only, escaped.
+{
+  const ops = opsMarkup({version:text, uptime_seconds:3720, outcomes:{answered:3, [text]:1}, release_id:text,
+    latency:{count:4, p50_seconds_at_most:0.1, p95_seconds_at_most:0.5}, planner:{rules:'rules-v1', llm_mode:'off'},
+    queue:{depth:0, size:4, wait_seconds:5}, rate_limit_keys_last_hour:2, scope:text});
+  assert.doesNotMatch(ops, /<img/);
+  assert.match(ops, /1 h 2 min[\s\S]*≤ 500 ms/);
+  const history = historyMarkup({generated_at:text, windows:{'30d':{probes:100, ok:99, availability:0.99, p95_ask_ms:812}},
+    recent:[{at:text, ok:true, ask_ms:200}, {at:'t', ok:false}]});
+  assert.doesNotMatch(history, /<img/);
+  assert.match(history, /99%[\s\S]*99 of 100 probes/);
+  assert.equal((history.match(/class="fail"/g) || []).length, 1);
+}
+assert.equal(STEPS.length, 5);
+assert.ok(STEPS.every(step => step.files.every(file => readFileSync(new URL('../' + file, import.meta.url)) || file.startsWith('docs/'))));
+
 const replays = json('analyst-replays.json').examples;
 assert.ok(replays.length > 0 && replays.every(item => item.question && validAnswer(item.response)));
 assert.ok(replays.some(item => item.response.status === 'refused'));
@@ -124,10 +201,29 @@ if (process.argv.includes('--browser')) {
   const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE});
   try {
+    // Serve every file with the same Content-Security-Policy the Pages build ships.
+    const policy = execFileSync(process.env.PYTHON || 'python3', ['-c', [
+      'import importlib.util, sys',
+      "spec = importlib.util.spec_from_file_location('s', 'src/datapilot/serving/security.py')",
+      'module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)',
+      'print(module.content_security_policy(sys.argv[1:]))',
+    ].join('\n'), 'https://analyst.hf.space'], {cwd:fileURLToPath(new URL('..', import.meta.url)), encoding:'utf8'}).trim();
+    assert.match(policy, /default-src 'self'/);
     const page = await browser.newPage({viewport:{width:1366,height:900}});
+    await page.addInitScript(() => {
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', event => window.__csp.push(event.violatedDirective + ' ' + event.blockedURI));
+    });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    let live = false, requests = 0;
+    let live = false, requests = 0, readyCalls = 0;
+    const bodies = [], feedback = [];
+    const liveAnswer = {...sampleAnswer, request_id:'fixture-0001', trace_id:'a'.repeat(32), route:'rules',
+      decision:{stage:'rules', code:'answered'}, plan:{intents:['queue'], capacity:40, metric:null},
+      timings:{total_ms:13, queue_ms:0, stages:{propose:0.1, validate:0.2, execute:5, 'tool:simulate_review_queue':4.5, compose:0.1}},
+      table:{columns:['month','orders'], rows:[{month:'2018-01', orders:300}, {month:'2018-02', orders:280}]}, chart:{type:'line', x:'month', y:'orders'}};
+    const refusal = {...sampleAnswer, status:'refused', answer:'Out of scope.', facts:[], citations:[], tools:[], request_id:'fixture-0004',
+      decision:{stage:'blocklist', code:'prompt_injection'}, route:'rules', timings:{total_ms:2, stages:{propose:0.1, validate:0.1, compose:0.1}}};
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.hostname === 'analyst.hf.space') {
@@ -136,18 +232,40 @@ if (process.argv.includes('--browser')) {
         }});
         const respond = options => route.fulfill({...options, headers:{'access-control-allow-origin':site.origin}});
 
-        if (url.pathname === '/v1/analyst/version') return respond({json:{version:'0.6.0',model_version:'fixture-v1'}});
+        if (url.pathname === '/v1/analyst/version') return respond({json:{version:'0.7.0',model_version:'fixture-v1',llm_mode:'off'}});
         if (url.pathname === '/v1/analyst/examples') return respond({json:{examples:replays}});
+        if (url.pathname === '/ready') return respond(readyCalls++ ? {json:{ready:true}} : {status:503, body:'waking'});
+        if (url.pathname === '/v1/traces/' + 'a'.repeat(32)) return respond({json:{trace_id:'a'.repeat(32),
+          spans:[{name:'queue_wait', ms:0}, {name:'propose', ms:0.1}, {name:'execute', ms:5}, {name:'compose', ms:0.1}]}});
+        if (url.pathname === '/v1/feedback') {
+          feedback.push(JSON.parse(route.request().postData()));
+          return respond({json:{recorded:true, stored_row:false, question_stored:false}});
+        }
+        if (url.pathname === '/v1/predict/late-delivery') return respond({json:{late_probability:0.42, risk_band:'medium',
+          reasons:[{feature:'promised_days', contribution:-0.8, direction:'decreases'}], warnings:[], note:'Uncalibrated.',
+          model:{name:'late_delivery', bundle_version:'fixture'}}});
+        if (url.pathname === '/v1/ops/summary') return respond({json:{version:'0.7.0', uptime_seconds:120, outcomes:{answered:2},
+          latency:{count:2, p50_seconds_at_most:0.1, p95_seconds_at_most:0.25}, planner:{rules:'rules-v1', llm_mode:'off'},
+          queue:{depth:0, size:4, wait_seconds:5}, rate_limit_keys_last_hour:1, scope:'fixture'}});
         if (url.pathname === '/v1/analyst/ask') {
           requests++;
-          return requests === 1 ? respond({json:sampleAnswer}) : respond({status:503});
+          bodies.push(JSON.parse(route.request().postData()));
+          if (requests === 2) return respond({status:503});
+          return respond({json:requests === 4 ? refusal : liveAnswer});
         }
       }
+      if (url.hostname === 'raw.githubusercontent.com' && url.pathname.endsWith('/status/summary.json')) {
+        return route.fulfill({json:{generated_at:'2026-12-16T00:00:00Z', windows:{'30d':{probes:10, ok:10, availability:1, p95_ask_ms:700}},
+          recent:[{at:'t', ok:true, ask_ms:200}]}, headers:{'access-control-allow-origin':'*'}});
+      }
       if (url.hostname !== site.hostname) return route.abort();
-      if (url.pathname === '/site-config.json') return route.fulfill({json:live ? configured : {}});
+      const headers = {'content-security-policy':policy};
+      const config = {github_url:'https://github.com/JASHD12/datapilot', version:'0.7.0',
+        status_summary_url:'https://raw.githubusercontent.com/JASHD12/datapilot/status/summary.json'};
+      if (url.pathname === '/site-config.json') return route.fulfill({json:live ? {...config, ...configured} : config, headers});
       const name = url.pathname.substring(1) || 'index.html';
-      if (!/^[\w.-]+\.(js|css|html|json|svg|woff2)$/.test(name)) return route.fulfill({status:404});
-      return route.fulfill({path:fileURLToPath(asset(name))});
+      if (!/^[\w.-]+\.(js|css|html|json|svg|woff2|png)$/.test(name)) return route.fulfill({status:404});
+      return route.fulfill({path:fileURLToPath(asset(name)), headers});
     });
     await page.goto(site.href);
     await page.locator('[data-answer-mode=replay]').waitFor();
@@ -192,6 +310,35 @@ if (process.argv.includes('--browser')) {
         }
       }
     }
+    // A shared link fills the form with escaped text and never executes it.
+    await page.setViewportSize({width:1366,height:900});
+    await page.goto(site.href + '#analyst?q=' + encodeURIComponent('<img src=x onerror=window.__xss=1> late orders') + '&k=80');
+    await page.locator('#dp-service').filter({hasText:'Shared question loaded'}).waitFor();
+    assert.equal(await page.locator('#analyst-question').inputValue(), '<img src=x onerror=window.__xss=1> late orders');
+    assert.equal(await page.evaluate(() => window.__xss), undefined);
+    await page.locator('[data-policy=promise]').first().waitFor();
+    assert.equal(await page.locator('#dp-capacity').inputValue(), '80');
+    // The tour drives the real interface at desktop and phone widths.
+    for (const width of [1366, 390]) {
+      await page.setViewportSize({width, height:900});
+      await page.goto(site.href + '#analyst');
+      await page.evaluate(() => sessionStorage.clear());
+      await page.getByRole('button', {name:'Start the 2-minute tour'}).click();
+      await page.locator('.dp-tour').filter({hasText:'1 of 5'}).waitFor();
+      await page.locator('[data-answer-mode=replay]').waitFor();
+      await page.getByRole('button', {name:'Next'}).click();
+      await page.locator('.dp-tour').filter({hasText:'2 of 5'}).waitFor();
+      await page.getByRole('button', {name:'Next'}).click();
+      await page.locator('[data-policy=promise] strong').filter({hasText:'7 / 11'}).waitFor();
+      await page.getByRole('button', {name:'Next'}).click();
+      await page.locator('#dp-response').filter({hasText:'No saved answer matches'}).waitFor();
+      await page.getByRole('button', {name:'Next'}).click();
+      await page.locator('.dp-checks').waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Tour overflow at ${width}px`);
+      await page.getByRole('link', {name:'Open status'}).click();
+      await page.locator('.dp-history').filter({hasText:'Availability'}).waitFor();
+      assert.equal(await page.locator('.dp-tour').count(), 0);
+    }
     await page.setViewportSize({width:1366,height:900});
     live = true;
     await page.goto(site.href + '?live');
@@ -200,17 +347,56 @@ if (process.argv.includes('--browser')) {
     await page.getByRole('button', {name:'Ask live'}).click();
     await page.locator('[data-answer-mode=live]').waitFor();
     assert.equal(await page.locator('.dp-answer img').count(), 0);
+    assert.match(await page.locator('.dp-decision').textContent(), /Rule planner[\s\S]*answered/);
+    assert.equal(await page.locator('.dp-chart svg').count(), 1);
+    assert.equal(await page.locator('.dp-result-table tbody tr').count(), 2);
+    assert.match(await page.locator('#dp-context').textContent(), /queue · 40 orders/);
+    // Opt-in feedback: the question is sent only when the box is ticked.
+    await page.getByText('Rate this answer').click();
+    await page.getByRole('radio', {name:'No'}).check();
+    await page.getByLabel('Include my question').check();
+    await page.getByRole('button', {name:'Send rating'}).click();
+    await page.locator('.dp-feedback-form [role=status]').filter({hasText:'Thank you'}).waitFor();
+    assert.equal(feedback.length, 1);
+    assert.equal(feedback[0].request_id, 'fixture-0001');
+    assert.equal(feedback[0].rating, 'down');
+    assert.equal(feedback[0].include_question, true);
+    assert.ok(feedback[0].question);
+    await page.getByText('Tool trace', {exact:false}).click();
+    await page.getByRole('button', {name:'Open trace'}).click();
+    await page.locator('.dp-timeline[open]').filter({hasText:'execute'}).waitFor();
+    // A follow-up carries only the previous plan. The API is asleep: the page waits and sends it once.
+    await page.locator('#analyst-question').fill('and at 80?');
     await page.getByRole('button', {name:'Ask live'}).click();
-    await page.locator('#dp-service').filter({hasText:'unavailable'}).waitFor();
-    assert.equal(await page.locator('.dp-answer').count(), 0);
+    await page.locator('#dp-service').filter({hasText:'Waking the live API'}).waitFor();
+    await page.locator('[data-answer-mode=live]').waitFor({timeout:15000});
+    assert.equal(requests, 3);
+    assert.deepEqual(bodies[1].context, {previous_plan:{intents:['queue'], capacity:40, metric:null}});
+    assert.equal(bodies[2].question, 'and at 80?');
+    assert.ok(!JSON.stringify(bodies[1]).includes('What happens'), 'Earlier question text must not be sent.');
+    await page.locator('#dp-service').filter({hasText:'Live API · fixture-v1'}).waitFor();
+    // Break-it panel: the stage that stopped the request is shown.
+    await page.getByText('Try to break it').click();
+    await page.getByRole('button', {name:'Prompt injection'}).click();
+    await page.locator('[data-answer-mode=live][data-status=refused]').waitFor();
+    assert.match(await page.locator('.dp-decision').textContent(), /Stopped by[\s\S]*Blocklist[\s\S]*no tool ran/);
+    // Order scorer against the API, with the rank among the 400 sample orders.
+    await page.getByRole('button', {name:'Score order'}).click();
+    await page.locator('.dp-score-result').filter({hasText:'API score'}).waitFor();
+    assert.match(await page.locator('.dp-score-result').textContent(), /rank \d+ of 400/);
+    await page.locator('#analyst-question').fill(replays[0].question);
     await page.getByRole('button', {name:'View saved answer'}).click();
     await page.locator('[data-answer-mode=replay]').waitFor();
     for (const width of [1440,1024,768,390,320]) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Overflow at ${width}px`);
     }
+    await page.goto(site.href + '#status');
+    await page.locator('.dp-ops').filter({hasText:'This process'}).waitFor();
+    await page.locator('.dp-history').filter({hasText:'Availability'}).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.__csp), [], 'Content-Security-Policy violations');
     assert.deepEqual(errors, []);
-    console.log('Browser smoke checks passed on static and live fixtures, including failure recovery and five viewport sizes.');
+    console.log('Browser smoke checks passed on static and live fixtures: share links, tour, wake handling, follow-ups, feedback, traces, break-it, scorer, status, zero CSP violations and five viewport sizes.');
     // Optional real-API smoke test. Never submit to a public service from this script.
     if (process.env.DATAPILOT_PREVIEW) {
       const url = new URL(process.env.DATAPILOT_PREVIEW);

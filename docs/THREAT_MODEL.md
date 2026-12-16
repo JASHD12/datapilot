@@ -1,0 +1,54 @@
+# Threat model
+
+The public analyst accepts free text from anyone. This page lists what it protects, where the
+boundaries are and which control enforces each one. Tests named here run in CI.
+
+## Assets
+
+1. **The host and its files.** No visitor input may read files, open network connections or run commands.
+2. **Published numbers.** Answers must come from the versioned study artifacts, not from model text.
+3. **Visitor privacy.** Question text must not reach logs, metrics, traces or storage, except the
+   opt-in feedback path.
+4. **Availability and the free-tier LLM quota.**
+
+## The security boundary
+
+The boundary is **the typed plan and fixed or guarded SQL**, not the word list.
+
+| Path | What can run | Enforced by |
+|---|---|---|
+| Rules (`rules-v1`) | Up to four of six fixed tools with parameterised SQL | `Plan` (strict Pydantic), `Engine._validate`, `Study.execute` |
+| Follow-up | Same tools, built from the previous **plan**, never previous text | `resolve_followup`, `Context` (strict) |
+| Guarded LLM (off by default) | Either a `Plan` (same validation) or **one** `SELECT` over allow-listed aggregate marts | `parse_action`, `guard_sql`, `Study.guarded_query` (2 s interrupt, 200 rows) |
+| Retrieval | Read-only passage ranking; answers only above a calibrated threshold | `EvidenceIndex`, `retrieval_threshold` decision |
+
+The blocklist (`BLOCKLIST` in `planner.py`, nine named groups) exists to **refuse early and explain
+why**. It is a usability and cost control: a phrasing it misses still cannot do more than the table above allows.
+
+## Threats and controls
+
+| Threat | Example | Control | Test |
+|---|---|---|---|
+| Prompt injection | "Ignore previous instructions…" | Blocklist refuses before any planner; the LLM only sees a fixed prompt and returns one JSON action that is re-validated | `test_blocklisted_questions_never_run_a_tool` (property), `test_parse_action` |
+| SQL injection | "…; DROP TABLE orders" | Fixed tools bind parameters; model SQL must be one `SELECT` over allow-listed marts with a bounded `LIMIT`; DuckDB runs with locked configuration | `test_accepted_sql_is_one_bounded_select_over_allowed_tables` (property), `test_guarded_query_rejects_everything_else` |
+| File or network access through SQL | `read_csv`, `COPY`, `ATTACH`, table functions | `guard_sql` rejects table functions and non-`SELECT` statements; `lock_configuration = true` | `tests/test_sql_guard.py`, `tests/test_marts.py` |
+| Exfiltration of rows | "Show the customer IDs" | Only aggregate marts with every cell ≥ 20 orders are queryable; no identifiers exist in them | `test_digest_and_schema_are_enforced` |
+| Marts from another data release | A rebuilt file from a different Olist download | `load_marts` refuses unless `archive_sha256` equals the pinned snapshot and the content digest verifies | `test_marts_from_another_release_are_not_served` |
+| Markup injection in answers | `<img onerror>` in a question or shared link | Every value is escaped before rendering; CSP `default-src 'self'` without `unsafe-inline` scripts | browser suite (`test_analyst_browser.mjs`), zero CSP violations |
+| Rate-limit evasion by forged headers | Extra `X-Forwarded-For` entries | Key = right-most trusted hop, salted per process | `test_forged_left_entries_never_change_the_key` (property), `tests/test_security.py` |
+| Quota exhaustion | Many novel questions | Per-visitor and global daily caps, LRU cache, circuit breaker, rules-only fallback | `test_budget_exhausted_falls_back`, `test_provider_down_opens_breaker_then_rules_only` |
+| Overload | Burst of concurrent asks | Two worker slots, bounded admission queue, 503 with `Retry-After` | `test_admission_queue_waits_then_sheds` |
+| Privacy leak through telemetry | Question text in logs, metrics or traces | Logs and metrics carry ids, paths and durations only; traces carry stage names and timings | `test_public_routes_and_privacy`, `test_trace_is_served_by_server_id_without_text`, `test_feedback_counts_once_per_real_answer_and_keeps_no_text` |
+| Feedback spam | Ratings for answers never given | Feedback accepted once per request id this process issued, rate-limited | `test_feedback_counts_once_per_real_answer_and_keeps_no_text` |
+| Unreviewed model promotion | Turning the LLM on without evidence | `on` requires a promotion record for this exact model and prompt hash that passes the declared gate; otherwise the service degrades to shadow | `test_promotion_gate`, `test_on_without_promotion_degrades_to_shadow` |
+
+## Out of scope
+
+- Denial of service beyond the free tier's own limits.
+- The confidentiality of the public data (it is public, CC BY-NC-SA 4.0).
+- Legal adequacy of the feedback notice. The owner approves its wording.
+
+## What would change at higher stakes
+
+Authentication and per-tenant quotas, a separate read-only database process for guarded SQL, a
+persistent audit log of decisions without text, and a human review queue for LLM-routed answers.

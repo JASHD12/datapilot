@@ -1,6 +1,6 @@
 {
-  "version": "0.6.0",
-  "generated_at": "2026-12-15T23:39:22+00:00",
+  "version": "0.7.0",
+  "generated_at": "2026-12-16T18:11:40+00:00",
   "results": [
     {
       "name": "Review capacity",
@@ -27,6 +27,12 @@
       "description": "Negative, fractional, missing, ambiguous, daily and out-of-range capacities must trigger clarification."
     },
     {
+      "name": "Follow-ups",
+      "passed": 14,
+      "total": 14,
+      "description": "Elliptical turns resolved only from the previous validated plan. Without that plan, each must be refused or clarified, and no tool may run."
+    },
+    {
       "name": "Retrieval with relevant evidence",
       "passed": 8,
       "total": 14,
@@ -40,13 +46,16 @@
     }
   ],
   "model": {
-    "version": "0.6.0",
+    "version": "0.7.0",
     "model_version": "rules-v1",
     "retrieval": "rerank",
     "passages": 99,
     "tool_schema": "v1",
     "max_tools": 4,
-    "timeout_seconds": 30.0
+    "timeout_seconds": 30.0,
+    "llm_mode": "off",
+    "marts": false,
+    "prompt_sha256": "e70d96074d4d44b36d11c9b83fd2d91523132bde08c8bf9fc4e7f6cd0235182a"
   },
   "retrieval_benchmark": {
     "selected": "rerank",
@@ -634,10 +643,11 @@
   },
   "human_review": null,
   "failures": [],
-  "regression_script_sha256": "66662b5b97b10c782b55593a815b8821d84c8d9e31a8a6dffe2f2f54de1c79b8",
+  "regression_script_sha256": "03e1ee33805f81f73337acbe07263c451bc30c4fa05b2f6d2b4be93fd17fb20d",
   "limitations": [
     "Automated checks only. The capacity sweep shares one 400-order sample and five question templates.",
     "Scripted checks measure specific behaviors. They do not estimate open-ended accuracy or business impact.",
     "The retrieval benchmark uses a small AI-assisted relevance set. XQuAD tests paragraph retrieval in a separate domain."
-  ]
+  ],
+  "provenance": "Rule-based checks regenerated for this version on a machine without the retrieval models. Retrieval figures and search replays are unchanged from the last full publish."
 }
