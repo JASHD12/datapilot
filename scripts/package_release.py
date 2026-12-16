@@ -17,7 +17,7 @@ MANIFEST = "release-manifest.json"
 # Each public asset is intentional. A stray JSON, CSV, uploaded document or debug script must stay local.
 WEB_FILES = frozenset(
     """
-    DATA_LICENSE.txt index.html styles.css analyst.css app.js analyst.js review-queue.js
+    DATA_LICENSE.txt index.html delivery-route.svg styles.css analyst.css app.js analyst.js review-queue.js
     browser-training.js generation-core.js generation.js semantic-search.js site-config.json
     demo-snapshot.json olist-snapshot.json olist-training-sample.json generation-study.json
     retrieval-study.json review-study.json analyst-evaluation.json analyst-replays.json analyst-retrieval.json

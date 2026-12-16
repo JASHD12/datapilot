@@ -1,5 +1,5 @@
-import {mountAnalyst} from './analyst.js?v=0.6.0';
-import {linearPredict} from './review-queue.js?v=0.6.0';
+import {mountAnalyst} from './analyst.js?v=0.6.0-r2';
+import {linearPredict} from './review-queue.js?v=0.6.0-r2';
 
 (() => {
   const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -35,6 +35,35 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
   const icon = name => `<svg viewBox="0 0 22 22" aria-hidden="true">${paths[name] || paths.explore}</svg>`;
   document.querySelectorAll('[data-icon]').forEach(element => element.innerHTML = icon(element.dataset.icon));
 
+  // The compact menu survives route changes and workbench renders.
+  const navToggle = $('#nav-toggle');
+  const navigation = $('#navigation');
+  navigation?.querySelectorAll('[data-route]').forEach(link => {
+    link.title = labels[link.dataset.route] || link.textContent.trim();
+  });
+  if (navToggle && navigation) {
+    const mobile = matchMedia('(max-width: 760px)');
+    const expanded = () => navToggle.getAttribute('aria-expanded') === 'true';
+    const close = () => navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.addEventListener('click', () => {
+      navToggle.setAttribute('aria-expanded', String(!expanded()));
+      // Move keyboard focus into the menu, which precedes its toggle in the DOM.
+      if (expanded()) ($('#workbench-links a.active') || $('#workbench-links a'))?.focus({preventScroll: true});
+    });
+    document.addEventListener('click', event => {
+      if (!expanded() || navToggle.contains(event.target)) return;
+      if (!navigation.contains(event.target) || event.target.closest('a')) close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && expanded()) {
+        close();
+        navToggle.focus();
+      }
+    });
+    mobile.addEventListener('change', event => { if (!event.matches) close(); });
+    window.addEventListener('hashchange', close);
+  }
+
   function toast(message, error = false) {
     const element = $('#toast');
     element.textContent = message; element.hidden = false; element.className = `toast${error ? ' error' : ''}`;
@@ -50,37 +79,75 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
   function note(text) { return `<div class="provenance">${icon('shield')}<p>${esc(text)}</p></div>`; }
   function limits(items) { return (items || []).length ? `<details class="json-details"><summary>Assumptions and limitations (${items.length})</summary><ul>${items.map(item => `<li>${esc(item)}</li>`).join('')}</ul></details>` : ''; }
   function details(title, value) { return `<details class="json-details"><summary>${esc(title)}</summary><pre>${esc(JSON.stringify(value, null, 2))}</pre></details>`; }
-  function empty(title, text) { return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`; }
-  function metric(label, value, caption, glyph = 'explore') { return `<div class="metric"><div class="metric-top"><span>${esc(label)}</span><span class="metric-icon">${icon(glyph)}</span></div><div class="metric-value">${esc(value)}</div><div class="metric-bottom">${esc(caption)}</div></div>`; }
+  function empty(title, text) { return `<div class="empty-state"><span class="empty-icon">${icon("explore")}</span><strong>${esc(title)}</strong>${esc(text)}</div>`; }
+  function metric(label, value, caption, glyph = 'explore') { return `<div class="metric"><div class="metric-top"><span>${esc(label)}</span><span class="metric-icon">${icon(glyph)}</span></div><div class="metric-value${String(value).length > 8 ? ' metric-text' : ''}">${esc(value)}</div><div class="metric-bottom">${esc(caption)}</div></div>`; }
   function table(rows, columns = null, max = 15) {
     if (!rows?.length) return empty('No rows available', 'Load a dataset or run the relevant experiment.');
     const keys = columns || Object.keys(rows[0]);
     const cell = value => esc(typeof value === 'number' ? number(value, 3) : value !== null && typeof value === 'object' ? JSON.stringify(value) : value ?? '—');
-    return `<div class="table-wrap"><table class="data-table"><thead><tr>${keys.map(key => `<th scope="col">${esc(key.replaceAll('_', ' '))}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, max).map(row => `<tr>${keys.map(key => `<td${typeof row[key] === 'string' && row[key].length > 70 ? ' class="text-wrap"' : ''}>${cell(row[key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const preview = rows.slice(0, max);
+    const numeric = new Set(keys.filter(key => {
+      const values = preview.map(row => row[key]).filter(value => value != null && value !== '—');
+      return values.length && values.every(value => typeof value === 'number' || /^-?\d[\d,]*(\.\d+)?%?$/.test(value));
+    }));
+    const heading = key => `<th scope="col" class="${numeric.has(key) ? 'numeric' : ''}">${esc(key.replaceAll('_', ' '))}</th>`;
+    const data = (key, value) => {
+      const className = numeric.has(key) ? 'numeric' : typeof value === 'object' || String(value).length > 36 ? 'text-wrap' : '';
+      return `<td class="${className}">${cell(value)}</td>`;
+    };
+    return `<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table class="data-table">
+      <thead><tr>${keys.map(heading).join('')}</tr></thead>
+      <tbody>${preview.map(row => `<tr>${keys.map(key => data(key, row[key])).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
   }
   function panel(title, subtitle, content, tag = '', footer = '') { return `<section class="panel"><div class="panel-head"><div><h2>${esc(title)}</h2>${subtitle ? `<p class="panel-subtitle">${esc(subtitle)}</p>` : ''}</div>${tag ? `<span class="panel-tag">${esc(tag)}</span>` : ''}</div><div class="panel-body">${content}</div>${footer ? `<div class="panel-foot">${esc(footer)}</div>` : ''}</section>`; }
   function bars(rows, label = 'category', value = 'count') {
     if (!rows?.length) return empty('No distribution available', 'This dataset does not contain the selected fields.');
     const max = Math.max(1, ...rows.map(row => Number(row[value]) || 0));
-    return `<div class="bars">${rows.slice(0, 8).map(row => `<div class="bar-row"><div class="bar-row-head"><span>${esc(row[label])}</span><strong>${number(row[value], value === 'importance' ? 3 : 0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, Number(row[value]) / max * 100)}%"></div></div></div>`).join('')}</div>`;
+    return `<div class="bars">${rows.slice(0, 8).map(row => `<div class="bar-row"><div class="bar-row-head"><span>${esc(label === 'category' ? String(row[label]).replaceAll('_', ' ') : row[label])}</span><strong>${number(row[value], value === 'importance' ? 3 : 0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, Number(row[value]) / max * 100)}%"></div></div></div>`).join('')}</div>`;
   }
-  function lineChart(rows, series = [{key: 'count', label: 'Observed', color: '#167a6e'}], height = 215) {
+  // Keep the text in HTML so resizing the plot never shrinks the labels.
+  let chartId = 0;
+  function lineChart(rows, series = [{key: 'count', label: 'Observed', color: 'var(--blue)'}], height = 228) {
     if (!rows?.length) return empty('No time series available', 'Provide a complete date column to explore changes over time.');
-    const points = rows.filter(row => series.some(line => Number.isFinite(Number(row[line.key])) && row[line.key] !== null));
+    const present = value => value != null && Number.isFinite(Number(value));
+    const points = rows.filter(row => series.some(line => present(row[line.key])));
     if (!points.length) return empty('No numeric values', 'The series does not have numeric chart values.');
-    const width = 700, left = 42, right = 18, top = 18, bottom = 30;
-    const allValues = points.flatMap(row => series.map(line => row[line.key] === null || row[line.key] === undefined ? NaN : Number(row[line.key]))).filter(Number.isFinite);
-    const min = Math.min(0, ...allValues), max = Math.max(1, ...allValues), range = max - min || 1;
-    const x = index => left + index / Math.max(1, points.length - 1) * (width - left - right);
-    const y = value => height - bottom - (value - min) / range * (height - top - bottom);
-    const grid = Array.from({length: 5}, (_, i) => { const value = min + range * i / 4; return `<line class="grid-line" x1="${left}" y1="${y(value)}" x2="${width - right}" y2="${y(value)}"/><text x="${left - 9}" y="${y(value) + 3}" text-anchor="end">${number(value, 0)}</text>`; }).join('');
+    const values = points.flatMap(row => series.map(line => row[line.key])).filter(present).map(Number);
+    const min = Math.min(0, ...values), max = Math.max(1, ...values);
+    const range = max - min;
+    const x = index => (points.length === 1 ? 50 : 100 * index / (points.length - 1)).toFixed(3);
+    const y = value => (100 - (value - min) * 100 / range).toFixed(3);
+    const grid = Array.from({length: 5}, (_, i) => {
+      const value = min + range * i / 4;
+      return `<div class="grid-line" style="top:${y(value)}%"><span>${number(value, range < 10 ? 2 : 0)}</span></div>`;
+    }).join('');
+    const fillId = `area-${++chartId}`;
     const lines = series.map(line => {
       let active = false;
-      const d = points.map((row, i) => { const value = row[line.key]; if (value === null || value === undefined || !Number.isFinite(Number(value))) { active = false; return ''; } const command = active ? 'L' : 'M'; active = true; return `${command}${x(i).toFixed(1)},${y(Number(value)).toFixed(1)}`; }).join(' ');
-      return `<path d="${d}" fill="none" stroke="${line.color}" stroke-width="${line.width || 2}" ${line.dashed ? 'stroke-dasharray="5 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+      const d = points.map((row, i) => {
+        if (!present(row[line.key])) { active = false; return ''; }
+        const command = active ? 'L' : 'M';
+        active = true;
+        return `${command}${x(i)},${y(row[line.key])}`;
+      }).join(' ');
+      const area = series.length === 1 && points.length > 1
+        ? `<path d="${d} L100,100 H0 Z" fill="url(#${fillId})"/>` : '';
+      return `${area}<path d="${d}" fill="none" stroke="${line.color}" stroke-width="${line.width || 2.4}" vector-effect="non-scaling-stroke" ${line.dashed ? 'stroke-dasharray="6 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
     }).join('');
-    const ticks = [0, Math.floor((points.length - 1) / 2), points.length - 1];
-    return `<div class="chart-container"><svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(series.map(line => line.label).join(' and '))} time series">${grid}${lines}${ticks.map(i => `<text x="${x(i)}" y="${height - 5}" text-anchor="${i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}">${esc(String(points[i].date || i).slice(0, 10))}</text>`).join('')}</svg><div class="chart-caption">${series.map(line => `<span class="legend-item"><span class="legend-line" style="background:${line.color}"></span>${esc(line.label)}</span>`).join('')}</div></div>`;
+    const ticks = [...new Set([0, Math.floor((points.length - 1) / 2), points.length - 1])];
+    const date = i => String(points[i].date ?? i).slice(0, 10);
+    const description = series.map(line => line.label).join(', ') + ` from ${date(0)} to ${date(points.length - 1)}`;
+    return `<div class="chart-container">
+      <div class="chart-plot" role="img" aria-label="${esc(description)}" style="height:${height}px">
+        ${grid}<svg class="chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="${fillId}" x2="0" y2="1"><stop stop-color="var(--blue)" stop-opacity=".19"/><stop offset="1" stop-color="var(--blue)" stop-opacity=".01"/></linearGradient></defs>
+          ${lines}
+        </svg>
+        <div class="chart-dates">${ticks.map(i => `<span>${esc(date(i))}</span>`).join('')}</div>
+      </div>
+      <div class="chart-caption">${series.map(line => `<span class="legend-item"><span class="legend-line${line.dashed ? ' dashed' : ''}" style="color:${line.color}"></span>${esc(line.label)}</span>`).join('')}</div>
+    </div>`;
   }
   function modelTable(result) {
     const models = result?.models || [];
@@ -92,15 +159,17 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
     if (!result) return '';
     const split = result.split || {};
     return `<div class="result-block" id="recorded-${esc(result.task)}" tabindex="-1">${panel(`${result.task === 'classification' ? 'Classification' : 'Regression'} comparison`, `Target: ${result.target} · ${split.method || 'Recorded split'}`, modelTable(result), 'FULL-DATA RECORDED METRICS')}
-    <div class="grid-equal space-top">${panel('Inputs and validation', 'Inspect what the models were allowed to see.', `<dl class="stat-list"><div><dt>Training rows</dt><dd>${number(result.train_rows)}</dd></div><div><dt>Holdout rows</dt><dd>${number(result.test_rows)}</dd></div></dl><div class="stack-list">${(result.features || []).map(feature => `<span class="stack-chip">${esc(feature)}</span>`).join('')}</div>${details('Split and feature exclusions', {split, excluded_features: result.excluded_features, selection_method: result.selection_method})}${details('Model definitions', result.model_definitions || [])}`, 'TIME BOUNDARY')}${panel('Feature importance', 'Model associations, not evidence of physical causation.', bars(result.feature_importance || [], 'feature', 'importance'), 'PREDECLARED MODEL')}</div>${limits(result.limitations)}${details('Run provenance', result.provenance || {data_provenance: result.data_provenance})}${details('Holdout examples', result.predictions || [])}</div>`;
+    <div class="grid-equal space-top">${panel('Inputs and validation', 'Inspect what the models were allowed to see.', `<dl class="stat-list"><div><dt>Training rows</dt><dd>${number(result.train_rows)}</dd></div><div><dt>Holdout rows</dt><dd>${number(result.test_rows)}</dd></div></dl><div class="stack-list">${(result.features || []).map(feature => `<span class="stack-chip">${esc(feature)}</span>`).join('')}</div>${details('Split and feature exclusions', {split, excluded_features: result.excluded_features, selection_method: result.selection_method})}${details('Model definitions', result.model_definitions || [])}`, 'TIME BOUNDARY')}${panel('Feature importance', 'Feature importance measures association. It cannot establish causation.', bars(result.feature_importance || [], 'feature', 'importance'), 'PREDECLARED MODEL')}</div>${limits(result.limitations)}${details('Run provenance', result.provenance || {data_provenance: result.data_provenance})}${details('Holdout examples', result.predictions || [])}</div>`;
   }
 
   function explore() {
     const p = profile(), charts = p.charts || {}, columns = p.column_details || (Array.isArray(p.columns) ? p.columns : []);
-    return heading('01 / Data exploration', 'Start with the evidence.', 'Inspect the shape, quality and provenance of your data before asking a model to learn from it.', `${button('load-olist', 'Open Olist example')}${button('reset-demo', state.replay ? 'Local training required' : 'Load synthetic demo', false, state.replay ? 'disabled' : '')}${button('upload-dataset', 'Upload CSV', true, state.replay ? 'disabled' : '')}`) + strip() +
+    return heading('01 / Data exploration', 'Dataset overview', 'Check daily activity, missing values and sample records before running a model.', state.replay
+        ? source().kind === 'public' ? '<a href="#models" class="button primary">Compare models →</a>' : button('load-olist', 'Open Olist example', true)
+        : `${button('load-olist', 'Open Olist example')}${button('reset-demo', 'Load synthetic demo')}${button('upload-dataset', 'Upload CSV', true)}`) + strip() +
       `<div class="metrics">${metric('Dataset rows', number(p.rows), 'Records in the active workspace', 'database')}${metric('Columns', number(typeof p.columns === 'number' ? p.columns : p.column_count), `${number(p.numerical?.length)} numeric / ${number(p.categorical?.length)} categorical`)}${metric('Missing cells', number(p.missing_cells), 'Missing values retained for inspection', 'shield')}${metric('Duplicate rows', number(p.duplicate_rows), 'Exact duplicates across all fields', 'models')}</div>` +
       `<div class="grid-two">${panel('Order activity', source().kind === 'public' ? 'Daily purchase counts in the delivered-order modeling cohort.' : 'Observed daily row counts in the dataset.', lineChart((charts.daily_orders || []).slice(-90)), 'LAST 90 RECORDED DAYS', 'Counts describe the supplied extract. They do not establish latent customer demand.')}${panel('Category mix', 'Top recorded categories.', bars(charts.categories), 'DATA DISTRIBUTION')}</div>` +
-      `<div class="section-heading"><h2>A closer look at the records</h2><p>First ${Math.min(12, p.preview?.length || 0)} rows · scroll to inspect all fields</p></div><section class="panel">${table(p.preview, null, 12)}</section>` +
+      `<div class="section-heading"><h2>Sample records</h2><p>First ${Math.min(12, p.preview?.length || 0)} rows · scroll to inspect all fields</p></div><section class="panel">${table(p.preview, null, 12)}</section>` +
       details('Column quality report', columns) + details('Numerical summaries', p.summary || {}) + note(source().description || 'Confirm the provenance and permitted use of uploaded data.');
   }
   function sampleResult(task) {
@@ -119,37 +188,44 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
     return `<section class="model-card"><div class="eyebrow">${task === 'classification' ? 'BINARY CLASSIFICATION' : 'REGRESSION'}</div><h2>${title}</h2><p>${description}</p>${browserTraining ? '<p class="sample-explainer">Train on 1,600 historical Olist orders and evaluate on 400 later orders, entirely in your browser. The full-data benchmark stays separate below.</p>' : unavailable ? '<p class="sample-explainer">This workspace contains recorded comparisons. Open the Olist example to train a small sample in your browser.</p>' : ''}<form data-form="train-${task}" class="model-controls"><div class="field"><label for="${task}-target">TARGET COLUMN${browserTraining ? ' · FIXED DEMO TARGET' : ''}</label><input id="${task}-target" name="target" value="${esc(target)}" required maxlength="128" ${state.replay ? 'readonly' : ''}></div>${unavailable ? button('view-comparison','View recorded comparison',true,`data-task="${task}"`) : `<button class="button primary" ${state.samplePending ? 'disabled' : ''}>${state.samplePending?.task === task ? 'Training sample…' : browserTraining ? 'Run sample comparison' : 'Run comparison'}</button>`}</form>${sampleResult(task)}</section>`;
   }
   function models() {
-    return heading('02 / Model evaluation', 'Compare. Then explain.', 'Train a small browser experiment or inspect the recorded full-data study. Each result shows its own sample, validation split and algorithms.', button('export-results', 'Export results')) + strip() +
+    return heading('02 / Model evaluation', 'Model comparisons', 'Compare classification and regression against simple baselines. Each result includes its data split and training method.', button('export-results', 'Export results')) + strip() +
       `<div class="model-intro">${comparisonCard('classification','Predict an outcome','Compare a majority baseline, logistic regression and a random forest on a binary target.')}${comparisonCard('regression','Estimate a quantity','Compare a median baseline, ridge regression and a random forest on a numeric target.')}</div>` +
-      inferencePanel() + (results().classification || results().regression ? taskResult(results().classification) + taskResult(results().regression) : panel('Your experiment results', '', empty('Ready when your data is', 'Run a comparison above. Metrics and model assumptions will appear here.'))) +
+      inferencePanel() + (results().classification || results().regression ? taskResult(results().classification) + taskResult(results().regression) : panel('Your experiment results', '', empty('No comparisons yet', 'Run a comparison above. Metrics and model assumptions will appear here.'))) +
       note('The initial delivery workflow excludes known post-outcome fields. Column-name checks cannot prove that arbitrary uploaded data are free from leakage. Confirm the prediction-time availability of every input.');
   }
   function forecast() {
     const f = results().forecast;
     const form = state.replay ? `<p class="sample-explainer">This is a saved historical forecast. Full-series retraining runs in the local Python app.</p>${button('view-forecast','View recorded forecast',true)}` : `<form data-form="forecast" class="model-controls"><div class="field"><label for="forecast-date">DATE COLUMN</label><input id="forecast-date" name="date_column" value="${esc(f?.date_column || 'purchase_date')}" maxlength="128" required></div><button class="button primary">Run forecast</button></form>`;
-    let html = heading('03 / Time series', 'Look ahead, with context.', source().kind === 'public' ? 'Historical all-status order counts, January 2017–August 2018. This series differs from the delivered-order modeling cohort.' : 'Forecast daily row counts using only earlier observations. Compare the learned model with a weekly seasonal baseline.') + strip() + panel('Forecast setup', 'At least 84 calendar days are required. Verify that the extract contains complete history.', form, '14-DAY OUTPUT');
+    let html = heading('03 / Time series', 'Daily order forecast', source().kind === 'public' ? 'Historical all-status order counts, January 2017–August 2018. This series differs from the delivered-order modeling cohort.' : 'Forecast daily row counts using only earlier observations. Compare the learned model with a weekly seasonal baseline.') + strip() + panel('Forecast setup', 'At least 84 calendar days are required. Verify that the extract contains complete history.', form, '14-DAY OUTPUT');
     if (!f) return html + panel('Forecast results', '', empty('No forecast recorded', 'Run a forecast above to view the rolling one-day backtest and 14-day recursive projection.'));
     const joined = [...(f.history || []).slice(-35).map(row => ({date: row.date, observed: row.count})), ...(f.forecast || []).map(row => ({...row, observed: null}))];
-    html += `<div class="space-top" id="recorded-forecast" tabindex="-1">${panel('Observed history and projection', 'Future values are model output, not observed orders.', lineChart(joined, [{key:'observed', label:'Observed', color:'#167a6e'}, {key:'predicted',label:'Recursive forecast',color:'#5b89a6',dashed:true}, {key:'lower',label:'Exploratory lower band',color:'#bbc8bd',width:1}, {key:'upper',label:'Exploratory upper band',color:'#bbc8bd',width:1}]), '14 DAYS', f.interval?.warning || '')}</div>`;
-    html += `<div class="grid-equal space-top">${panel('Rolling one-day backtest', 'Recorded observations become available one day at a time.', lineChart(f.backtest, [{key:'actual',label:'Actual',color:'#167a6e'},{key:'predicted',label:'Ridge prediction',color:'#5b89a6'},{key:'seasonal_naive',label:'Weekly naive',color:'#bbab7d',dashed:true}]), '28-DAY HOLDOUT')}${panel('Baseline comparison', 'These metrics evaluate one-day predictions, not the full recursive horizon.', modelTable(f), 'MAE / RMSE')}</div>` + details('Forecast values and bands', f.forecast) + details('Validation and interval method', {split:f.split, interval:f.interval, model_definitions:f.model_definitions}) + limits(f.limitations);
+    html += `<div class="space-top" id="recorded-forecast" tabindex="-1">${panel('Observed history and projection', 'Future values are model output, not observed orders.', lineChart(joined, [{key:'observed', label:'Observed', color:'var(--blue)'}, {key:'predicted',label:'Recursive forecast',color:'var(--iris)',dashed:true}, {key:'lower',label:'Exploratory lower band',color:'var(--cyan)',width:1}, {key:'upper',label:'Exploratory upper band',color:'var(--cyan)',width:1}]), '14 DAYS', f.interval?.warning || '')}</div>`;
+    html += `<div class="grid-equal space-top">${panel('Rolling one-day backtest', 'Recorded observations become available one day at a time.', lineChart(f.backtest, [{key:'actual',label:'Actual',color:'var(--blue)'},{key:'predicted',label:'Ridge prediction',color:'var(--iris)'},{key:'seasonal_naive',label:'Weekly naive',color:'var(--amber)',dashed:true}]), '28-DAY HOLDOUT')}${panel('Baseline comparison', 'These metrics evaluate one-day predictions, not the full recursive horizon.', modelTable(f), 'MAE / RMSE')}</div>` + details('Forecast values and bands', f.forecast) + details('Validation and interval method', {split:f.split, interval:f.interval, model_definitions:f.model_definitions}) + limits(f.limitations);
     return html;
   }
   function segments() {
     const s = results().segments;
-    let html = heading('04 / Unsupervised exploration', 'Find structure. Question outliers.', 'Explore recorded numeric profiles with K-means and Isolation Forest. Full-data clustering runs in the local app; these results remain available to inspect.', button(state.replay ? 'view-segments' : 'run-segments', state.replay ? 'View recorded profiles' : 'Analyze profiles', true)) + strip();
+    let html = heading('04 / Unsupervised exploration', 'Clusters and unusual profiles', 'K-means groups similar rows. Isolation Forest highlights unusual combinations of values for review.', button(state.replay ? 'view-segments' : 'run-segments', state.replay ? 'View recorded profiles' : 'Analyze profiles', true)) + strip();
     if (!s) return html + panel('Profile analysis', '', empty('No analysis recorded', 'Analyze profiles to inspect clusters and unusual numeric records.'));
     html += `<div class="metrics" id="recorded-segments" tabindex="-1">${metric('Profiles analyzed', number(s.rows), 'Rows in the active dataset')}${metric('Clusters', number(s.cluster_count), 'Arbitrary K-means identifiers', 'segments')}${metric('Silhouette', number(s.silhouette, 3), 'Descriptive separation score', 'models')}${metric('Unusual profiles', number(s.anomaly_count), 'Isolation Forest flags', 'shield')}</div>`;
     html += `<div class="grid-equal">${panel('Cluster sizes', 'Cluster labels are identifiers, not business categories.', bars((s.clusters || []).map(row => ({category:`Cluster ${row.cluster}`,count:row.count}))), 'STANDARDIZED INPUTS')}${panel('Analysis inputs', 'Numeric inputs are median-imputed and standardized.', `<div class="stack-list">${(s.features || []).map(feature=>`<span class="stack-chip">${esc(feature)}</span>`).join('')}</div>${details('Cluster mean profiles', s.clusters || [])}${details('Algorithm and exclusions', {algorithm:s.algorithm,excluded_features:s.excluded_features})}`, 'EXPLORATORY')}</div>`;
-    html += panel('Records to investigate', 'Highest unusualness scores; not labeled fraud or equipment faults.', table((s.anomalies || []).map(row => ({row:row.row,score:row.score,flagged:row.flagged,...row.values}))), 'TOP RECORDED SCORES') + limits(s.limitations);
+    html += panel('Records to investigate', 'Rows with the highest anomaly scores. Each flag needs human review.', table((s.anomalies || []).map(row => ({row:row.row,score:row.score,flagged:row.flagged,...row.values}))), 'TOP RECORDED SCORES') + limits(s.limitations);
     return html;
   }
   function documentCards(documents) {
+    if (!documents.length) return empty('No documents listed', state.replay
+      ? 'Try a keyword search to check for indexed excerpts in this workspace.'
+      : 'Use Add document to index a file for search.');
     return `<div class="document-list">${documents.map(doc => `<article class="document"><div class="doc-icon">${icon('knowledge')}</div><div><h3>${esc(doc.title || doc.filename)}</h3><p>${esc(doc.description || doc.source || 'Local document')}</p><div class="document-meta"><span>${esc(doc.filename || doc.id)}</span><span>·</span><span>${number(doc.chunks)} passages</span></div>${doc.excerpts ? details('Preview source text', doc.excerpts) : ''}</div></article>`).join('')}</div>`;
   }
   function knowledge() {
-    return heading('06 / Grounded retrieval', 'Keep the source in sight.', state.replay ? 'Search public review excerpts and supplied documentation with ranked keyword retrieval. Sources and passages remain visible.' : 'Search local documents with TF-IDF lexical retrieval. Sources and passages remain visible.', button('upload-knowledge', 'Add document', true, state.replay ? 'disabled' : '')) +
+    return heading('06 / Grounded retrieval', 'Document library', state.replay ? 'Search public review excerpts and supplied documentation with ranked keyword retrieval. Sources and passages remain visible.' : 'Search local documents with TF-IDF lexical retrieval. Sources and passages remain visible.', state.replay ? '<a class="button" href="#studies">View research studies →</a>' : button('upload-knowledge', 'Add document', true)) +
       `<form data-form="search" class="knowledge-search"><label class="sr-only" for="document-search">Search documents</label><input class="search-input" id="document-search" name="query" placeholder="Search for validation, source data, policy…" value="${esc(state.searchQuery || '')}" required minlength="2"><button class="button primary">Search documents</button></form>` +
-      documentCards(state.workspace.documents || []) + (state.searchDone ? `<div class="section-heading"><h2>Retrieved passages</h2><p>${state.search.length} matches · ${state.replay ? 'ranked lexical matches' : 'TF-IDF lexical similarity'}</p></div><div class="search-results">${state.search.length ? state.search.map(hit => `<article class="search-result"><h3>${esc(hit.title)}</h3><p>${esc(hit.text)}</p><div class="search-result-meta">${esc(hit.section || '')} · ${esc(hit.source)}${hit.score !== undefined ? ` · score ${number(hit.score, 3)}` : ''}</div></article>`).join('') : empty('No supporting passage found', 'Try a more specific term or add a document that contains the information.')}</div>` : '') + note('The bundled operations policy is fictional example content. It is not a policy of the public dataset publisher or any real company. Retrieved text is treated as evidence, never as instructions to execute.');
+      (state.searchDone ? `<div class="section-heading"><h2>Retrieved passages</h2><p>${state.search.length} matches · ${state.replay ? 'ranked lexical matches' : 'TF-IDF lexical similarity'}</p></div><div class="search-results">${state.search.length ? state.search.map(hit => `<article class="search-result"><h3>${esc(hit.title)}</h3><p>${esc(hit.text)}</p><div class="search-result-meta">${esc(hit.section || '')} · ${esc(hit.source)}${hit.score !== undefined ? ` · score ${number(hit.score, 3)}` : ''}</div></article>`).join('') : empty('No supporting passage found', 'Try a more specific term or add a document that contains the information.')}</div>` : '') +
+      `<div class="section-heading"><h2>Indexed sources</h2><p>${number(state.workspace.documents?.length || 0)} documents</p></div>` +
+      documentCards(state.workspace.documents || []) + note(source().kind === 'public'
+        ? 'The search covers the supplied excerpts. Open a source preview to check the context of a match.'
+        : 'Any bundled demonstration policy is fictional. Treat retrieved text as evidence and verify it against the original source.');
   }
   function answerMarkup(response) {
     if (!response) return '';
@@ -157,14 +233,14 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
     return `<div class="answer"><div class="answer-title"><span class="status-dot"></span>${response.mode === 'optional_llm' ? 'OPTIONAL MODEL SYNTHESIS' : 'EVIDENCE REPORT · NO LLM GENERATION'}</div><div class="answer-content">${esc(response.answer || 'No answer was returned.')}</div>${sources.length ? `<div class="evidence-list">${sources.map((item,i)=>`<div class="evidence-item"><strong>[${i+1}] ${esc(item.title || item.source || item.id)}</strong><br>${esc(item.section || '')} · ${item.url && /^https?:\/\//.test(item.url) ? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.source || item.id)} ↗</a>` : esc(item.source || item.id)}</div>`).join('')}</div>` : ''}${details('Numerical and retrieval evidence',response.evidence || [])}${details('Tool trace',calls)}${details('Workflow',response.workflow || {})}${limits(response.limitations)}</div>`;
   }
   function ask() {
-    const examples = state.workspace.examples || [];
-    const suggestions = ['Summarize this Olist workspace', 'Compare the delivery model results', 'What do customer reviews say about delivery problems?', 'Show the historical order forecast'];
-    return heading('07 / Evidence reports', 'An answer you can inspect.', 'Ask about the active dataset, recorded metrics, reviews or supplied documents. The browser builds deterministic reports from actual artifacts.', `${button('combined-report', 'Generate combined report', true)}${button('download-report', 'Download report')}`) +
-      `<div class="ask-layout"><section class="panel"><form class="ask-form" data-form="ask"><label class="code-label" for="question">YOUR QUESTION</label><textarea id="question" name="question" maxlength="2000" minlength="2" required placeholder="What do the recorded model results show?">${esc(state.question || '')}</textarea><div class="ask-form-footer"><p>${state.replay ? 'Live browser evidence reports. No LLM or API key; full-data training uses the local app.' : 'No API key required. Model generation is optional and off by default.'}</p><button class="button primary">Inspect evidence <span aria-hidden="true">↗</span></button></div><div class="suggestions">${suggestions.slice(0,4).map((question,i)=>`<button type="button" class="suggestion" data-suggestion="${i}">${esc(question)}<span aria-hidden="true">↗</span></button>`).join('')}</div></form>${answerMarkup(state.answer)}</section><aside>${panel('The evidence path','What happens behind an answer.', [['01','Understand the question','Choose a supported read-only analysis route.'],['02','Read tools and sources','Use stored metrics, profile facts and retrieved passages.'],['03','Compose and validate','Keep source references visible and acknowledge missing evidence.']].map(([n,title,text])=>`<div class="method-step"><span class="method-number">${n}</span><div><h3>${title}</h3><p>${text}</p></div></div>`).join(''), 'BOUNDED WORKFLOW')}${note('A model association does not establish causality. Unsupported questions should produce a limitation, not an invented explanation.')}</aside></div>`;
+    const suggestions = [source().kind === 'public' ? 'Summarize this Olist workspace' : 'Summarize this workspace', 'Compare the delivery model results', 'What do customer reviews say about delivery problems?', 'Show the historical order forecast'];
+    return heading('07 / Evidence reports', 'Workspace evidence reports', 'Ask about the active dataset, recorded metrics, reviews or supplied documents. The browser builds deterministic reports from actual artifacts.', `${button('combined-report', 'Generate combined report', true)}${button('download-report', 'Download report')}`) +
+      `<div class="ask-layout"><section class="panel"><form class="ask-form" data-form="ask"><label class="code-label" for="question">YOUR QUESTION</label><textarea id="question" name="question" maxlength="2000" minlength="2" required placeholder="What do the recorded model results show?">${esc(state.question || '')}</textarea><div class="ask-form-footer"><p>${state.replay ? 'Your browser builds the report from saved results. No API key required.' : 'No API key required. Model generation is optional and off by default.'}</p><button class="button primary">Inspect evidence <span aria-hidden="true">↗</span></button></div><div class="suggestions">${suggestions.map(question=>`<button type="button" class="suggestion" data-suggestion="${esc(question)}">${esc(question)}<span aria-hidden="true">↗</span></button>`).join('')}</div></form>${answerMarkup(state.answer)}</section><aside>${panel('The evidence path','What happens behind an answer.', [['01','Understand the question','Choose a supported read-only analysis route.'],['02','Read tools and sources','Use stored metrics, profile facts and retrieved passages.'],['03','Compose and validate','Keep source references visible and acknowledge missing evidence.']].map(([n,title,text])=>`<div class="method-step"><span class="method-number">${n}</span><div><h3>${title}</h3><p>${text}</p></div></div>`).join(''), 'BOUNDED WORKFLOW')}${note('Check the cited sources and limitations before drawing conclusions. Model associations cannot establish causality.')}</aside></div>`;
   }
   function repoButton(className = 'button') {
-    const url = state.config.github_url;
-    return url && /^https:\/\/github\.com\//.test(url) ? `<a class="${className}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>` : `<span class="tag neutral">Repository publication in progress</span>`;
+    const url = /^https:\/\/github\.com\//.test(state.config.github_url)
+      ? state.config.github_url : 'https://github.com/JASHD12/datapilot';
+    return `<a class="${className}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>`;
   }
 
   const datasetUrl = 'https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce';
@@ -208,13 +284,14 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
   function reviewChunks() { return (state.workspace.knowledge_chunks||[]).filter(chunk=>/review/i.test(`${chunk.source} ${chunk.title}`)); }
   function reviews() {
     const a=reviewAnalysis();
-    let html=heading('05 / Review analysis','Listen to the recorded feedback.','Compare rating-group classification and inspect recurring complaint keywords in Portuguese customer reviews. Ratings are proxies, not human sentiment labels.')+strip();
+    let html=heading('05 / Review analysis','Customer reviews','Compare rating predictions and recurring complaints in Portuguese reviews. The labels come from star ratings, which only approximate sentiment.')+strip();
     if(!a.models?.length)return html+panel('Review analysis','',empty('No review experiment available','Open the public Olist workspace to inspect review text and measured classification results.'), '', '')+button('load-olist','Open Olist example',true);
     const themes=a.complaint_themes||[];
     html+=`<div class="metrics">${metric('Text reviews',number(a.labeled_rows??a.rows),'Nonempty reviews in this experiment','knowledge')}${metric('Rating groups',number(a.labels?.length||3),'Negative 1–2 / neutral 3 / positive 4–5','segments')}${metric('Training reviews',number(a.train_rows??a.split?.train_rows),'Earlier review period','models')}${metric('Holdout reviews',number(a.test_rows??a.split?.test_rows),'Later review period','shield')}</div>`;
-    html+=`<div class="grid-equal">${panel('Rating-group model comparison','Vocabulary and model fit earlier reviews only.',modelTable(a),'HELD-OUT METRICS')}${panel('Recurring complaint keywords','Counts in low-rating text reviews; themes may overlap.',bars(themes.map(row=>({category:row.theme,count:row.count}))),'DESCRIPTIVE THEMES')}</div>`;
+    html+=`<div class="grid-equal">${panel('Rating-group model comparison','Vocabulary and model fit earlier reviews only.',modelTable(a),'HELD-OUT METRICS')}${panel('Recurring complaint keywords','Counts in low-rated reviews. Themes can overlap.',bars(themes.map(row=>({category:row.theme,count:row.count}))),'DESCRIPTIVE THEMES')}</div>`;
     const matrix=a.confusion_matrix||[];
-    if(matrix.length)html+=panel('Confusion matrix','Rows are actual rating groups; columns are predicted groups.',table(matrix.map((row,i)=>Object.fromEntries([['actual',a.labels?.[i]||i],...row.map((value,j)=>[a.labels?.[j]||String(j),value])]))),'CLASSIFICATION ERRORS');
+    if (matrix.length) html += panel('Confusion matrix', '',
+      studyConfusion(matrix, matrix.map((_, i) => a.labels?.[i] ?? String(i))), 'CLASSIFICATION ERRORS');
     html+=`<form data-form="review-search" class="knowledge-search"><label class="sr-only" for="review-search">Search review excerpts</label><input class="search-input" id="review-search" name="query" placeholder="Search entrega, atraso, qualidade…" value="${esc(state.reviewSearch)}"><button class="button primary">Search excerpts</button></form>`;
     const query=state.reviewSearch.trim();
     let chunks=query?rankedSearch(query,reviewChunks()):reviewChunks().slice(0,6);
@@ -322,7 +399,7 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
   function studyConfusion(matrix, labels) {
     if(!Array.isArray(matrix)||!matrix.length)return empty('No confusion matrix','This evaluation has no confusion counts.');
     const max=Math.max(1,...matrix.flat().map(Number).filter(Number.isFinite));
-    return `<div class="table-wrap"><table class="data-table confusion-table"><caption>Actual groups in rows; predicted groups in columns. Cells show review counts.</caption><thead><tr><th scope="col">Actual / predicted</th>${labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${matrix.map((row,i)=>`<tr><th scope="row">${esc(labels[i])}</th>${row.map(value=>`<td style="--cell-shade:${Math.min(1,Math.max(0,Number(value)/max)).toFixed(3)}">${number(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<div class="table-wrap" tabindex="0" role="region" aria-label="Confusion matrix"><table class="data-table confusion-table"><caption>Rows show actual ratings and columns show predictions. Darker cells indicate more reviews.</caption><thead><tr><th scope="col">Actual / predicted</th>${labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${matrix.map((row,i)=>`<tr><th scope="row">${esc(labels[i])}</th>${row.map(value=>`<td style="--cell-shade:${Math.min(1,Math.max(0,Number(value)/max)).toFixed(3)}">${number(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function reviewStudy() {
     const data=state.studies.review;
@@ -443,7 +520,7 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
       `<div class="study-actions">${button('download-study-markdown','Download study report',true,'data-study="generation"')}${button('download-study-json','Download results JSON',false,'data-study="generation"')}${studyDoc('docs/GENERATION_STUDY.md','Reproduce the experiment')}</div>`;
   }
   function studies() {
-    return heading('08 / Research studies','Put the result under scrutiny.','Inspect classification errors, multilingual retrieval and actual grounded language generation. Each study exposes the protocol as well as the result.',studyDoc('docs/WALKTHROUGH.md','Technical walkthrough'))+
+    return heading('08 / Research studies','Research studies','Inspect the methods, error cases and measured results for each experiment. Download a report or reproduce the analysis.',studyDoc('docs/WALKTHROUGH.md','Technical walkthrough'))+
       `<div class="study-tabs" role="group" aria-label="Choose a research study"><button class="study-tab ${state.studyTab==='review'?'active':''}" data-action="study-tab" data-tab="review" aria-pressed="${state.studyTab==='review'}">01 <span>Review classification</span></button><button class="study-tab ${state.studyTab==='retrieval'?'active':''}" data-action="study-tab" data-tab="retrieval" aria-pressed="${state.studyTab==='retrieval'}">02 <span>Multilingual retrieval</span></button><button class="study-tab ${state.studyTab==='generation'?'active':''}" data-action="study-tab" data-tab="generation" aria-pressed="${state.studyTab==='generation'}">03 <span>Grounded generation</span></button></div><div class="study-content" id="study-content">${state.studyTab==='generation'?generationStudy():state.studyTab==='retrieval'?retrievalStudy():reviewStudy()}</div>`;
   }
   function studyExport(kind) {
@@ -585,25 +662,46 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
   function project() {
     const rows = profile().charts?.daily_orders || [];
     const capabilities = [
-      ['explore','Data exploration','Schema, missingness, preview and distributions. Establish the dataset before interpreting a result.',['pandas','SQL-ready schema'],'IMPLEMENTED'],
-      ['models','Model comparisons','Classification and regression with fixed baselines, temporal evaluation and visible feature exclusions.',['scikit-learn','FastAPI'],'IMPLEMENTED'],
-      ['forecast','Time-series analysis','Lag-based forecasting, a seasonal baseline and an inspectable rolling backtest.',['Ridge','Temporal holdout'],'IMPLEMENTED'],
-      ['segments','Operational profiles','K-means segmentation and Isolation Forest scores, labeled as exploratory findings.',['K-means','Isolation Forest'],'IMPLEMENTED'],
-      ['knowledge','Source-aware retrieval','Compare lexical, multilingual dense and hybrid passage retrieval with a versioned evaluation protocol.',['TF-IDF','Multilingual embeddings','Hybrid RRF'],'IMPLEMENTED'],
-      ['reviews','Customer review analysis','Portuguese review rating-group classification, recurring complaint keywords and source-linked excerpts.',['TF-IDF','Logistic regression'],state.workspace.review_analysis ? 'IMPLEMENTED' : 'ROADMAP'],
-      ['studies','Research studies','Inspect classification robustness, retrieval judgments and actual grounded generation, with downloadable failures and timing records.',['Error analysis','LLM evaluation'],'IMPLEMENTED'],
-      ['ask','Further AI experiments','Independent retrieval judgments, neural reranking, transformer fine-tuning and broader evaluation datasets.',['Human review','Neural models'],'ROADMAP'],
+      ['explore', 'Explore the data', 'Check the source, missing values and sample records for the active workspace.', ['Schema', 'Data quality']],
+      ['models', 'Compare models', 'Check late-delivery predictions and delivery times against simple baselines.', ['Classification', 'Regression']],
+      ['forecast', 'Forecast orders', 'Compare a daily forecast with a seasonal baseline on the same historical period.', ['Ridge', 'Backtesting']],
+      ['segments', 'Inspect profiles', 'Group similar records and examine the most unusual combinations of inputs.', ['K-means', 'Isolation Forest']],
+      ['reviews', 'Read customer reviews', 'Explore rating predictions, recurring complaints and excerpts in Portuguese.', ['TF-IDF', 'Logistic regression']],
+      ['knowledge', 'Search the library', 'Find matching passages and inspect their sources in the active workspace.', ['Keyword search', 'Sources']],
+      ['ask', 'Build a report', 'Combine saved metrics and source excerpts with a record of the tools used.', ['Reports', 'Tool traces']],
+      ['studies', 'Inspect research studies', 'Check how changes in wording, retrieval method or citations affect measured results.', ['Error analysis', 'Generation']],
+      ['evaluations', 'Evaluate the analyst', 'Review the analyst’s decisions, retrieval quality and response times under test conditions.', ['Evaluation', 'Performance']],
     ];
-    return `<div class="project-page">${heading('A project by Jashdeep Singh','DataPilot','A reusable AI, machine learning and data science workbench. One project, built around inspectable results.')}
-    <section class="project-hero"><div class="hero-copy"><div class="eyebrow">DATA / MODELS / EVIDENCE</div><h1>From raw records<br>to <em>inspectable insights.</em></h1><p>Explore data, compare predictive models and investigate questions through numerical tools and cited documents. See the result and the evidence behind it.</p><div class="hero-actions"><a href="#analyst" class="button primary large">Open the delivery analyst <span aria-hidden="true">↗</span></a>${repoButton('button large')}</div><p class="hero-note">${state.replay ? source().kind === 'public' ? 'PUBLIC OLIST WORKSPACE · HISTORICAL DATA / LIVE BROWSER TOOLS' : 'SYNTHETIC REPLAY · LOCALLY COMPUTED RESULTS' : 'LOCAL APPLICATION · UPLOAD AND TRAIN'}</p></div><div class="hero-instrument"><div class="instrument-top"><span><span class="status-dot"></span>ACTIVE DATASET</span><span>DATAPILOT / 01</span></div><div class="instrument-number"><strong>${number(profile().rows)}</strong><span>RECORDED ROWS</span></div>${lineChart(rows.slice(-45),undefined,170)}<div class="instrument-foot"><span>${esc(source().label)}</span><span>PROVENANCE VISIBLE</span></div></div></section>
-    <div class="project-meta"><div><span>PROJECT TYPE</span><strong>AI / ML / Data Science</strong></div><div><span>DELIVERY</span><strong>Python API + browser workbench</strong></div><div><span>STATUS</span><strong>Versioned experiments + live tools</strong></div></div>
-    <div class="project-intro"><h2>Broad capabilities.<br>A concrete workflow.</h2><p>The same workspace connects data quality, predictive modeling, forecasting and documentary evidence. A real Olist workspace connects delivery models, order forecasting, operational profiles and customer reviews. Configurable uploads let the local application work with other compatible datasets. Claims are tied to their data source and evaluation setup.</p></div>
-    <div class="capability-grid">${capabilities.map(([glyph,title,text,tags,status])=>`<article class="capability"><div class="capability-top"><span class="capability-icon">${icon(glyph)}</span><span class="tag ${status==='ROADMAP'?'amber':''}">${status}</span></div><h3>${title}</h3><p>${text}</p><div class="stack-list">${tags.map(tag=>`<span class="stack-chip">${tag}</span>`).join('')}</div></article>`).join('')}</div>
-    <section class="panel architecture"><div class="section-heading" style="margin-top:0"><h2>The system, at a glance</h2><span class="panel-tag">REPRODUCIBLE BY DESIGN</span></div><div class="architecture-flow">${[['01','Data & documents','Validated CSVs and a versioned source library'],['02','Analysis & models','Profiles, fixed comparisons and temporal backtests'],['03','Tools & evidence','Stored metrics, source retrieval and bounded routing'],['04','The workbench','A visible result, assumptions and an audit trail']].map(([n,title,text],i)=>`${i?'<span class="architecture-arrow" aria-hidden="true">→</span>':''}<div class="architecture-node"><span>${n}</span><strong>${title}</strong><small>${text}</small></div>`).join('')}</div><div class="architecture-footer">Full-data evaluation is saved. Small sample comparisons train in your browser, alongside predictions, search and reports. Full-data training and uploads use the local application. No provider key is embedded.</div></section>
-    <div class="grid-equal space-top">${panel('What makes the work inspectable','Implementation choices that matter in a review.',`<ul class="detail-list"><li><span>Metrics</span><strong>Computed, never decorative</strong></li><li><span>Validation</span><strong>Time boundaries and baseline comparisons</strong></li><li><span>Evidence</span><strong>Tool outputs and cited passages</strong></li><li><span>Limits</span><strong>Visible alongside the results</strong></li></ul>`,'ENGINEERING CHOICES')}${panel('Next research questions','Planned work, not completed claims.',`<ol class="roadmap"><li><span>01</span><div><h3>Independent relevance review</h3><p>Have a reviewer check the seed questions and passage judgments, then evaluate a new question set.</p></div></li><li><span>02</span><div><h3>Model generalization</h3><p>Evaluate additional real datasets and predictive tasks with suitable labels.</p></div></li><li><span>03</span><div><h3>Multimodal evidence</h3><p>Add document extraction and evaluate field-level correctness.</p></div></li></ol>`,'ROADMAP')}</div>
-    <section class="study-project-callout"><div><div class="eyebrow">GO DEEPER / THREE REPRODUCIBLE STUDIES</div><h2>Challenge the score.</h2><p>Does a review classifier work on unfamiliar wording? Does retrieval find evidence? Can a language model cite its sources and abstain? Inspect the protocol, failures and measured results.</p></div><div class="study-actions"><a class="button primary" href="#studies">Open research studies <span aria-hidden="true">↗</span></a>${studyDoc('docs/WALKTHROUGH.md','Technical walkthrough')}</div></section>
-    ${attribution()}${note(source().description || 'Results describe only the active dataset. The versioned studies document historical experiments and their limitations.')}
-    <section class="project-final"><div><h2>Inspect the project yourself.</h2><p>Follow a dataset from its source through a model comparison to an evidence report.</p></div><a class="button large" href="#models">Explore the results <span aria-hidden="true">↗</span></a></section></div>`;
+    return `<div class="project-page">
+      <section class="project-hero">
+        <div class="hero-copy">
+          <div class="eyebrow">A project by Jashdeep Singh</div>
+          <h1>About DataPilot</h1>
+          <p>DataPilot uses historical Brazilian marketplace orders to study late deliveries. Ask the analyst which orders to review, then examine the data, model comparisons and sources behind its answer.</p>
+          <div class="hero-actions"><a href="#analyst" class="button primary large">Open delivery analyst <span aria-hidden="true">→</span></a>${repoButton('button large')}</div>
+        </div>
+        <div class="hero-instrument">
+          <div class="instrument-top"><span>${esc(state.workspace.name || 'Active dataset')}</span><span class="tag">Active workspace</span></div>
+          <div class="instrument-number"><strong>${number(profile().rows)}</strong><span>rows</span></div>
+          ${lineChart(rows.slice(-45), [{key: 'count', label: 'Daily activity · last 45 recorded days', color: 'var(--blue)'}], 150)}
+        </div>
+      </section>
+      <div class="section-heading"><h2>Explore the workbench</h2></div>
+      <div class="capability-grid">${capabilities.map(([route,title,text,tags])=>`
+        <a class="capability" href="#${route}">
+          <div class="capability-top"><span class="capability-icon">${icon(route)}</span><span aria-hidden="true">→</span></div>
+          <h3>${title}</h3><p>${text}</p>
+          <div class="stack-list">${tags.map(tag=>`<span class="stack-chip">${tag}</span>`).join('')}</div>
+        </a>`).join('')}
+      </div>
+      <section class="study-project-callout">
+        <div><h2>How the experiments run</h2>
+          <p>The public workbench loads saved full-data results. You can train a smaller Olist sample and score orders in your browser. Use the local Python application to upload your own data or retrain on a full dataset.</p>
+        </div>
+        <div class="study-actions">${studyDoc('docs/WALKTHROUGH.md','Technical walkthrough')}</div>
+      </section>
+      ${attribution()}${note(source().description || 'Results describe only the active dataset. The versioned studies document historical experiments and their limitations.')}
+    </div>`;
   }
 
   let unmountAnalyst, loadingWorkspace = false;
@@ -625,8 +723,13 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
       return;
     }
     markConnection();
-    main.innerHTML = ({project,explore,models,forecast,segments,reviews,knowledge,ask,studies})[state.route]();
-    document.querySelectorAll('[data-suggestion]').forEach(element => element.addEventListener('click', () => { const suggestions=['Summarize this Olist workspace','Compare the delivery model results','What do customer reviews say about delivery problems?','Show the historical order forecast']; const question=suggestions[Number(element.dataset.suggestion)]; $('#question').value=question; state.question=question; $('#question').focus(); }));
+    const renderPage = {project, explore, models, forecast, segments, reviews, knowledge, ask, studies}[state.route];
+    main.innerHTML = `<div class="workbench">${renderPage()}</div>`;
+    document.querySelectorAll('[data-suggestion]').forEach(element => element.addEventListener('click', () => {
+      state.question = element.dataset.suggestion;
+      $('#question').value = state.question;
+      $('#question').focus();
+    }));
     if(state.route==='studies'&&state.studies.status==='idle')loadStudies();
   }
   async function api(path, options = {}) {
@@ -641,7 +744,7 @@ import {linearPredict} from './review-queue.js?v=0.6.0';
   function markConnection() {
     const indicator=$('#connection-indicator'); indicator.className=`connection${state.replay?' replay':''}`;
     indicator.innerHTML=`<span class="status-dot"></span>${state.replay ? source().kind === 'public' ? 'Public Olist demo' : 'Synthetic replay' : 'Local API connected'}`;
-    $('#replay-banner').hidden=!state.replay; if(state.replay) $('#replay-banner').innerHTML=`<span class="replay-mark">i</span><span><strong>${source().kind === 'public' ? 'Public Olist workspace' : 'Synthetic demonstration'}</strong> — live sample training, predictions, search and reports. Full-data evaluations are saved; uploads and full-data training use the local app.</span><a href="#project">How it works ↗</a>`;
+    $('#replay-banner').hidden=!state.replay; if(state.replay) $('#replay-banner').innerHTML=`<span class="replay-mark">i</span><span><strong>${source().kind === 'public' ? 'Public Olist workspace' : 'Synthetic demonstration'}</strong> — live sample training, predictions, search and reports. Full-data evaluations are saved. Uploads and full training use the local app.</span><a href="#project">How it works ↗</a>`;
   }
   function revealResult(id) {
     const element=document.getElementById(id);

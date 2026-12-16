@@ -146,11 +146,13 @@ if (process.argv.includes('--browser')) {
       if (url.hostname !== site.hostname) return route.abort();
       if (url.pathname === '/site-config.json') return route.fulfill({json:live ? configured : {}});
       const name = url.pathname.substring(1) || 'index.html';
-      if (!/^[\w.-]+\.(js|css|html|json)$/.test(name)) return route.fulfill({status:404});
+      if (!/^[\w.-]+\.(js|css|html|json|svg)$/.test(name)) return route.fulfill({status:404});
       return route.fulfill({path:fileURLToPath(asset(name))});
     });
     await page.goto(site.href);
     await page.locator('[data-answer-mode=replay]').waitFor();
+    await page.getByRole('button', {name:'Compare models', exact:true}).click();
+    assert.equal(await page.locator('#analyst-question').inputValue(), 'Compare the delivery models.');
     await page.getByRole('button', {name:'Review 80 orders'}).click();
     assert.equal(await page.locator('[data-policy=promise] strong').textContent(), '7 / 11');
     await page.locator('#analyst-question').fill('A different question');
@@ -163,9 +165,34 @@ if (process.argv.includes('--browser')) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Evaluation overflow at ${width}px`);
     }
+    await page.getByRole('button', {name:'Toggle workbench'}).click();
+    assert.ok(await page.locator('[data-route=models]').isVisible());
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#nav-toggle').getAttribute('aria-expanded'), 'false');
     await page.setViewportSize({width:1366,height:900});
     await page.locator('[data-route=models]').click();
     await page.locator('.model-card').first().waitFor();
+    // Check navigation, horizontal overflow and the mobile menu on all workbench routes.
+    for (const route of ['models','forecast','segments','reviews','knowledge','ask','studies','project','explore']) {
+      const link = page.locator(`[data-route="${route}"]`);
+      if (await page.locator('#nav-toggle').isVisible()) {
+        await page.locator('#nav-toggle').click();
+      }
+      await link.click();
+      await page.locator(`[data-route="${route}"][aria-current="page"]`).waitFor({state:'attached'});
+      await page.locator('main .workbench h1').first().waitFor();
+      assert.equal(await page.locator('#nav-toggle').getAttribute('aria-expanded'), 'false');
+      for (const width of [1366, 1024, 768, 390, 320]) {
+        await page.setViewportSize({width,height:900});
+        const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+        assert.ok(documentWidth <= width, `${route} is ${documentWidth}px at ${width}px`);
+        if (process.env.DATAPILOT_SCREENSHOTS && [1366,390].includes(width) && ['project','models','explore'].includes(route)) {
+          mkdirSync(process.env.DATAPILOT_SCREENSHOTS, {recursive:true});
+          await page.screenshot({path:join(process.env.DATAPILOT_SCREENSHOTS, route + '-' + width + '.png'), animations:'disabled'});
+        }
+      }
+    }
+    await page.setViewportSize({width:1366,height:900});
     live = true;
     await page.goto(site.href + '?live');
     await page.locator('#dp-service').filter({hasText:'Live API ready'}).waitFor();
@@ -210,6 +237,8 @@ if (process.argv.includes('--browser')) {
       await livePage.getByText('Tool trace and SQL', {exact:false}).click();
       await livePage.setViewportSize({width:390,height:844});
       await capture('analyst-mobile');
+      await livePage.getByRole('button',{name:'Try the simulator'}).click();
+      assert.equal(await livePage.locator('#dp-capacity').evaluate(el => el === document.activeElement), true);
       await livePage.getByRole('button',{name:'Review 20 orders'}).click();
       assert.equal(await livePage.locator('[data-policy=promise] strong').textContent(), '2 / 11');
       if (process.env.DATAPILOT_SCREENSHOTS) await livePage.locator('.dp-queue-panel').screenshot({
@@ -225,6 +254,7 @@ if (process.argv.includes('--browser')) {
       await livePage.locator('[data-route=evaluations]').click();
       await livePage.locator('.dp-checks').waitFor();
       assert.match(await livePage.locator('.dp-evaluation').textContent(), /API report/);
+      assert.equal(await livePage.locator('.dp-highlights dt').count(), report.results.length);
       await capture('evaluations-mobile');
       assert.deepEqual(errors, []);
       console.log('Real local API passed the answer, SQL trace, mobile queue, refusal and evaluation checks.');

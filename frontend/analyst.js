@@ -103,6 +103,14 @@ export function answerMarkup({question, response, replay}) {
   </article>`;
 }
 
+const glyphs = {
+  ask: '<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="m7 13 3-3 3 2 4-5"/>',
+  queue: '<path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+  checks: '<path d="M4 20V4m0 16h16M9 15v-4m5 4V5m5 10V8"/>',
+  send: '<path d="m21 3-7 18-4-8-8-4 19-6Zm0 0L10 13"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
+};
+const glyph = name => `<svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true">${glyphs[name]}</svg>`;
 const policies = {promise: 'Shortest promise', model: 'Logistic model', freight: 'Highest freight', random: 'Random, expected'};
 
 export function comparisonMarkup(queue, k) {
@@ -123,15 +131,18 @@ export function comparisonMarkup(queue, k) {
 function drawQueue(root, queue) {
   const k = Math.min(saved.capacity, queue.capacity);
   root.innerHTML = `<div class="dp-queue">
-    <div class="dp-row"><h2>Review capacity</h2><span class="dp-label">Browser simulation</span></div>
-    <p class="dp-queue-scope">${queue.late} of ${queue.capacity} sampled orders were late. How many would each queue have flagged for review?</p>
+    <div class="dp-row"><h2 class="dp-title">${glyph('queue')}Review capacity</h2>
+      <span class="dp-label dp-sim">Simulator</span></div>
+    <p class="dp-queue-scope">Choose how many of the ${queue.capacity} orders to review.</p>
+    <div class="dp-control">
     <div class="dp-row dp-amount"><output for="dp-capacity" id="dp-count"></output>
     <div class="dp-presets">${[20,40,80].map(n => `<button type="button" aria-label="Review ${n} orders" data-count="${n}">${n}</button>`).join('')}</div></div>
     <input id="dp-capacity" type="range" min="0" max="${queue.capacity}" value="${k}" step="1" aria-label="Orders to review">
-    <div class="dp-row dp-range"><span>None</span><span>All ${queue.capacity}</span></div>
-    <div class="dp-queue-label">Late orders found</div>
+    <div class="dp-row dp-range"><span>0 orders</span><span>${queue.capacity} orders</span></div>
+    </div>
+    <h3 class="dp-queue-label">Late orders found <span>out of ${queue.late}</span></h3>
     <div id="dp-comparison" aria-live="polite" aria-atomic="true"></div>
-    <p class="dp-queue-note">Each block represents one late order. Random shows the average for a uniform draw. Adjusting the slider changes this chart only.</p>
+    <p class="dp-queue-note">Each block is one late order. Random shows the expected count. The slider updates this chart only.</p>
     </div>
     <details class="dp-detail dp-method"><summary>Missed orders and ranking method</summary>
       <div id="dp-breakdown"></div>
@@ -144,7 +155,8 @@ function drawQueue(root, queue) {
     const count = saved.capacity = slider.valueAsNumber;
     const label = `${count} of ${queue.capacity} orders (${percent(count / queue.capacity)})`;
     slider.setAttribute('aria-valuetext', label);
-    root.querySelector('#dp-count').innerHTML = `<b>${count}</b> of ${queue.capacity} · ${percent(count / queue.capacity)}`;
+    slider.style.setProperty('--reviewed', 100 * count / queue.capacity + '%');
+    root.querySelector('#dp-count').innerHTML = `<b>${count}</b> / ${queue.capacity} <small>${percent(count / queue.capacity)}</small>`;
     root.querySelector('#dp-comparison').innerHTML = comparisonMarkup(queue, count);
     root.querySelectorAll('[data-count]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.count) === count));
     const values = queue.at(count);
@@ -166,9 +178,15 @@ function showConnection(indicator, text, replay = false) {
 }
 
 function heading(title, description, href, link) {
-  return `<header class="dp-heading">
-    <div><div class="eyebrow">Olist · Delivery operations</div><h1>${title}</h1><p>${description}</p></div>
-    <a class="button" href="${href}">${link} <span aria-hidden="true">→</span></a>
+  const overview = href === '#evaluations';
+  return `<header class="dp-heading${overview ? ' dp-overview' : ''}">
+    <div><div class="eyebrow">${overview ? 'Olist · Delivery operations' : 'Olist · Evaluation report'}</div>
+    <h1>${title}</h1><p>${description}</p>
+    <div class="dp-heading-actions">
+      ${overview ? '<button type="button" class="dp-heading-link dp-jump">Try the simulator ↓</button>' : ''}
+      <a class="dp-heading-link" href="${href}">${glyph(overview ? 'checks' : 'ask')}${link} <span aria-hidden="true">→</span></a>
+    </div>
+    </div>
   </header>`;
 }
 
@@ -231,13 +249,16 @@ export function evaluationMarkup(report, source) {
     row.passed >= 0 && row.passed <= row.total && typeof row.name === 'string')) {
     throw new Error('Invalid evaluation report.');
   }
-  return `<div class="dp-row"><h2>Recorded checks</h2><span class="dp-label">${escape(source)}</span></div>
+  return `<div class="dp-row"><h2 class="dp-title">${glyph('checks')}Recorded checks</h2><span class="dp-label">${escape(source)}</span></div>
     <p class="dp-meta">Version ${escape(report.version)} · ${escape(report.generated_at || 'Date unavailable')}</p>
     ${report.model ? `<p class="dp-caption">Planner · ${escape(report.model.model_version)} · Retrieval · ${escape(report.model.retrieval)} · ${escape(report.model.passages)} passages</p>` : ''}
+    <dl class="dp-highlights">${report.results.map(row => `<div>
+      <dt>${escape(row.name)}</dt><dd>${row.passed} <span>/ ${row.total}</span></dd>
+      ${row.total ? `<div class="dp-track" aria-hidden="true"><i style="width:${100 * row.passed / row.total}%"></i></div>` : ''}
+    </div>`).join('')}</dl>
     ${evaluationComparisons(report)}
     <div class="dp-checks"><h3>Individual checks</h3>${report.results.map(row => `<div>
       <div class="dp-row"><h3>${escape(row.name)}</h3><strong>${row.passed} / ${row.total} passed</strong></div>
-      ${row.total ? `<meter min="0" max="${row.total}" value="${row.passed}" aria-label="${escape(row.name)}"></meter>` : ''}
       <p>${escape(row.description)}</p></div>`).join('')}</div>
     ${report.limitations?.length ? `<h3>Limits of this evaluation</h3><ul>${report.limitations.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}
     ${report.retrieval_benchmark ? `<details class="dp-detail"><summary>Retrieval results and XQuAD transfer test</summary><pre>${pretty(report.retrieval_benchmark)}</pre></details>` : ''}
@@ -277,23 +298,28 @@ async function evaluations(root, indicator, base, signal) {
 }
 
 function analyst(root, indicator, base, config, signal) {
-  root.innerHTML = heading('Which orders should we review first?', 'Ask about late deliveries, inspect the evidence and compare review queues at the same capacity.', '#evaluations', 'See evaluations') +
+  root.innerHTML = heading('Which orders need review?', 'Compare four ways to find late deliveries in 400 historical orders.', '#evaluations', 'See evaluations') +
     `<div class="dp-grid">
       <section class="dp-card dp-question">
         <form id="analyst-form">
-          <div class="dp-row"><h2><label for="analyst-question">Ask DataPilot</label></h2>
+          <div class="dp-row"><h2 class="dp-title">${glyph('ask')}<label for="analyst-question">Ask DataPilot</label></h2>
           <select id="dp-examples" aria-label="Choose an example question" disabled><option>Example questions</option></select></div>
-          <textarea id="analyst-question" name="question" rows="2" required maxlength="512" minlength="2" placeholder="How many orders were delivered late?">${escape(saved.question)}</textarea>
-          <div class="dp-row dp-actions">
-            <span class="dp-caption">Public Olist data only. Keep personal information out of questions.</span>
-            <button type="submit" class="button primary">${base ? 'Ask live' : 'Replay answer'} <span aria-hidden="true">↗</span></button>
+          <div class="dp-compose">
+            <textarea id="analyst-question" name="question" rows="2" required maxlength="512" minlength="2" aria-describedby="dp-privacy" placeholder="How many orders were delivered late?">${escape(saved.question)}</textarea>
+            <div class="dp-row dp-actions">
+              <span class="dp-caption" id="dp-privacy">${glyph('lock')} Public data only. Omit personal details.</span>
+              <button type="submit" class="button primary">${base ? 'Ask live' : 'Replay answer'} ${glyph('send')}</button>
+            </div>
           </div>
-          <div id="dp-service" class="dp-caption" role="status"></div>
-          <button type="button" class="dp-link" id="dp-replay" hidden>View saved answer</button>
+          <div class="dp-suggestions" aria-label="Suggested questions"></div>
+          <div class="dp-service-row">
+            <div id="dp-service" class="dp-caption" role="status"></div>
+            <button type="button" class="dp-link" id="dp-replay" hidden>View saved answer</button>
+          </div>
         </form>
         <div id="dp-response" aria-live="polite"></div>
       </section>
-      <aside class="dp-card dp-queue-panel" aria-label="Review capacity simulator">Loading the review sample…</aside>
+      <aside class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator">Loading the review sample…</aside>
     </div>
     <nav class="dp-links" aria-label="More analysis">
       <a href="#explore">Explore data →</a><a href="#models">Compare models →</a>
@@ -304,11 +330,16 @@ function analyst(root, indicator, base, config, signal) {
   const form = find('#analyst-form');
   const field = find('#analyst-question');
   const examples = find('#dp-examples');
+  const suggestions = find('.dp-suggestions');
   const result = find('#dp-response');
   const service = find('#dp-service');
   const replay = find('#dp-replay');
   const submit = find('[type=submit]');
   const panel = find('.dp-queue-panel');
+  find('.dp-jump').addEventListener('click', () => {
+    panel.scrollIntoView({block: 'start'});
+    (panel.querySelector('#dp-capacity') || panel).focus({preventScroll: true});
+  });
   let replays = [], questions = [], pending = false, requested = false;
   let apiVersion = '';
   const match = list => list.find(item => item.question === field.value.trim());
@@ -333,11 +364,28 @@ function analyst(root, indicator, base, config, signal) {
     if (item) showAnswer(item, true);
     else result.textContent = 'No saved answer matches this question. Choose a recorded example from the menu.';
   }
+  const shortcuts = [
+    ['Compare models', 'Compare the delivery models.'],
+    ['Late deliveries', 'How many orders were delivered late?'],
+    ['Data source', 'Which public data source and redistribution license does this workspace use?'],
+  ];
   function setExamples(items) {
     questions = items;
     examples.replaceChildren(new Option('Example questions', ''));
     items.forEach((item, index) => examples.add(new Option(item.question, String(index))));
     examples.disabled = !items.length || pending;
+    suggestions.replaceChildren();
+    for (const [label, question] of shortcuts) {
+      const index = items.findIndex(item => item.question === question);
+      if (index < 0) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.title = question;
+      button.disabled = pending;
+      button.addEventListener('click', () => chooseExample(index));
+      suggestions.append(button);
+    }
     showSaved();
   }
   function resetResult() {
@@ -346,13 +394,22 @@ function analyst(root, indicator, base, config, signal) {
     result.textContent = '';
     showSaved();
   }
-  examples.addEventListener('change', () => {
-    if (!examples.value) return;
-    field.value = questions[Number(examples.value)].question;
+  function chooseExample(index) {
+    if (pending) return;
+    field.value = questions[index].question;
     examples.value = '';
     resetResult();
     if (!base) showReplay();
     else field.focus();
+  }
+  examples.addEventListener('change', () => {
+    if (examples.value) chooseExample(Number(examples.value));
+  });
+  field.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !pending) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
   });
   field.addEventListener('input', resetResult);
   replay.addEventListener('click', showReplay);
@@ -366,6 +423,8 @@ function analyst(root, indicator, base, config, signal) {
     requested = true;
     pending = true;
     field.readOnly = submit.disabled = examples.disabled = true;
+    suggestions.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    result.setAttribute('aria-busy', 'true');
     showSaved();
     saved.answer = null;
     result.textContent = '';
@@ -394,6 +453,8 @@ function analyst(root, indicator, base, config, signal) {
       clearTimeout(wake);
       pending = false;
       field.readOnly = submit.disabled = false;
+      suggestions.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      result.removeAttribute('aria-busy');
       examples.disabled = !questions.length;
       showSaved();
     }
