@@ -104,7 +104,7 @@ jobs:
           python-version: "3.12"
       - run: python scripts/package_release.py space --out artifacts/space
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: artifacts/space
           load: true
