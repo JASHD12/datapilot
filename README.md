@@ -4,13 +4,21 @@
 
 In a historical Olist sample, checking the shortest delivery promises first caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. DataPilot lets you change the review limit and inspect the DuckDB query behind each count.
 
-[**Try the live analyst →**](https://jashdeep-datapilot.pages.dev/#analyst) · [Two-minute tour](https://jashdeep-datapilot.pages.dev/?tour=1) · [Status](https://jashdeep-datapilot.pages.dev/#status) · [Explore evaluations](https://jashdeep-datapilot.pages.dev/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
+[**Try the live analyst →**](https://jash700-datapilot-api.hf.space/#analyst) · [Two-minute tour](https://jash700-datapilot-api.hf.space/?tour=1) · [Status](https://jash700-datapilot-api.hf.space/#status) · [Explore evaluations](https://jash700-datapilot-api.hf.space/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
 
 [![DataPilot compares the four review queues at a capacity of 40 orders](docs/images/analyst-desktop.png)](https://jash700-datapilot-api.hf.space/)
 
 [Mobile view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [One-minute walkthrough](docs/WALKTHROUGH.md#the-60-second-demo)
 
-The site is static and always loads. If the API on the Hugging Face Space is asleep, the page shows saved replays, wakes the API and sends your question once it is ready. Check the **Saved replay** or **Live response** label above each answer.
+The Hugging Face Space serves the site and the API on free hardware, so it can sleep; the first visit may wait while it starts. A static mirror on Cloudflare Pages, which always loads, shows saved replays while it wakes the API and then sends your question; it goes live at `jashdeep-datapilot.pages.dev` once Pages deployment is switched on. Check the **Saved replay** or **Live response** label above each answer.
+
+## New in 0.7
+
+- **A guided start.** A [two-minute tour]({S}/?tour=1) drives the real interface in five steps and links each one to its source file. Answers can be shared as links.
+- **Refusals that explain themselves.** Every response names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.
+- **Follow-ups and scoring.** Ask “and at 80?” after an answer; the browser sends the previous typed plan, not the earlier text. Score one order or a 50-row CSV with the exported model.
+- **A hybrid planner behind a gate.** Questions the rules cannot plan may go to a hosted model as one JSON action. It stays off until a recorded candidate passes a gate declared before scoring.
+- **Operated in public.** Probes every 15 minutes feed the [status page]({S}/#status). Deploys go to staging first, run smoke tests and roll back on failure. A nightly paced evaluation runs against the live API.
 
 ## Try it in a minute
 
@@ -42,9 +50,10 @@ The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) 
 | [English and Portuguese retrieval](docs/ANALYST.md#retrieval-experiment) | Reranking accepted 8 of 14 answerable questions with relevant evidence in the top three. It rejected 9 of 10 unsupported questions. |
 | [External multilingual retrieval](frontend/analyst-retrieval.json) | E5 Recall@3 was 98.8% in English, 97.9% in German and 97.2% in Hindi on 1,190 aligned XQuAD questions per language. This separate test had no unsupported questions. |
 | [Portuguese review classification](docs/REVIEW_STUDY.md) | On 6,548 reviews with previously unseen normalized wording, character TF-IDF and logistic regression scored 0.6475 macro-F1 against a 0.2605 majority baseline. Ratings served as sentiment proxies. |
+| [Hybrid planner golden set](training/reports/hybrid-planner.json) | On 167 new questions, the unchanged rules answered 56.7% correctly on the dev split (67) and 54.0% on test (100). Refusal recall was 95.8% and 80.6%. One test question that should be refused ran a tool, a known gap in the recorded rules baseline. No hosted model has been recorded, so the model stage stays off. Labels are AI-assisted and pending review. |
 | [Hosted API](docs/benchmarks/analyst-hosted.json) | Five prompts repeated across 200 paced, warm HTTPS requests produced zero recorded errors. End-to-end p95 was 783 ms with one client and 755 ms with two. |
 
-[Automated checks](frontend/analyst-evaluation.json) cover every capacity from 0 to 400, historical metrics, refusals and requests for clarification. The retrieval labels are AI-assisted. Human-rated answer quality and sustained traffic capacity remain unmeasured.
+[Automated checks](frontend/analyst-evaluation.json) cover every capacity from 0 to 400, historical metrics, refusals and requests for clarification. The retrieval and golden-set labels are AI-assisted. Human-rated answer quality, the hybrid planner with a hosted model, wake time and sustained traffic capacity remain unmeasured.
 
 ## Run locally
 

@@ -390,3 +390,4 @@ main {padding:28px var(--gutter) 40px;max-width:1512px}
 .dp-status-grid .dp-result-table td {white-space:normal}
 .dp-heading-actions .dp-tour-start {background:var(--blue);color:white;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-family:var(--sans)}
 .dp-heading-actions .dp-tour-start:hover {background:var(--blue-dark)}
+.dp-hybrid {margin-top:16px}

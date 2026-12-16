@@ -671,7 +671,20 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
       ['knowledge', 'Search the library', 'Find matching passages and inspect their sources in the active workspace.', ['Keyword search', 'Sources']],
       ['ask', 'Build a report', 'Combine saved metrics and source excerpts with a record of the tools used.', ['Reports', 'Tool traces']],
       ['studies', 'Inspect research studies', 'Check how changes in wording, retrieval method or citations affect measured results.', ['Error analysis', 'Generation']],
-      ['evaluations', 'Evaluate the analyst', 'Review the analyst’s decisions, retrieval quality and response times under test conditions.', ['Evaluation', 'Performance']],
+      ['evaluations', 'Evaluate the analyst', 'Review the analyst’s decisions, retrieval quality, response times and the rules-versus-hybrid planner comparison on a golden set.', ['Evaluation', 'Golden set']],
+      ['status', 'Check service status', 'See the release the API serves, request outcomes, latency quantiles and the probe history behind the availability figures.', ['SLOs', 'Probes']],
+    ];
+    const additions = [
+      ['Two-minute tour', 'Five guided steps through the real interface, each linked to the source file behind it.'],
+      ['Why was this refused?', 'Every answer names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.'],
+      ['Follow-up questions', 'Ask “and at 80?” after an answer. The browser sends the previous typed plan, never the earlier question text.'],
+      ['Score an order', 'Enter four inputs to get the exported model’s probability, per-feature contributions and rank in the 400-order queue.'],
+      ['Hybrid planner, gated', 'Questions the rules cannot plan may go to a hosted model as one JSON action, checked by the typed plan or a SQL guard. It stays off until a gate declared before scoring passes.'],
+      ['Operated in public', 'Probes every 15 minutes, a status page, staged deploys with smoke tests and rollback, and a nightly evaluation against the live API.'],
+    ];
+    const docs = [
+      ['docs/SYSTEM_DESIGN.md', 'System design'], ['docs/RUNBOOK.md', 'Runbook'], ['docs/SLO.md', 'Service levels'],
+      ['docs/adr', 'Design decisions'], ['SECURITY.md', 'Security'],
     ];
     return `<div class="project-page">
       <section class="project-hero">
@@ -695,6 +708,16 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
           <div class="stack-list">${tags.map(tag=>`<span class="stack-chip">${tag}</span>`).join('')}</div>
         </a>`).join('')}
       </div>
+      <div class="section-heading"><h2>New in version 0.7</h2></div>
+      <div class="capability-grid">${additions.map(([title,text])=>`
+        <div class="capability capability-static"><h3>${title}</h3><p>${text}</p></div>`).join('')}
+      </div>
+      <section class="study-project-callout">
+        <div><h2>How the service is run</h2>
+          <p>The design notes cover requirements, failure modes and what changes at higher traffic. The runbook lists the response to each alert. Decision records explain the trade-offs behind the planner, the guarded SQL and the deploy.</p>
+        </div>
+        <div class="study-actions">${docs.map(([path,title])=>studyDoc(path,title)).join('')}</div>
+      </section>
       <section class="study-project-callout">
         <div><h2>How the experiments run</h2>
           <p>The public workbench loads saved full-data results. You can train a smaller Olist sample and score orders in your browser. Use the local Python application to upload your own data or retrain on a full dataset.</p>

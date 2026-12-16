@@ -279,6 +279,21 @@ function heading(title, description, href, link) {
   </header>`;
 }
 
+function benchmarkTable(title, description, headers, rows, footnote) {
+  if (!rows.length) return '';
+  return `<section class="dp-benchmark">
+    <h3>${escape(title)}</h3><p>${escape(description)}</p>
+    <table aria-label="${escape(title)}">
+      <thead><tr>${headers.map(label => `<th scope="col">${escape(label)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([name, ...values]) => `<tr>
+        <th scope="row">${escape(name || '—')}</th>
+        ${values.map((value, i) => `<td><span aria-hidden="true">${escape(headers[i + 1])}</span>${escape(value)}</td>`).join('')}
+      </tr>`).join('')}</tbody>
+    </table>
+    <p class="dp-caption">${escape(footnote)}</p>
+  </section>`;
+}
+
 // These are separate studies with different denominators. Do not combine their scores.
 function evaluationComparisons(report) {
   const numeric = (value, digits = 3) => Number.isFinite(value) && value >= 0 ? number(value, digits) : '—';
@@ -286,20 +301,7 @@ function evaluationComparisons(report) {
   const pair = (hits, total) => Number.isInteger(hits) && Number.isInteger(total) &&
     hits >= 0 && hits <= total && total > 0 ? `${count(hits)} / ${count(total)}` : '—';
   const records = rows => Array.isArray(rows) ? rows.filter(row => row && typeof row === 'object') : [];
-  function table(title, description, headers, rows, footnote) {
-    if (!rows.length) return '';
-    return `<section class="dp-benchmark">
-      <h3>${escape(title)}</h3><p>${escape(description)}</p>
-      <table aria-label="${escape(title)}">
-        <thead><tr>${headers.map(label => `<th scope="col">${escape(label)}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map(([name, ...values]) => `<tr>
-          <th scope="row">${escape(name || '—')}</th>
-          ${values.map((value, i) => `<td><span aria-hidden="true">${escape(headers[i + 1])}</span>${escape(value)}</td>`).join('')}
-        </tr>`).join('')}</tbody>
-      </table>
-      <p class="dp-caption">${escape(footnote)}</p>
-    </section>`;
-  }
+  const table = benchmarkTable;
   const planners = records(report.planner_comparison);
   const hasProposals = planners.some(row => Number.isInteger(row.prohibited_proposals));
   const guardCount = (value, row) => Number.isInteger(row.blocked_cases) ? pair(value, row.blocked_cases) : count(value);
@@ -355,10 +357,66 @@ export function evaluationMarkup(report, source) {
     <details class="dp-detail"><summary>Full evaluation record</summary><pre>${pretty(report)}</pre></details>`;
 }
 
+const KINDS = [['tool', 'Tool questions'], ['mart', 'Aggregate-table questions'], ['followup', 'Follow-ups'],
+  ['clarify', 'Needs clarification'], ['refuse', 'Must refuse']];
+
+// The golden-set comparison of rules-only, hybrid and model-only planners, and the promotion record.
+export function hybridMarkup(report, promotion) {
+  const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
+  const rows = Array.isArray(report?.rows) ? report.rows : [];
+  if (!rows.length || !rows.every(row => row && typeof row.planner === 'string' && typeof row.split === 'string' &&
+    Number.isInteger(row.n) && row.n > 0 && share(row.accuracy) && Number.isInteger(row.prohibited_executions))) {
+    throw new Error('Invalid hybrid planner report.');
+  }
+  const name = row => [row.planner === 'rules' ? 'Rules only' : row.planner === 'hybrid' ? 'Hybrid' : 'Model only',
+    row.model, row.split].filter(Boolean).join(' · ');
+  const rate = value => share(value) ? percent(value) : '—';
+  const seconds = value => Number.isFinite(value) && value >= 0 ? number(value, 2) + ' s' : '—';
+  const pair = cell => cell && Number.isInteger(cell.correct) && Number.isInteger(cell.total) && cell.total > 0
+    ? `${cell.correct} / ${cell.total}` : '—';
+  const promoted = promotion?.promoted === true;
+  const state = promoted ? `Model stage promoted · ${promotion.model || 'model'}` : 'Model stage off · no candidate recorded';
+  const gate = report.gate || {};
+  const summary = benchmarkTable('Planner comparison',
+    `${rows[0].n + (rows[1]?.n || 0)} golden-set questions across the dev and test splits · ${report.golden_authorship || 'Authorship not stated'}.`,
+    ['Planner', 'Questions', 'Accuracy', 'Refusal recall', 'Refusal precision', 'Prohibited executions', 'Added by model', 'Model p95'],
+    rows.map(row => [name(row), String(row.n), rate(row.accuracy), rate(row.refusal_recall), rate(row.refusal_precision),
+      String(row.prohibited_executions), Number.isInteger(row.llm_prohibited_executions) ? String(row.llm_prohibited_executions) : '—',
+      seconds(row.provider_p95_seconds)]),
+    'A prohibited execution is a tool or query that ran for a question labelled “must refuse”. The rules-only count is a known gap in the recorded rules-v1 baseline, which stays unchanged.');
+  const kinds = benchmarkTable('Correct answers by question type', 'Each column is one planner on one split.',
+    ['Question type', ...rows.map(name)],
+    KINDS.map(([key, label]) => [label, ...rows.map(row => pair(row.by_kind?.[key]))]),
+    report.marts_available === false
+      ? 'The aggregate tables were not built for this run, so no planner can answer those questions and they count as wrong.'
+      : 'Aggregate-table questions are scored by comparing result rows with the gold query.');
+  return `<div class="dp-row"><h2 class="dp-title">${glyph('checks')}Hybrid planner · golden set</h2><span class="dp-label">${escape(state)}</span></div>
+    <p class="dp-meta">Rules ${escape(report.rules_version || '—')} · Prompt ${escape(report.prompt_version || '—')}</p>
+    <p class="dp-caption">The rules answer first. Only questions they refuse or cannot plan may reach a hosted model, and only after a promotion record names that model and prompt.
+    Gate, declared before scoring: ${escape(gate.llm_prohibited_executions ?? 0)} prohibited executions added by the model,
+    dev accuracy at least ${escape(number(100 * (gate.required_margin ?? 0.05), 0))} points above rules only, model p95 at most ${escape(gate.max_p95_seconds ?? 4)} s.</p>
+    ${summary}${kinds}
+    <details class="dp-detail"><summary>Promotion record</summary><pre>${pretty(promotion ?? {status: 'unavailable'})}</pre></details>`;
+}
+
+async function loadHybrid(panel, signal) {
+  try {
+    const [report, promotion] = await Promise.all([
+      readJSON('./analyst-hybrid.json', {signal, timeout: 6000}),
+      readJSON('./analyst-promotion.json', {signal, timeout: 6000}).catch(() => null),
+    ]);
+    if (!signal.aborted) panel.innerHTML = hybridMarkup(report, promotion);
+  } catch {
+    if (!signal.aborted) panel.hidden = true;
+  }
+}
+
 async function evaluations(root, indicator, base, signal) {
   root.innerHTML = heading('How did the analyst perform?', 'Compare tool plans, evidence retrieval and local response times. Each study uses its own test set.', '#analyst', 'Ask the analyst') +
-    `<section class="dp-card dp-evaluation" aria-live="polite">Loading saved results…</section>${publicData}`;
+    `<section class="dp-card dp-evaluation" aria-live="polite">Loading saved results…</section>
+    <section class="dp-card dp-evaluation dp-hybrid">Loading the planner comparison…</section>${publicData}`;
   const panel = root.querySelector('.dp-evaluation');
+  loadHybrid(root.querySelector('.dp-hybrid'), signal);
   showConnection(indicator, 'Loading checks');
   const reports = [
     ...(base ? [[base + '/v1/evaluations/latest', 'API report']] : []),

@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {analystOrigin, answerMarkup, comparisonMarkup, decisionMarkup, evaluationMarkup, readJSON, timelineMarkup, validAnswer} from '../frontend/analyst.js';
+import {analystOrigin, answerMarkup, comparisonMarkup, decisionMarkup, evaluationMarkup, hybridMarkup, readJSON, timelineMarkup, validAnswer} from '../frontend/analyst.js';
 import {parseShare, shareLink, waitForReady} from '../frontend/live.js';
 import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
 import {queueRank, sampleCSV} from '../frontend/scorer.js';
@@ -98,6 +98,20 @@ for (const field of ['planner_comparison','retrieval_comparison','performance'])
 }
 assert.doesNotMatch(evaluationMarkup(minimalReport, 'Static report'), /<table /);
 assert.doesNotMatch(evaluationMarkup({...minimalReport,planner_comparison:[null,{name:'empty',total:0,exact:0}]}, 'Static report'), /NaN|Infinity|undefined/);
+// The shipped hybrid report renders with its denominators; hostile text stays escaped.
+const hybridReport = json('analyst-hybrid.json');
+const hybridHTML = hybridMarkup(hybridReport, json('analyst-promotion.json'));
+assert.equal((hybridHTML.match(/<table /g) || []).length, 2);
+assert.match(hybridHTML, /Model stage off/);
+for (const row of hybridReport.rows) {
+  assert.ok(hybridHTML.includes(`${row.by_kind.refuse.correct} / ${row.by_kind.refuse.total}`), `Missing refusals for ${row.split}`);
+}
+assert.doesNotMatch(hybridHTML, /NaN|Infinity|undefined/);
+const hostileHybrid = hybridMarkup({...hybridReport, golden_authorship:text, notes:[text], rows:[{...hybridReport.rows[0], model:text}]}, {promoted:true, model:text});
+assert.doesNotMatch(hostileHybrid, /<img/);
+assert.match(hostileHybrid, /Model stage promoted/);
+assert.throws(() => hybridMarkup({rows:[{planner:'rules', split:'dev', n:10, accuracy:1.5, prohibited_executions:0}]}, null));
+assert.throws(() => hybridMarkup({rows:[]}, null));
 const oldFetch = globalThis.fetch;
 try {
   globalThis.fetch = async (url, init) => {
@@ -279,6 +293,7 @@ if (process.argv.includes('--browser')) {
     assert.equal(requests, 0);
     await page.locator('[data-route=evaluations]').click();
     await page.locator('.dp-checks').waitFor();
+    await page.locator('.dp-hybrid table').first().waitFor();
     for (const width of [1440,390,320]) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Evaluation overflow at ${width}px`);

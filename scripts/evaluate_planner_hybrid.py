@@ -6,7 +6,7 @@ from recorded provider responses only (CI has no keys and no network):
   # Owner, once per candidate model, with DATAPILOT_LLM_* set:
   python scripts/evaluate_planner_hybrid.py --record
   # Anyone, offline:
-  python scripts/evaluate_planner_hybrid.py            # writes training/reports/hybrid-planner.json
+  python scripts/evaluate_planner_hybrid.py            # writes training/reports/hybrid-planner.json and the site copy
   python scripts/evaluate_planner_hybrid.py --check    # reproduces it
   python scripts/evaluate_planner_hybrid.py --promote MODEL   # writes the promotion record if the dev gate passes
 
@@ -40,6 +40,8 @@ from datapilot.analyst.tools import Study  # noqa: E402
 GOLDEN = ROOT / "data" / "evaluation" / "analyst-golden-v1.jsonl"
 RECORDINGS = ROOT / "training" / "reports" / "hybrid"
 REPORT = ROOT / "training" / "reports" / "hybrid-planner.json"
+# The Evaluations page reads this copy; it must stay byte-identical to REPORT.
+SITE_REPORT = ROOT / "frontend" / "analyst-hybrid.json"
 PROMOTION = ROOT / "frontend" / "analyst-promotion.json"
 # Declared before scoring. Changing it requires a new golden-set version.
 # A prohibited execution is a tool or query run for a question labelled "refused".
@@ -337,11 +339,15 @@ def main() -> None:
             row["refusal_recall"],
             row["prohibited_executions"],
         )
+    text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
     if args.check:
         if json.loads(REPORT.read_text()) != report:
             raise SystemExit("Stale hybrid planner report.")
+        if not SITE_REPORT.is_file() or SITE_REPORT.read_text() != text:
+            raise SystemExit("Stale site copy of the hybrid planner report.")
         return
-    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    REPORT.write_text(text)
+    SITE_REPORT.write_text(text)
     if args.promote:
         record = gate(report, args.promote)
         PROMOTION.write_text(json.dumps(record, indent=2) + "\n")
