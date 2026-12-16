@@ -3,27 +3,11 @@ updates:
   - package-ecosystem: pip
     directory: /
     schedule: {interval: weekly}
-    # training/requirements*.txt record the environment of the published planner run
-    # (docs/PLANNER_MODEL.md). Changing them needs a new recorded run, so only patch
-    # updates are proposed for the training-only stack. protobuf is also in the
-    # semantic lock, so only its major updates are held back.
-    ignore:
-      - dependency-name: torch
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: transformers
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: peft
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: accelerate
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: huggingface-hub
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: safetensors
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: cmake
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: protobuf
-        update-types: [version-update:semver-major]
+    # training/requirements*.txt pin the exact environment of the published planner
+    # run (docs/PLANNER_MODEL.md). Changing any pin needs a new recorded run, so
+    # Dependabot leaves those files alone.
+    exclude-paths:
+      - "training/**"
   - package-ecosystem: npm
     directory: /
     schedule: {interval: weekly}
