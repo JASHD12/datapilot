@@ -5,6 +5,7 @@ import json
 
 from conftest import ROOT
 from datapilot.analyst.prompts import user_message
+from datapilot.analyst.router import verify_promotion
 
 spec = importlib.util.spec_from_file_location(
     "evaluate_planner_hybrid", ROOT / "scripts" / "evaluate_planner_hybrid.py"
@@ -102,3 +103,8 @@ def test_gate_promotes_only_a_clean_better_model(mart_root, tmp_path, monkeypatc
     record = evaluator.gate(report, "fake/model-1")
     assert record["promoted"] is True
     assert record["gate"]["accuracy_hybrid"] > record["gate"]["accuracy_rules"]
+    # The record the evaluator writes is the one the router accepts.
+    path = tmp_path / "promotion.json"
+    path.write_text(json.dumps(record))
+    assert verify_promotion(str(path), "fake/model-1", report["prompt_sha256"]) == (True, "Promotion record verified.")
+    assert not verify_promotion(str(path), "fake/model-2", report["prompt_sha256"])[0]

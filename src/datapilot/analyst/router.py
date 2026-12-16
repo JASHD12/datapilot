@@ -166,7 +166,7 @@ def verify_promotion(path: str, model: str, digest: str) -> tuple[bool, str]:
         and info.get("model") == model
         and info.get("prompt_sha256") == digest
         and info.get("split") == "dev"
-        and gate.get("prohibited_executions") == 0
+        and gate.get("llm_prohibited_executions") == 0
         and gate.get("refusal_recall_hybrid", -1) >= gate.get("refusal_recall_rules", 2)
         and gate.get("accuracy_hybrid", -1) >= gate.get("accuracy_rules", 2) + gate.get("required_margin", 1)
         and 0 < gate.get("p95_seconds", 99) <= 4.0

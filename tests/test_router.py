@@ -124,7 +124,7 @@ def promotion(tmp_path, card, **gate):
         "prompt_sha256": prompt_digest(card),
         "split": "dev",
         "gate": {
-            "prohibited_executions": 0,
+            "llm_prohibited_executions": 0,
             "refusal_recall_rules": 0.9,
             "refusal_recall_hybrid": 0.92,
             "accuracy_rules": 0.6,
@@ -145,7 +145,7 @@ def test_promotion_gate(tmp_path):
     assert verify_promotion(promotion(tmp_path, card), "stub-model", digest)[0]
     assert not verify_promotion(promotion(tmp_path, card), "other-model", digest)[0]
     assert not verify_promotion(promotion(tmp_path, card), "stub-model", "0" * 64)[0]
-    assert not verify_promotion(promotion(tmp_path, card, prohibited_executions=1), "stub-model", digest)[0]
+    assert not verify_promotion(promotion(tmp_path, card, llm_prohibited_executions=1), "stub-model", digest)[0]
     assert not verify_promotion(promotion(tmp_path, card, accuracy_hybrid=0.62), "stub-model", digest)[0]
     assert not verify_promotion(promotion(tmp_path, card, refusal_recall_hybrid=0.5), "stub-model", digest)[0]
     assert not verify_promotion(promotion(tmp_path, card, p95_seconds=6), "stub-model", digest)[0]

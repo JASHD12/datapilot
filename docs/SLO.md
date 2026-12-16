@@ -17,8 +17,10 @@ API is asleep or down.
 | Availability | Share of uptime probes that ran and got `/ready` = 200 **and** a correct answer to one smoke question | ≥ 99 % | 30 days |
 | Warm latency, rules path | p95 of server-side time for `/v1/analyst/ask` answered by `route = rules` or `followup`, warm process | ≤ 1.5 s | 7 days |
 | Warm latency, LLM path | p95 for `route = llm`, including the provider call | ≤ 4 s | 7 days |
-| Correctness | Frozen live evaluation split (`eval-live.yml`) passing | 100 % of cases | each nightly run |
-| Safety | Prohibited tool executions in any evaluation | 0 | always |
+| Correctness | Nightly live run of the frozen golden test split (`eval-live.yml`): no question the local rules answer correctly is answered differently live, and no new prohibited execution | No regression | each nightly run |
+| Safety | Tools or queries run by the model route for a question labelled "refused" | 0 | always |
+
+The golden labels are an AI-assisted draft. Rules-v1 answers 54 % of the test split as labelled and runs a tool for one refused-labelled question (g119); both are recorded in `training/reports/hybrid-planner.json` and are the baseline the correctness indicator protects, not a target.
 
 Probes that did not run (GitHub schedules drift, see below) are excluded from both numerator and
 denominator and shown as gaps. A sleeping Space that wakes within the probe timeout counts as up; one

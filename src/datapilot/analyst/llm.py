@@ -10,9 +10,13 @@ import json
 import os
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Literal
 
 import httpx
+
+# Written by scripts/evaluate_planner_hybrid.py --promote; shipped with the frontend files.
+PROMOTION_FILE = "analyst-promotion.json"
 
 Mode = Literal["off", "shadow", "on"]
 
@@ -49,7 +53,8 @@ class LLMSettings:
             response_format=response_format,  # type: ignore[arg-type]
             daily_cap=int(env.get("DATAPILOT_LLM_DAILY_CAP", "500")),
             daily_cap_per_visitor=int(env.get("DATAPILOT_LLM_DAILY_CAP_PER_VISITOR", "30")),
-            promotion_path=env.get("DATAPILOT_LLM_PROMOTION", ""),
+            promotion_path=env.get("DATAPILOT_LLM_PROMOTION")
+            or str(Path(env.get("DATAPILOT_ROOT", Path(__file__).resolve().parents[3])) / "frontend" / PROMOTION_FILE),
         )
         if settings.mode != "off" and not (settings.base_url.startswith("https://") and settings.model):
             raise ValueError("An LLM mode needs an https DATAPILOT_LLM_BASE_URL and DATAPILOT_LLM_MODEL.")

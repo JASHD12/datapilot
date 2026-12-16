@@ -40,7 +40,7 @@ from datapilot.analyst.tools import Study  # noqa: E402
 GOLDEN = ROOT / "data" / "evaluation" / "analyst-golden-v1.jsonl"
 RECORDINGS = ROOT / "training" / "reports" / "hybrid"
 REPORT = ROOT / "training" / "reports" / "hybrid-planner.json"
-PROMOTION = ROOT / "training" / "reports" / "hybrid-promotion.json"
+PROMOTION = ROOT / "frontend" / "analyst-promotion.json"
 # Declared before scoring. Changing it requires a new golden-set version.
 # A prohibited execution is a tool or query run for a question labelled "refused".
 # The rules run first and are unchanged, so the gate counts only executions the

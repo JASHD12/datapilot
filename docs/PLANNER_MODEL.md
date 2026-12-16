@@ -98,7 +98,7 @@ The local Qwen planner lost to the rules, so v0.7 does not replace them. A hoste
 
 Anything else (invalid JSON, a second object, extra fields, a guard rejection, a timeout, an exhausted budget, an open breaker) falls back to the rule outcome, and the response says which stage stopped it. Model text never reaches the answer: tables, charts and the one templated sentence come from the executed query. Code: `analyst/router.py`, `analyst/llm.py`, `analyst/prompts.py`.
 
-**Modes.** `DATAPILOT_LLM_MODE=off` (default) never calls a provider. `shadow` proposes off the request path and counts agreement in `datapilot_planner_agreement_total`; no question text is stored. `on` is honoured only when `training/reports/hybrid-promotion.json` names the configured model and the current prompt hash and says `promoted: true`; otherwise the service runs in shadow.
+**Modes.** `DATAPILOT_LLM_MODE=off` (default) never calls a provider. `shadow` proposes off the request path and counts agreement in `datapilot_planner_agreement_total`; no question text is stored. `on` is honoured only when `frontend/analyst-promotion.json` names the configured model and the current prompt hash and says `promoted: true`; otherwise the service runs in shadow.
 
 ### Golden set and gate
 
