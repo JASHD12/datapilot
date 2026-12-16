@@ -113,7 +113,7 @@ def test_pages_release_external_origin_and_static_fallback(staged_inputs, tmp_pa
         headers = (folder / "_headers").read_text()
         assert "default-src 'self'" in headers and "X-Content-Type-Options: nosniff" in headers
         policy = next(line.split(":", 1)[1] for line in headers.splitlines() if "Content-Security-Policy:" in line)
-        assert ("https://example.hf.space" in csp_sources(policy, "connect-src")) == bool(origin)
+        assert csp_sources(policy, "connect-src").count("https://example.hf.space") == int(bool(origin))
         assert "fonts.googleapis.com" not in (folder / "styles.css").read_text()
         assert not (folder / "leaked.json").exists()
         assert release.verify(folder, "web")["version"] == config["version"]

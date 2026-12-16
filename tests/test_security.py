@@ -67,7 +67,7 @@ def csp_sources(policy: str, directive: str) -> list[str]:
 def test_policy_and_cache_rules():
     policy = content_security_policy(["https://api.example.hf.space"])
     assert "default-src 'self'" in policy and "object-src 'none'" in policy
-    assert "https://api.example.hf.space" in csp_sources(policy, "connect-src")
+    assert csp_sources(policy, "connect-src").count("https://api.example.hf.space") == 1
     assert "'unsafe-eval'" not in csp_sources(policy, "script-src")
     assert "frame-ancestors 'self' https://huggingface.co" in policy
     assert cache_control("/v1/analyst/ask", "") == "no-store"
