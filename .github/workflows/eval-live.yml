@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -51,7 +51,7 @@ jobs:
       - name: Publish scorecard
         if: hashFiles('eval-live.json') != ''
         run: python scripts/publish_status.py --message "Live evaluation $(date -u +%FT%TZ)" eval-live.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: hashFiles('eval-live.json') != ''
         with:
           name: eval-live

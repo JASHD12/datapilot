@@ -216,11 +216,12 @@ def resolve_followup(question: str, previous: Plan | None) -> dict[str, Any] | N
         return Plan(intents=list(previous.intents), capacity=capacity, metric=previous.metric).model_dump()
     for metric, pattern in _FOLLOWUP_METRICS.items():
         if re.search(pattern, q):
-            intents = [i for i in previous.intents if i not in ("metrics", "queue", "search")] + ["metrics"]
+            kept: list[Intent] = [i for i in previous.intents if i not in ("metrics", "queue", "search")]
+            intents = [*kept, "metrics"]
             return Plan(intents=intents[-4:], capacity=None, metric=metric).model_dump()
     if re.search(r"\b(compare|models?|classifiers?)\b", q) and "compare" not in previous.intents:
-        intents = [*previous.intents, "compare"]
-        if len(intents) > 4:
+        extended: list[Intent] = [*previous.intents, "compare"]
+        if len(extended) > 4:
             return None
-        return Plan(intents=intents, capacity=previous.capacity, metric=previous.metric).model_dump()
+        return Plan(intents=extended, capacity=previous.capacity, metric=previous.metric).model_dump()
     return None

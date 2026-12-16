@@ -8,6 +8,8 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - The Evaluations route shows the rules-versus-hybrid planner comparison on the golden set and the promotion record. `evaluate_planner_hybrid.py` writes a site copy, `frontend/analyst-hybrid.json`, and `--check` keeps it in step.
 - The project page lists the 0.7 features and links to the system design, runbook, service levels, decision records and security policy.
 - README and CV link to the Space until the Pages deployment is switched on; the README gains a "New in 0.7" section and the golden-set result.
+- Dependencies: `actions/checkout`, `actions/setup-node` and `actions/upload-artifact` v7, `docker/build-push-action` v7, `docker/setup-buildx-action` v4; `duckdb` up to 2.x, `pypdf` up to 7.x, `mypy` up to 2.x (follow-up intents are now typed for it), `sentencepiece` 0.2.3 for training. All checks pass with duckdb 2.0.1, pypdf 7.4.0 and mypy 2.5.0, and a new test covers PDF text extraction.
+- Dependabot no longer proposes new Python minor versions for the base image: the lock targets 3.12, and 3.15 cannot build it.
 
 ## [0.7.0] · Live users and operations
 

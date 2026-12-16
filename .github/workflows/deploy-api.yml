@@ -57,7 +57,7 @@ jobs:
       version: ${{ steps.package.outputs.version }}
       sha: ${{ steps.package.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -93,8 +93,8 @@ jobs:
           print(f"version={m['version']}")
           PY
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
         with:
           context: artifacts/space
           load: true
@@ -124,7 +124,7 @@ jobs:
         run: |
           python scripts/smoke_release.py --url "$URL" --manifest artifacts/space/release-manifest.json --wait 1200
           python scripts/evaluate_live.py --url "$URL" --release-id "$RELEASE_ID" --limit 30 --pace 2 --out artifacts/staging-eval.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: space-release
           path: |
@@ -144,7 +144,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5
@@ -245,7 +245,7 @@ jobs:
               f.write(json.dumps(row) + "\n")
           PY
           python scripts/publish_status.py --message "Deploy $VERSION" deploys.jsonl
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: space-release-manifest
