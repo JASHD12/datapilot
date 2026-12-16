@@ -79,6 +79,15 @@ For a one-off first deployment from a tested `codex/` branch, the repository own
 
 The public image binds to `0.0.0.0:7860`, sets `DATAPILOT_ROOT=/app`, loads the release from `/app/release-manifest.json` and uses `/app/artifacts` for inference. Prediction logging is off. Leave model modes and local bundle overrides unset. The default CORS list includes the existing Pages origin. If using another origin, set the Space variable `DATAPILOT_CORS_ORIGINS` to a comma-separated list of exact HTTPS origins including the original site where needed. Keep `DATAPILOT_RATE_LIMIT` at a bounded value, initially `60/minute`. No provider API token is needed for the analyst.
 
+## Staging, promotion and automatic rollback (v0.7)
+
+`deploy-api.yml` has two jobs.
+
+1. **stage** runs the tests and evaluation checks, packages the allow-listed Space, builds the image and smoke-tests it locally. If `vars.HF_SPACE_STAGING` names a second public Docker Space, it publishes there, smoke-tests the public host and runs 30 golden-set questions at a 2-second pace against it (`scripts/evaluate_live.py`). Any failure stops the release before production.
+2. **promote** runs in the `production` GitHub Environment, so the owner can require approval there. It publishes the same verified package, waits for the expected `release_id` and smoke-tests production. If that fails, it republishes the commit tagged `prod-current` and opens an issue. On success it moves `prod-current`, creates the `v<version>` tag and GitHub Release with the SBOM and manifest attached, attests the manifest's provenance and appends the deploy to `deploys.jsonl` on the `status` branch.
+
+Owner setup, once: create the staging Space (blank public Docker Space), set `HF_SPACE_STAGING`, create the `production` Environment, and tag the commit currently in production: `git tag prod-current <sha> && git push origin refs/tags/prod-current`. Without that tag the first failed release cannot roll back by itself; the issue says so.
+
 ## Connect the existing Cloudflare Pages site
 
 Use this step after the API check passes. The Pages workflow skips when the API origin is absent. A Space alone already hosts the analyst UI.

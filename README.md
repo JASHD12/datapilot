@@ -4,13 +4,13 @@
 
 In a historical Olist sample, checking the shortest delivery promises first caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. DataPilot lets you change the review limit and inspect the DuckDB query behind each count.
 
-[**Try the live analyst →**](https://jash700-datapilot-api.hf.space/) · [Compare models](https://jash700-datapilot-api.hf.space/#models) · [Explore evaluations](https://jash700-datapilot-api.hf.space/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
+[**Try the live analyst →**](https://jashdeep-datapilot.pages.dev/#analyst) · [Two-minute tour](https://jashdeep-datapilot.pages.dev/?tour=1) · [Status](https://jashdeep-datapilot.pages.dev/#status) · [Explore evaluations](https://jashdeep-datapilot.pages.dev/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
 
 [![DataPilot compares the four review queues at a capacity of 40 orders](docs/images/analyst-desktop.png)](https://jash700-datapilot-api.hf.space/)
 
 [Mobile view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [One-minute walkthrough](docs/WALKTHROUGH.md#the-60-second-demo)
 
-The Hugging Face Space may take a moment to wake. Check the **Saved replay** or **Live response** label above each answer.
+The site is static and always loads. If the API on the Hugging Face Space is asleep, the page shows saved replays, wakes the API and sends your question once it is ready. Check the **Saved replay** or **Live response** label above each answer.
 
 ## Try it in a minute
 
@@ -30,7 +30,9 @@ The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) 
 - **From question to evidence.** [Search](src/datapilot/analyst/retrieval.py) combines BM25 and multilingual E5 rankings across 99 passages. A cross-encoder reranks ten candidates. If the best match clears the threshold, the analyst quotes it and names the source.
 - **From training to serving.** The chronological split of 96,470 deliveries left 75,128 training rows after excluding 2,048 pending labels. The API and browser use the same exported logistic and ridge models. [Parity tests](tests/test_serving.py) check both predictions on all 400 sampled orders.
 
-[Architecture diagrams](docs/ARCHITECTURE.md) · [Serving and monitoring](docs/SERVING.md) · [Deployment and rollback](docs/DEPLOYMENT.md)
+- **When the rules say no.** A [hybrid planner](docs/PLANNER_MODEL.md#hybrid-planner-rules-first-guarded-model-second-v07) can ask a hosted model for one JSON action: a typed plan, or one `SELECT` that [`sql_guard`](src/datapilot/agent/sql_guard.py) accepts over seven aggregate tables. It is off until a gate declared before scoring passes; every response says which stage decided it.
+
+[Architecture diagrams](docs/ARCHITECTURE.md) · [Serving and monitoring](docs/SERVING.md) · [Deployment and rollback](docs/DEPLOYMENT.md) · [System design](docs/SYSTEM_DESIGN.md) · [Runbook](docs/RUNBOOK.md) · [Security](SECURITY.md)
 
 ## Measured results
 

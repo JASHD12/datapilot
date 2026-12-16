@@ -31,23 +31,31 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Ask["POST /v1/analyst/ask"] --> Gate[Validate question and reserve worker]
-    Gate --> Propose[Propose a rule-based plan]
-    Propose --> Check[Validate plan against Pydantic schema and rules]
-    Check -->|Refuse or clarify| Reply[Compose response]
-    Check -->|Approved actions| Run[Execute up to four tools]
-    Run --> Numeric[Fixed aggregate SQL or model metadata]
-    Run --> Search[Search and threshold evidence]
-    Numeric --> Verify[Check tool identity and citations]
-    Search --> Verify
-    Verify --> Reply
-    Reply --> Output[Status, answer, facts, citations and tool trace]
+    Ask["POST /v1/analyst/ask"] --> Gate[Rate limit, admission queue, worker slot]
+    Gate --> Block{Blocklist category?}
+    Block -->|yes| Reply[Compose response]
+    Block -->|no| Rules[rules-v1 plan]
+    Rules -->|tools| Check[Validate plan]
+    Rules -->|refuse or clarify| Follow{Follow-up of previous plan?}
+    Follow -->|yes| Check
+    Follow -->|no| Model{Model stage on, in scope, budget left?}
+    Model -->|no| Reply
+    Model -->|tools action| Check
+    Model -->|sql action| Guard[sql_guard: one SELECT on aggregate marts]
+    Model -->|invalid, refuse, clarify| Reply
+    Check --> Run[Execute up to four tools]
+    Guard --> SQL[Run guarded query, 2 s, 200 rows]
+    Run --> Reply
+    SQL --> Reply
+    Reply --> Output[Status, decision, answer, table or chart, citations, trace, timings]
 ```
 
+- **Decision.** Every response carries `decision {stage, code}`: `blocklist`, `rules`, `followup`, `llm`, `plan_validation`, `sql_guard`, `budget` or `retrieval_threshold`. The UI shows it, so a refusal says which guard stopped it. The security boundary is the typed plan and the fixed or guarded SQL, not the blocklist ([threat model](THREAT_MODEL.md)).
+- **Model stage.** Off by default. In `shadow` mode the proposal is computed off the request path and only agreement is counted. In `on` mode it needs a [promotion record](PLANNER_MODEL.md#hybrid-planner-rules-first-guarded-model-second-v07). Model text never reaches the answer: the answer sentence is templated from the executed result ([ADR 1](adr/0001-rules-first-hybrid-planner.md), [ADR 2](adr/0002-aggregate-marts-and-guarded-sql.md)).
 - **Planning.** [LangGraph](../src/datapilot/analyst/engine.py) routes a strict [plan](../src/datapilot/analyst/planner.py) through four stages. `rules-v1` decides the permitted actions. A conflicting or malformed alternative is replaced once with the rule plan. The optional [training experiment](../scripts/train_planner.py) has no authority over live execution.
 - **Analytics.** Six [tools](../src/datapilot/analyst/tools.py) cover cohort summaries, model comparisons, review queues, metrics, model cards and evidence. Startup verifies file hashes, feature order, cutoff and source archive. DuckDB loads versioned tables with external access disabled. Code chooses the statements and binds parameters. Original sample order breaks ranking ties.
 - **Retrieval.** The [index](../src/datapilot/analyst/retrieval.py) adds five study excerpts to the original 94 passages. With pinned weights, the selected method fuses BM25 and E5 rankings, reranks ten candidates with a cross-encoder and applies a development-selected threshold. Accepted results quote the leading passage and cite up to three. Without a configured model directory the service identifies itself as BM25. Invalid configured assets fail startup.
-- **Capacity.** Each process accepts two concurrent analyst jobs with a 30-second deadline. A busy service returns 503. A timeout returns 504 and a running job retains its slot until completion. Process-local limits offer no distributed quota or tenant isolation.
+- **Capacity.** Each process runs two concurrent analyst jobs with a 30-second deadline. Up to four more wait for at most five seconds; beyond that the service returns 503. A timeout returns 504 and a running job retains its slot until completion. Process-local limits offer no distributed quota or tenant isolation.
 
 ## Which numbers can be compared?
 
@@ -67,6 +75,8 @@ The [HTTP benchmark](benchmarks/analyst-http.json) ran Uvicorn and its client in
 | 2 | 100 | 3.589 ms | 399.386 ms | 0 |
 
 These measurements exclude remote network, build and wake time. The [serving API](SERVING.md) exposes liveness, readiness and Prometheus metrics. Prediction logging is disabled in the public image. The [release process](DEPLOYMENT.md) verifies file digests and checks the expected release ID, prediction, queue, evidence and refusal.
+
+[System design](SYSTEM_DESIGN.md) covers requirements, failure modes and what changes at more traffic; the [runbook](RUNBOOK.md) covers incidents.
 
 The [public Space benchmark](benchmarks/analyst-hosted.json) repeated the same five prompts over HTTPS on a warm CPU Basic instance. It checked the release identity before each series and recorded client timings including network travel.
 

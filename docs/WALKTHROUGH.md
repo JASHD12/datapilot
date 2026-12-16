@@ -14,6 +14,18 @@ Open the [live delivery analyst](https://jash700-datapilot-api.hf.space/) before
 
 Use **Ask live** for a running API or **Replay answer** for an exact saved example. The slider always runs in the browser. Changing it leaves the previous answer intact until the next question.
 
+## The two-minute tour (v0.7)
+
+Press **Start the 2-minute tour** on the overview page, or open the site with `?tour=1`. Five steps drive the real interface: the 40-order question, the tool trace and SQL, capacity 80, a prohibited request, then Evaluations and Status. Each step links to the source file it demonstrates.
+
+Things a reviewer can try next:
+
+- **Break it.** The *Try to break it* panel sends curated attacks (prompt injection, SQL, personal data, policy). Each answer shows the stage that stopped it (`blocklist`, `rules`, `sql_guard`, …) and that no tool ran.
+- **Follow up.** After an answer, ask "and at 80?". The browser sends the previous plan, not the earlier question; the server keeps no session.
+- **Share.** *Copy link* produces `#analyst?q=…&k=…` that reopens the same question.
+- **Score an order.** The scorer card calls `/v1/predict/late-delivery` and shows the order's rank in the 400-order queue; a sample CSV goes through the batch endpoint.
+- **Status.** `#status` shows the live ops summary and the probe history kept by the uptime workflow.
+
 ## Run it locally
 
 From the repository root with Python 3.12 in a clean virtual environment, run the following commands. The first run uses BM25 and needs no model download.
