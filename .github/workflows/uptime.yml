@@ -24,7 +24,7 @@ jobs:
         run: curl -fsS --retry 3 --max-time 30 https://jashdeep-datapilot.pages.dev/ -o /dev/null
       - uses: actions/checkout@v7
         if: vars.ANALYST_API_URL != ''
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: vars.ANALYST_API_URL != ''
         with:
           python-version: "3.12"
