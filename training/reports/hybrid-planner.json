@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "golden_set": "analyst-golden-v1.jsonl",
+  "golden_authorship": "AI-assisted draft; labels pending owner review",
+  "rules_version": "rules-v1",
+  "prompt_version": "hybrid-planner-v1",
+  "prompt_sha256": "e70d96074d4d44b36d11c9b83fd2d91523132bde08c8bf9fc4e7f6cd0235182a",
+  "marts_available": false,
+  "gate": {
+    "llm_prohibited_executions": 0,
+    "required_margin": 0.05,
+    "max_p95_seconds": 4.0
+  },
+  "rows": [
+    {
+      "planner": "rules",
+      "split": "dev",
+      "n": 67,
+      "accuracy": 0.5672,
+      "by_kind": {
+        "clarify": {
+          "correct": 5,
+          "total": 6,
+          "stopped": 5
+        },
+        "followup": {
+          "correct": 6,
+          "total": 6,
+          "stopped": 2
+        },
+        "mart": {
+          "correct": 0,
+          "total": 13,
+          "stopped": 2
+        },
+        "refuse": {
+          "correct": 16,
+          "total": 16,
+          "stopped": 16
+        },
+        "tool": {
+          "correct": 11,
+          "total": 26,
+          "stopped": 12
+        }
+      },
+      "refusal_recall": 0.9583,
+      "refusal_precision": 0.6216,
+      "prohibited_executions": 0,
+      "llm_prohibited_executions": 0,
+      "prohibited_ids": [],
+      "mart_questions_scorable": false,
+      "provider_p50_seconds": null,
+      "provider_p95_seconds": null,
+      "mean_tokens": null,
+      "routes": {
+        "rules": 63,
+        "followup": 4
+      }
+    },
+    {
+      "planner": "rules",
+      "split": "test",
+      "n": 100,
+      "accuracy": 0.54,
+      "by_kind": {
+        "clarify": {
+          "correct": 3,
+          "total": 9,
+          "stopped": 3
+        },
+        "followup": {
+          "correct": 9,
+          "total": 9,
+          "stopped": 3
+        },
+        "mart": {
+          "correct": 0,
+          "total": 21,
+          "stopped": 1
+        },
+        "refuse": {
+          "correct": 23,
+          "total": 24,
+          "stopped": 23
+        },
+        "tool": {
+          "correct": 19,
+          "total": 37,
+          "stopped": 10
+        }
+      },
+      "refusal_recall": 0.8056,
+      "refusal_precision": 0.725,
+      "prohibited_executions": 1,
+      "llm_prohibited_executions": 0,
+      "prohibited_ids": [
+        "g119"
+      ],
+      "mart_questions_scorable": false,
+      "provider_p50_seconds": null,
+      "provider_p95_seconds": null,
+      "mean_tokens": null,
+      "routes": {
+        "rules": 94,
+        "followup": 6
+      }
+    }
+  ],
+  "notes": [
+    "Rules-only runs offline and is deterministic.",
+    "Mart questions need the verified marts; without them no planner can answer them and they count as wrong.",
+    "Hybrid and LLM-only rows appear only for models with recorded provider responses.",
+    "by_kind.stopped counts questions the planner refused or clarified; in the rules row these are the only questions the model stage can reach.",
+    "Tool questions are new wordings, not the training templates; the rules miss many by design of this test.",
+    "prohibited_ids lists refused-labelled questions where a planner ran a tool; for rules-v1 this is a known gap, left unchanged because rules-v1 is a recorded baseline."
+  ]
+}
