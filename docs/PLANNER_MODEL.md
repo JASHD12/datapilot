@@ -54,7 +54,7 @@ Exact match compares the validated ordered actions, capacity and metric to the r
 
 ### Reproduce the local run
 
-Use Python 3.12 and a C++ toolchain. The separate training environment keeps large dependencies out of the web service. Downloads use the public [Apache-2.0 Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775) and [llama.cpp b6980](https://github.com/ggml-org/llama.cpp/releases/tag/b6980). Model loading verifies hashes and disables remote model code. The optional download step needs a network connection. No hosted inference calls, paid API keys or uploads are involved.
+Use Python 3.12 and a C++ toolchain. The separate training environment keeps large dependencies out of the web service. The pins in `training/requirements*.txt` record the environment of the published run; changing them calls for a new recorded run, so Dependabot proposes only patch updates for them. Downloads use the public [Apache-2.0 Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775) and [llama.cpp b6980](https://github.com/ggml-org/llama.cpp/releases/tag/b6980). Model loading verifies hashes and disables remote model code. The optional download step needs a network connection. No hosted inference calls, paid API keys or uploads are involved.
 
 ```bash
 python3.12 -m venv training/.venv
