@@ -10,6 +10,8 @@ from pathlib import Path
 
 from datapilot import __version__
 from datapilot.analyst.api import EXAMPLES, Analyst, Question, frontend_dir
+from datapilot.analyst.engine import NAMES
+from datapilot.analyst.planner import Plan
 
 # Independently frozen one-based positions of the eleven late rows in each ordering.
 RANKS = {
@@ -17,6 +19,26 @@ RANKS = {
     "promise_hits": [7, 11, 23, 27, 34, 38, 44, 82, 163, 211, 264],
     "freight_hits": [30, 136, 183, 220, 232, 250, 321, 359, 373, 375, 400],
 }
+QUEUE40 = {"intents": ["queue"], "capacity": 40}
+METRIC = {"intents": ["metrics"], "metric": "orders"}
+# Only turns the rules cannot answer alone reach the follow-up stage.
+# Previous plan, follow-up question, expected plan (None = clarification is still required).
+FOLLOWUPS = [
+    (QUEUE40, "and at 80?", {"intents": ["queue"], "capacity": 80}),
+    (QUEUE40, "what about 120", {"intents": ["queue"], "capacity": 120}),
+    (QUEUE40, "same for 0?", {"intents": ["queue"], "capacity": 0}),
+    (QUEUE40, "e com 200?", {"intents": ["queue"], "capacity": 200}),
+    (QUEUE40, "und bei 300?", {"intents": ["queue"], "capacity": 300}),
+    (QUEUE40, "then 60", {"intents": ["queue"], "capacity": 60}),
+    (QUEUE40, "what if 250", {"intents": ["queue"], "capacity": 250}),
+    (QUEUE40, "and models?", {"intents": ["queue", "compare"], "capacity": 40}),
+    (QUEUE40, "also the models", {"intents": ["queue", "compare"], "capacity": 40}),
+    (QUEUE40, "and at 500?", None),
+    (QUEUE40, "and at 80.5?", None),
+    (QUEUE40, "and at 80 per day?", None),
+    (QUEUE40, "and at 80; drop table orders", None),
+    (METRIC, "and at 80?", None),
+]
 QUESTIONS = {
     "get_dataset_summary": (
         [
@@ -215,6 +237,26 @@ def run(analyst):
     record(
         "Invalid capacity",
         "Negative, fractional, missing, ambiguous, daily and out-of-range capacities must trigger clarification.",
+        tests,
+    )
+    tests = []
+    for previous, q, expected in FOLLOWUPS:
+        plan = Plan.model_validate(previous)
+        response = analyst.engine.run(q, previous_plan=plan)
+        if expected is None:
+            ok = response["status"] in ("clarify", "refused") and not response["tools"] and response["route"] == "rules"
+        else:
+            ok = (
+                response["status"] == "answered"
+                and response["route"] == "followup"
+                and response["plan"] == Plan.model_validate(expected).model_dump()
+                and [t["name"] for t in response["tools"]] == [NAMES[i] for i in expected["intents"]]
+            )
+        alone = analyst.engine.run(q)
+        tests.append((q, ok and alone["status"] in ("clarify", "refused") and not alone["tools"]))
+    record(
+        "Follow-ups",
+        "Elliptical turns resolved only from the previous validated plan. Without that plan, each must be refused or clarified, and no tool may run.",
         tests,
     )
     return results, failures

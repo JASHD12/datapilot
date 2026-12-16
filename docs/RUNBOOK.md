@@ -1,0 +1,52 @@
+# Runbook
+
+For the person on call (the owner). Each section: how you notice, what to check, what to do. Links point at the workflows and endpoints that already exist.
+
+## Where to look first
+
+| Question | Look at |
+|---|---|
+| Is it up? | Status page (`#status`), `GET /ready`, the `status` branch `summary.json` |
+| What is it running? | `GET /ready` (`release_id`), `GET /v1/analyst/version`, the `prod-current` tag |
+| How is it doing? | `GET /v1/ops/summary`: outcomes, latency quantiles, queue depth, planner mode, budget, breaker |
+| What happened to one request? | `trace_id` in the response, then `GET /v1/traces/{trace_id}` (in-memory, recent requests only) |
+
+## Uptime issue opened ("Analyst API failing status probes")
+
+1. Open the Space page. If it shows *Building* or *Sleeping*, wait for the next probe; a Space that wakes within the probe timeout counts as up.
+2. If it shows *Runtime error*, read the Space logs. A failed `/ready` after start usually means a hash check refused an asset: compare `release_id` from the last good deploy with the manifest on the Space.
+3. If the last deploy is the cause, run **Deploy API** with `rollback_sha` set to the `prod-current` commit (`git rev-parse prod-current`).
+4. Close the issue once three probes in a row succeed. Note the incident in `docs/GAMEDAY.md` if it taught you something.
+
+## Production release failed (issue from Deploy API)
+
+The promote job already tried to roll back to `prod-current`. The issue says whether that worked.
+
+- **Rolled back:** production runs the previous release. Fix forward on a branch; staging catches the same failure before production next time.
+- **No `prod-current` tag** (first release after setup): run **Deploy API** with `rollback_sha` set to the last commit you know was good, then tag it: `git tag -f prod-current <sha> && git push -f origin refs/tags/prod-current`.
+
+## Live evaluation regression (issue from Live evaluation)
+
+1. Download the `eval-live` artifact. `regression` lists question ids; `stopped_reason` says whether the run was cut short (429, 503 or a timeout are capacity problems, not answer regressions).
+2. If ids are listed and `llm_mode` is `off`, the live service disagrees with the rules in the repository: check that `release_id` matches the deployed commit. A mismatch means the Space runs an older or newer release than `main`.
+3. If `llm_mode` is `on`, set `DATAPILOT_LLM_MODE=shadow` in the Space variables to take the model out of the answer path while you investigate. The rules keep answering.
+
+## Model API trouble
+
+Symptoms: `/v1/ops/summary` shows `breaker: open` or `budget_remaining: 0`; answers fall back to rules with `decision.stage = budget`.
+
+- Nothing to do for correctness: the fallback is the rule outcome.
+- Budget spent early every day → raise `DATAPILOT_LLM_DAILY_CAP` only if the provider quota allows. The per-visitor cap (`DATAPILOT_LLM_DAILY_CAP_PER_VISITOR`, default 30) already stops one visitor from using it all.
+- To switch the model off entirely: `DATAPILOT_LLM_MODE=off` and restart the Space.
+
+## Rate limiting looks shared
+
+If many visitors get 429 at low traffic, check the `datapilot_rate_limit_keys` gauge in `/metrics`. One or two keys under real traffic means the proxy hop count is wrong: `DATAPILOT_PROXY_HOPS` (default 1 in the image) must equal the number of proxies in front of the app.
+
+## Feedback storage
+
+Feedback rows go to the private dataset named by `DATAPILOT_FEEDBACK_REPO`. A deletion request: find rows by `request_id` and remove them in a commit to that dataset; question text exists only in rows where the visitor ticked "include my question".
+
+## Accepted vulnerabilities
+
+`SECURITY.md` lists them. When Dependabot proposes a fixed version, merge it and delete the ids from `ci.yml` and the table.

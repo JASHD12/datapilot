@@ -1,7 +1,7 @@
 # Supplement to requirements.lock: measured local ONNX/tokenizer versions.
 # Pretrained assets have separate immutable revisions and SHA-256 checksums.
 -r requirements.lock
-filelock==4.2.10
+filelock==4.3.3
 flatbuffers==25.12.19
 fsspec==2026.9.0
 hf-xet==1.8.0

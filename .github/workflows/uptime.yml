@@ -1,17 +1,53 @@
 name: Uptime
+# Every 15 minutes (GitHub runs schedules late or skips them under load; the
+# status page counts only probes that ran). Probe history lives on the orphan
+# `status` branch, which frontend/status.js reads through raw.githubusercontent.com.
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: status-branch
+  cancel-in-progress: false
+
 jobs:
-  ping:
+  probe:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Site
         run: curl -fsS --retry 3 --max-time 30 https://jashdeep-datapilot.pages.dev/ -o /dev/null
-      - name: API health (optional)
+      - uses: actions/checkout@v4
+        if: vars.ANALYST_API_URL != ''
+      - uses: actions/setup-python@v5
+        if: vars.ANALYST_API_URL != ''
+        with:
+          python-version: "3.12"
+      - name: Probe the analyst API
+        id: probe
         if: vars.ANALYST_API_URL != ''
         env:
           ORIGIN: ${{ vars.ANALYST_API_URL }}
-        run: curl -fsS --retry 5 --retry-delay 20 --max-time 60 "$ORIGIN/ready"
+        run: |
+          python -m pip install --quiet 'httpx>=0.27,<1'
+          git fetch --depth=1 origin status 2>/dev/null && git show FETCH_HEAD:history.jsonl > history.jsonl || true
+          python scripts/probe_status.py --url "$ORIGIN" --history history.jsonl --summary summary.json
+      - name: Publish history
+        if: vars.ANALYST_API_URL != ''
+        run: python scripts/publish_status.py --message "Probe $(date -u +%FT%TZ)" history.jsonl summary.json
+      - name: Open an issue after three consecutive failures
+        if: vars.ANALYST_API_URL != '' && steps.probe.outputs.failures >= 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh api "repos/${{ github.repository }}/issues?state=open&labels=uptime" --jq length)
+          if [ "$open" = "0" ]; then
+            gh api "repos/${{ github.repository }}/issues" -f title="Analyst API failing status probes" \
+              -f body="Three or more consecutive probes failed. Latest run: $RUN_URL. See RUNBOOK.md." -f "labels[]=uptime"
+          fi

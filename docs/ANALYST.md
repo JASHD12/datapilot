@@ -6,7 +6,7 @@
 
 ## What the public API does
 
-The public application combines FastAPI, a four-node LangGraph, a strict Pydantic plan, in-memory DuckDB tables and a read-only evidence index. It accepts a question up to 512 characters. The browser caps input at 500. The default planner is deterministic. A local experimental GGUF planner is available only with a measured development manifest and verified weights. The public release ships the rule planner. Model text never enters SQL or the final answer as generated prose.
+The public application combines FastAPI, a four-node LangGraph, a strict Pydantic plan, in-memory DuckDB tables and a read-only evidence index. It accepts a question up to 512 characters. The browser caps input at 500. The default planner is deterministic. A local experimental GGUF planner is available only with a measured development manifest and verified weights. The public release ships the rule planner. From v0.7 an optional hosted model may answer questions the rules refuse ([hybrid planner](PLANNER_MODEL.md#hybrid-planner-rules-first-guarded-model-second-v07)); it is off until a declared gate passes. Model-written SQL then runs only after static validation (`sql_guard`: one `SELECT`, allow-listed aggregate tables, bounded rows and time). Model text never enters the final answer as generated prose.
 
 | Request | Response |
 |---|---|
@@ -29,7 +29,7 @@ The public application combines FastAPI, a four-node LangGraph, a strict Pydanti
 | `get_model_card` | Verified classifier features, cutoff, train size, limitations and label availability. |
 | `search_evidence` | Search the 99 approved passages and return exact text and source IDs when the top score clears the chosen threshold. |
 
-The graph validates at most four unique actions and allows one deterministic repair. Unknown actions, changed numeric limits or plans that disagree with the rule gate cannot expand authority. The optional model must agree with the baseline for its proposal to run. This conservative policy limits the trained model's impact and keeps raw model quality separate from executed actions. User text never supplies a table name, a SQL operator or code. The service has no arbitrary SQL endpoint, customer lookup, upload or write tool. The independent single-user workbench still supports local uploads.
+The graph validates at most four unique actions and allows one deterministic repair. Unknown actions, changed numeric limits or plans that disagree with the rule gate cannot expand authority. The optional local GGUF model must agree with the baseline for its proposal to run. The hosted hybrid stage is separate: it is consulted only after the rules refuse or clarify. This conservative policy limits the trained model's impact and keeps raw model quality separate from executed actions. User text never supplies a table name, a SQL operator or code. The service has no arbitrary SQL endpoint, customer lookup, upload or write tool; the only model-written SQL is the guarded mart query above, and the marts hold no identifiers or cells under 20 orders. The independent single-user workbench still supports local uploads.
 
 English is the main interface language. The planner also recognizes selected Portuguese and German forms, and the late-order answer is localized when those language tags are supplied. Evidence is quoted in its original language. Hindi is an external retrieval benchmark, with no general Hindi chat claim.
 

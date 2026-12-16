@@ -30,6 +30,10 @@ The default mode loads the browser's exact balanced logistic and ridge exports a
 | `POST /v1/analyst/ask` | A bounded question and optional language, routed only to typed tools for the public study |
 | `GET /v1/analyst/version`, `/v1/analyst/examples` | Runtime planner, retrieval method, limits and example questions |
 | `GET /v1/evaluations/latest` | Published automatic evaluation report |
+| `GET /v1/analyst/schema` | The aggregate marts the model stage may query: tables, columns, definitions |
+| `GET /v1/traces/{trace_id}` | Stage timings and tool calls of one recent request, by the server-generated `trace_id` in its response. Held in memory; no question text |
+| `GET /v1/feedback`, `POST /v1/feedback` | The storage notice, then a rating for a recent `request_id`. Question text is stored only when the visitor opts in and a private dataset is configured |
+| `GET /v1/ops/summary` | Release, start time, outcomes, latency quantiles, queue depth, planner mode, model budget and breaker state |
 
 ## Model and monitoring settings
 
@@ -37,7 +41,20 @@ The default mode loads the browser's exact balanced logistic and ridge exports a
 - A configured `DATAPILOT_MODEL_DIR` takes precedence. Only load a locally produced, trusted joblib directory. Hash checks detect changes and cannot make untrusted pickle files safe. `datapilot train-demo --out models/demo` creates a synthetic example.
 - `DATAPILOT_LOG_PREDICTIONS=0` disables per-order logging and reports `logging_disabled` in the public image. With local logging on, SQLite records the active features and scores under `DATAPILOT_STATE_DIR`. The default Olist export has no training histograms, so drift reports `reference_unavailable`. Older bundles with only a shared all-row reference also have no usable histogram.
 - Newly trained bundles compute a separate reference per task from post-purge training rows. The last 5,000 matching events are compared using the population stability index (PSI), with a 30-event minimum. Single requests, batch rows, fixture traffic, other bundle versions and unlabelled legacy rows are kept separate. PSI indicates distribution shift. It does not measure model accuracy.
-- `DATAPILOT_RATE_LIMIT` defaults to 60 requests per minute per route and remote address in this process. `DATAPILOT_MAX_BATCH_ROWS` defaults to 1,000. `DATAPILOT_MAX_BODY_BYTES` defaults to 1,000,000 bytes for versioned POST requests including streamed bodies and multipart overhead. Local dataset and document routes enforce their own file limits.
+- `DATAPILOT_RATE_LIMIT` defaults to 60 requests per minute per route and visitor in this process; `DATAPILOT_ANALYST_RATE_LIMIT` sets `/v1/analyst/ask` separately. The visitor key is the client address taken `DATAPILOT_PROXY_HOPS` entries from the right of `X-Forwarded-For` (1 in the image, for the Space proxy; 0 uses the socket peer), hashed with a per-process salt and never stored. A forged left-most header cannot change it. `DATAPILOT_MAX_BATCH_ROWS` defaults to 1,000. `DATAPILOT_MAX_BODY_BYTES` defaults to 1,000,000 bytes for versioned POST requests including streamed bodies and multipart overhead. Local dataset and document routes enforce their own file limits.
 - `DATAPILOT_API_KEY` protects batch endpoints only. Do not distribute it to browsers. `DATAPILOT_CORS_ORIGINS` sets the exact allowed browser origins. CORS does not authenticate callers.
+
+## Analyst settings
+
+| Variable | Default | Effect |
+|---|---|---|
+| `DATAPILOT_ANALYST_QUEUE`, `DATAPILOT_ANALYST_QUEUE_WAIT` | 4, 5 s | Requests that may wait for one of the two worker slots, and for how long, before a 503 |
+| `DATAPILOT_LLM_MODE` | `off` | `off`, `shadow` (propose off the request path, count agreement) or `on` (needs a valid promotion record; otherwise runs as shadow) |
+| `DATAPILOT_LLM_BASE_URL`, `_MODEL`, `_API_KEY`, `_PROVIDER` | — | OpenAI-compatible chat endpoint. The key is a Space secret, never a variable |
+| `DATAPILOT_LLM_DAILY_CAP`, `_DAILY_CAP_PER_VISITOR` | 500, 30 | Process-local daily call limits; beyond them the rules answer |
+| `DATAPILOT_LLM_PROMOTION` | `frontend/analyst-promotion.json` | Promotion record checked against the model and prompt hash |
+| `DATAPILOT_FEEDBACK_REPO`, `DATAPILOT_FEEDBACK_TOKEN` | — | Private dataset for opted-in feedback rows; without both, feedback is counted only |
+
+Every response sets a Content-Security-Policy and related headers (`serving/security.py`); `/docs` and `/redoc` are exempt so the interactive documentation can load.
 
 The development command `docker compose --profile monitoring up` adds Prometheus and a provisioned Grafana dashboard on loopback. The optional `mlops` profile adds an MLflow server. These are local services. Their presence does not establish hosted monitoring or experiment tracking.

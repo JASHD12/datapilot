@@ -2,6 +2,24 @@
 
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.7.0] · Live users and operations
+
+### Added
+- Hybrid planner: rules first; a hosted model is asked only when the rules refuse or clarify, returns one JSON action (typed plan or one guarded `SELECT` over aggregate marts), and falls back to the rules on any failure. Off by default; `shadow` counts agreement; `on` needs a promotion record from a gate declared before scoring. Daily budgets, a circuit breaker and a proposal cache.
+- Seven aggregate marts (`scripts/build_marts.py`, cells of at least 20 orders) and the guarded SQL tool; `/v1/analyst/schema`.
+- Golden set of 167 questions (AI-assisted labels, frozen dev/test split), offline evaluator for rules-only, hybrid and LLM-only from recorded responses, and a nightly paced live evaluation.
+- Refusal reasons (`decision {stage, code}`) with a break-it panel; follow-up questions from the previous plan; stage timings and per-request traces; two-minute tour; share links and Open Graph image; order scorer and batch CSV; opt-in feedback; Status route and `/v1/ops/summary`.
+- Wake handling in the browser: saved replays while the Space starts, one automatic resend when it is ready, version-mismatch notice.
+- Per-visitor rate limiting from the right-most proxy hop with a salted, never-stored key; admission queue; Content-Security-Policy and related headers on the app and the Pages build.
+- Staged deploys with automatic rollback to `prod-current`, version tags and Releases with SBOM and provenance attestation; 15-minute status probes with history on the `status` branch; owner-run wake benchmark.
+- v2 delivery experiment, declared before results: protocol, point-in-time features with leakage tests, training script, weekly monitoring replay, power analysis and online test design. No v2 results yet.
+- Docs: system design, SLOs, threat model, runbook, game-day template, ADRs, security policy.
+
+### Changed
+- Base image pinned by digest; Dependabot covers Docker; CI adds a 90 % coverage gate on the analyst, serving and SQL-guard packages, `pip-audit` and an SBOM.
+- `filelock` 4.2.10 → 4.3.3 for published advisories. `orjson` 3.13.0 advisories have no fix yet and are listed as accepted in `SECURITY.md`.
+- README and CV link the always-on static site first.
+
 ## [0.6.0] · Delivery analyst
 
 - Added six typed study tools, fixed DuckDB aggregations, a LangGraph plan validator, cited responses and a sample review simulator.

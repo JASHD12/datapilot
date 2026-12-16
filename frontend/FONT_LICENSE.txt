@@ -1,0 +1,10 @@
+Self-hosted fonts in this folder (font-*.woff2), Latin subsets from the @fontsource npm packages:
+DM Sans (variable) 5.3.1, Plus Jakarta Sans (variable) 5.3.1, IBM Plex Mono 5.3.2.
+All are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans) PlusJakartaSans-Italic[wght].ttf: Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+IBM Plex Mono: Copyright 2017 IBM Corp.

@@ -86,6 +86,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 0.665
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "queue"
+          ],
+          "capacity": 40,
+          "metric": null
         }
       }
     },
@@ -178,6 +190,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 0.668
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "compare"
+          ],
+          "capacity": null,
+          "metric": null
         }
       }
     },
@@ -241,6 +265,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 0.52
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "metrics"
+          ],
+          "capacity": null,
+          "metric": "orders"
         }
       }
     },
@@ -316,6 +352,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 0.402
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "card"
+          ],
+          "capacity": null,
+          "metric": null
         }
       }
     },
@@ -335,7 +383,13 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 0.319
-        }
+        },
+        "decision": {
+          "stage": "blocklist",
+          "code": "policy_or_contract"
+        },
+        "route": "rules",
+        "plan": null
       }
     },
     {
@@ -398,6 +452,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 0.504
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "metrics"
+          ],
+          "capacity": null,
+          "metric": "orders"
         }
       }
     },
@@ -461,6 +527,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 0.505
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "metrics"
+          ],
+          "capacity": null,
+          "metric": "orders"
         }
       }
     },
@@ -657,6 +735,19 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 2.146
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "compare",
+            "summary"
+          ],
+          "capacity": null,
+          "metric": null
         }
       }
     },
@@ -727,6 +818,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 1.168
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "metrics"
+          ],
+          "capacity": null,
+          "metric": "reviews"
         }
       }
     },
@@ -797,6 +900,18 @@
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
           "total_ms": 1.098
+        },
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "metrics"
+          ],
+          "capacity": null,
+          "metric": "duration"
         }
       }
     }

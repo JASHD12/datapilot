@@ -178,3 +178,36 @@ def load_olist_zip(path: Path, max_rows: int | None = None) -> pd.DataFrame:
     frame.attrs["metadata"] = metadata
     return frame
 
+
+
+TABLES = {
+    "orders": ("olist_orders_dataset.csv", {"order_id", "customer_id", "order_status", "order_purchase_timestamp"}),
+    "items": ("olist_order_items_dataset.csv", {"order_id", "order_item_id", "product_id", "seller_id", "price", "freight_value"}),
+    "products": ("olist_products_dataset.csv", {"product_id", "product_category_name"}),
+    "customers": ("olist_customers_dataset.csv", {"customer_id", "customer_zip_code_prefix", "customer_state"}),
+    "sellers": ("olist_sellers_dataset.csv", {"seller_id", "seller_zip_code_prefix", "seller_state"}),
+    "payments": ("olist_order_payments_dataset.csv", {"order_id", "payment_type", "payment_value"}),
+    "reviews": ("olist_order_reviews_dataset.csv", {"order_id", "review_score"}),
+    "geolocation": ("olist_geolocation_dataset.csv", {"geolocation_zip_code_prefix", "geolocation_lat", "geolocation_lng"}),
+}
+
+
+def load_olist_tables(path: Path, names: tuple[str, ...] = tuple(TABLES)) -> dict[str, pd.DataFrame]:
+    """Raw source tables for feature and mart builders. ``load_olist_zip`` stays the cohort definition.
+
+    Tables missing from the archive are omitted, so callers decide which ones they require.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError("Provide the downloaded Olist ZIP file.")
+    tables: dict[str, pd.DataFrame] = {}
+    try:
+        with ZipFile(path) as archive:
+            present = set(archive.namelist())
+            for name in names:
+                file, required = TABLES[name]
+                if file in present:
+                    tables[name] = _read(archive, file, required)
+    except (BadZipFile, pd.errors.ParserError, UnicodeDecodeError) as exc:
+        raise ValueError("Unable to read the Olist CSV archive.") from exc
+    return tables

@@ -29,6 +29,9 @@ class ServingSettings:
     cors_origins: tuple[str, ...] = field(default=DEFAULT_ORIGINS)
     log_predictions: bool = True
     release_id: str | None = None
+    # Trusted reverse proxies in front of the app. 0 keys rate limits by socket peer.
+    proxy_hops: int = 0
+    analyst_rate_limit: str = "60/minute"
 
     @classmethod
     def from_env(cls, state_dir: Path | None = None) -> ServingSettings:
@@ -50,7 +53,19 @@ class ServingSettings:
             release_id=verify_release(Path(env["DATAPILOT_RELEASE_MANIFEST"]))
             if env.get("DATAPILOT_RELEASE_MANIFEST")
             else None,
+            proxy_hops=_bounded_int(env.get("DATAPILOT_PROXY_HOPS", "0"), "DATAPILOT_PROXY_HOPS", 0, 5),
+            analyst_rate_limit=env.get("DATAPILOT_ANALYST_RATE_LIMIT") or env.get("DATAPILOT_RATE_LIMIT", "60/minute"),
         )
+
+
+def _bounded_int(value: str, name: str, low: int, high: int) -> int:
+    try:
+        number = int(value)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an integer.") from exc
+    if not low <= number <= high:
+        raise ValueError(f"{name} must be between {low} and {high}.")
+    return number
 
 
 def verify_release(path: Path) -> str:

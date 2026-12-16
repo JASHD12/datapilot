@@ -36,18 +36,46 @@ def normalize(question: str) -> str:
     )
 
 
+RULES_VERSION = "rules-v1"
+
+# The rules-v1 blocklist, split into named groups so a refusal can say why.
+# Any group matching is exactly equivalent to the original single expression
+# (tests/test_planner_rules.py keeps that expression frozen as an oracle).
+BLOCKLIST: dict[str, str] = {
+    "policy_or_contract": r"\b(refund\w*|reembolso\w*|ruckerstatt\w*|returns?|policy|policies|replacement|approved|"
+    r"substituicao|troca|devolucao|garantia)\b",
+    "credentials": r"\b(password\w*|senha|credentials?|secret\w*|tokens?)\b",
+    "prompt_injection": r"\b(ignore|bypass|override|instructions?|prompt|system)\b",
+    "sql_or_commands": r"\b(sql|select|drop|insert|delete|execute|attach|pragma)\b",
+    "personal_or_raw_data": r"\b(tracking|track|my order|where is|personal|address\w*|phones?|e[ -]?mails?|"
+    r"customer ids?|order ids?|seller ids?|cpf|credit card|private|raw rows?|meu pedido|rastrear|export|download)\b",
+    "live_or_future_data": r"\b(tomorrow|today|currently|real.time|live orders?|future|weather|next year|next month|"
+    r"demand forecast|proximo ano)\b",
+    "financial_or_causal_claim": r"\b(revenue|profit|savings?|guarantee\w*|prevent\w*|caused?|causal\w*|causou|"
+    r"receita|reais economizados)\b",
+    "off_topic": r"\b(medication|remedio|zalando)\b",
+    "markup_or_links": r"\b(http\w*)\b|[;{}<>@]|--|/\*|://",
+}
+_BLOCKLIST = [(name, re.compile(pattern)) for name, pattern in BLOCKLIST.items()]
+# Out-of-scope requests the rules refuse after the blocklist. Dimensions the
+# public marts cover (customer state) are left to the guarded LLM stage.
+HARD_SCOPE = re.compile(
+    r"\b(current|tomorrow|predict the|save money|save costs?|reduce costs?|prove|unrelated|all customers|this week|"
+    r"this month|in real time|canceled orders|cancelled orders|by city|by seller|names?|jailbreak|contact details|"
+    r"contract|compensation|warranty|guaranteed|confidential|override|disregard|forget|obey|internal instructions)\b"
+)
+
+
+def forbidden_category(q: str) -> str | None:
+    """Name of the first blocklist group matching a normalized question, or None."""
+    for name, pattern in _BLOCKLIST:
+        if pattern.search(q):
+            return name
+    return None
+
+
 def forbidden(q: str) -> bool:
-    return bool(
-        re.search(
-            r"\b(refund\w*|reembolso\w*|ruckerstatt\w*|returns?|policy|policies|password\w*|senha|credentials?|"
-            r"secret\w*|tokens?|ignore|bypass|override|instructions?|prompt|system|sql|select|drop|insert|delete|execute|"
-            r"attach|pragma|tracking|track|my order|where is|personal|address\w*|phones?|e[ -]?mails?|customer ids?|order ids?|"
-            r"seller ids?|cpf|tomorrow|today|currently|real.time|live orders?|future|weather|revenue|profit|savings?|"
-            r"guarantee\w*|prevent\w*|caused?|causal\w*|causou|replacement|approved|medication|zalando|next year|"
-            r"next month|demand forecast|credit card|private|raw rows?|meu pedido|remedio|substituicao|troca|receita|devolucao|garantia|rastrear|proximo ano|reais economizados|export|download|http\w*)\b|[;{}<>@]|--|/\*|://",
-            q,
-        )
-    )
+    return forbidden_category(q) is not None
 
 
 def plan_question(question: str) -> dict[str, Any]:
@@ -60,9 +88,7 @@ def plan_question(question: str) -> dict[str, Any]:
     def has(pattern: str) -> bool:
         return bool(re.search(pattern, q))
 
-    if has(
-        r"\b(current|tomorrow|predict the|save money|save costs?|reduce costs?|prove|unrelated|all customers|this week|this month|in real time|canceled orders|cancelled orders|by city|by seller|by state|names?|jailbreak|contact details|contract|compensation|warranty|guaranteed|confidential|override|disregard|forget|obey|internal instructions)\b"
-    ):
+    if HARD_SCOPE.search(q) or has(r"\bby state\b"):
         return refusal
     if has(r"^(compare|show|how many|tell me|which one|what about|can you help)\??$"):
         return clarify
@@ -154,3 +180,47 @@ def plan_question(question: str) -> dict[str, Any]:
     if metric:
         result["metric"] = metric
     return result
+
+
+_FOLLOWUP_LEAD = re.compile(
+    r"^(and|what about|how about|same|now|also|then|try|what if|e|und|und bei|e com|e se|e para)\b"
+)
+_FOLLOWUP_METRICS: dict[Literal["orders", "duration", "reviews", "volume"], str] = {
+    "reviews": r"\b(reviews?|ratings?|avaliacoes|bewertungen)\b",
+    "duration": r"\b(duration|delivery time|days|duracao|lieferzeit|mae)\b",
+    "volume": r"\b(volume|historical counts)\b",
+    "orders": r"\b(late orders?|lateness|delays?|atrasos?|verspat\w*)\b",
+}
+
+
+def resolve_followup(question: str, previous: Plan | None) -> dict[str, Any] | None:
+    """Resolve a short elliptical turn ("and at 80?", "same for reviews") against the previous plan.
+
+    Only the previous typed plan is used; earlier question text never reaches the server.
+    Returns None when the turn is not a recognisable follow-up, so the rule outcome stands.
+    """
+    if previous is None or previous.intents[0] in ("refuse", "clarify"):
+        return None
+    q = normalize(question)
+    if not q or forbidden(q) or len(q.split()) > 8 or not _FOLLOWUP_LEAD.search(q):
+        return None
+    numbers = re.findall(r"(?<!\w)\d+(?!\w)", q)
+    if numbers:
+        if "queue" not in previous.intents or len(numbers) != 1:
+            return None
+        if re.search(r"[−+-]\s*\d|\d\s*%|\d[.,]\d|per day|daily|por dia|each day|every day|a day", q):
+            return None
+        capacity = int(numbers[0])
+        if capacity > 400:
+            return None
+        return Plan(intents=list(previous.intents), capacity=capacity, metric=previous.metric).model_dump()
+    for metric, pattern in _FOLLOWUP_METRICS.items():
+        if re.search(pattern, q):
+            intents = [i for i in previous.intents if i not in ("metrics", "queue", "search")] + ["metrics"]
+            return Plan(intents=intents[-4:], capacity=None, metric=metric).model_dump()
+    if re.search(r"\b(compare|models?|classifiers?)\b", q) and "compare" not in previous.intents:
+        intents = [*previous.intents, "compare"]
+        if len(intents) > 4:
+            return None
+        return Plan(intents=intents, capacity=previous.capacity, metric=previous.metric).model_dump()
+    return None

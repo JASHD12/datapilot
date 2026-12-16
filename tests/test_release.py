@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from datapilot.serving.settings import verify_release
+from test_security import csp_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,7 +58,7 @@ def test_space_is_reproducible_across_build_and_rollback(staged_inputs, tmp_path
     first = tmp_path / "first"
     manifest = release.package(staged_inputs, first, "space")
     assert manifest["release_id"] == verify_release(first / release.MANIFEST)
-    assert manifest["target"] == "space" and manifest["version"] == "0.6.0"
+    assert manifest["target"] == "space" and manifest["version"] == "0.7.0"
     assert (first / "README.md").read_text().startswith("---\ntitle: DataPilot")
     assert all(b"KEEP_LOCAL" not in (first / name).read_bytes() for name in manifest["files"])
     assert "src/datapilot/api.py" not in manifest["files"]
@@ -109,6 +110,11 @@ def test_pages_release_external_origin_and_static_fallback(staged_inputs, tmp_pa
         config = json.loads((folder / "site-config.json").read_text())
         assert config["analyst_api_url"] == origin.rstrip("/")
         assert (folder / "_worker.js").is_file() and (folder / "_routes.json").is_file()
+        headers = (folder / "_headers").read_text()
+        assert "default-src 'self'" in headers and "X-Content-Type-Options: nosniff" in headers
+        policy = next(line.split(":", 1)[1] for line in headers.splitlines() if "Content-Security-Policy:" in line)
+        assert csp_sources(policy, "connect-src").count("https://example.hf.space") == int(bool(origin))
+        assert "fonts.googleapis.com" not in (folder / "styles.css").read_text()
         assert not (folder / "leaked.json").exists()
         assert release.verify(folder, "web")["version"] == config["version"]
         (folder / "stale.json").write_text("{}")
@@ -227,3 +233,10 @@ def test_smoke_rejects_old_release_and_false_acceptance():
         smoke.check_release(fetch, manifest)
     refusal = "refused"
     assert smoke.check_release(fetch, manifest)["smoke"] == "passed"
+
+
+def test_manifest_planner_is_the_rules_constant():
+    from datapilot.analyst.planner import RULES_VERSION
+
+    assert release._rules_version() == RULES_VERSION
+    assert "src/datapilot/agent/sql_guard.py" in release.PYTHON_FILES

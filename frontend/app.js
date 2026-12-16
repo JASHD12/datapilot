@@ -1,5 +1,5 @@
-import {mountAnalyst} from './analyst.js?v=0.6.0-r2';
-import {linearPredict} from './review-queue.js?v=0.6.0-r2';
+import {mountAnalyst, parseShare} from './analyst.js?v=0.7.0';
+import {linearPredict} from './review-queue.js?v=0.7.0';
 
 (() => {
   const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -15,10 +15,11 @@ import {linearPredict} from './review-queue.js?v=0.6.0-r2';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
   const number = (value, digits = 0) => Number.isFinite(Number(value)) && value !== null ? Number(value).toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';
   const percent = value => Number.isFinite(Number(value)) && value !== null ? `${(Number(value) * 100).toFixed(1)}%` : '—';
-  const labels = {analyst: 'Delivery analyst', evaluations: 'Analyst evaluations', project: 'Project overview', explore: 'Data exploration', models: 'Model evaluation', forecast: 'Time-series forecasting', segments: 'Segments & unusual profiles', reviews: 'Customer review analysis', knowledge: 'Document library', ask: 'Evidence reports', studies:'Research studies'};
+  const labels = {analyst: 'Delivery analyst', evaluations: 'Analyst evaluations', status: 'Service status', project: 'Project overview', explore: 'Data exploration', models: 'Model evaluation', forecast: 'Time-series forecasting', segments: 'Segments & unusual profiles', reviews: 'Customer review analysis', knowledge: 'Document library', ask: 'Evidence reports', studies:'Research studies'};
   const paths = {
     analyst: '<path d="M3 4h16v12h-8l-5 4v-4H3zM6 12l3-4 3 3 4-4"/>',
     evaluations: '<rect x="3" y="3" width="16" height="16" rx="3"/><path d="m6 11 3 3 7-7"/>',
+    status: '<path d="M2 11h4l2-5 4 10 2-5h6"/>',
     explore: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/>',
     models: '<path d="m4 16 4-6 5 3 5-8"/><circle cx="4" cy="16" r="2"/><circle cx="8" cy="10" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="18" cy="5" r="2"/>',
     forecast: '<path d="M3 3v16h16M5 14l4-5 4 3 6-7"/><path d="M15 5h4v4"/>',
@@ -708,13 +709,18 @@ import {linearPredict} from './review-queue.js?v=0.6.0-r2';
   function render() {
     unmountAnalyst?.();
     unmountAnalyst = null;
-    const candidate = location.hash.slice(1);
+    const candidate = location.hash.slice(1).split('?')[0];
     state.route = Object.hasOwn(labels,candidate) ? candidate : 'analyst';
     $('#breadcrumb-title').textContent = labels[state.route];
     document.querySelectorAll('[data-route]').forEach(link => { link.classList.toggle('active',link.dataset.route===state.route); link.setAttribute('aria-current',link.dataset.route===state.route?'page':'false'); });
-    if (['analyst', 'evaluations'].includes(state.route)) {
+    if (['analyst', 'evaluations', 'status'].includes(state.route)) {
       $('#replay-banner').hidden = true;
-      unmountAnalyst = mountAnalyst(main, $('#connection-indicator'), state.route, state.config);
+      const share = parseShare(location.hash);
+      if (new URLSearchParams(location.search).get('tour') === '1' && !sessionStorage.getItem('datapilot-tour-seen')) {
+        sessionStorage.setItem('datapilot-tour-seen', '1');
+        share.tour = true;
+      }
+      unmountAnalyst = mountAnalyst(main, $('#connection-indicator'), state.route, state.config, share);
       return;
     }
     if (!state.workspace) {
@@ -893,7 +899,7 @@ import {linearPredict} from './review-queue.js?v=0.6.0-r2';
   async function loadWorkspace() {
     loadingWorkspace = true;
     try { state.workspace=await api('/api/workspace'); state.apiWorkspace=state.workspace; }
-    catch { try { let snapshot=await fetch('./olist-snapshot.json');if(!snapshot.ok)snapshot=await fetch('./demo-snapshot.json');if(!snapshot.ok)throw new Error('Snapshot not found');state.workspace=await snapshot.json();state.replay=true; }catch { loadingWorkspace=false; if (unmountAnalyst) return; $('#connection-indicator').className='connection offline';$('#connection-indicator').textContent='Not connected';main.innerHTML='<div class="error-page"><div class="eyebrow">WORKSPACE UNAVAILABLE</div><h1>Start the local application.</h1><p>The Python API and saved demonstration are unavailable at this address. From the project directory, install the dependencies and run <code>datapilot serve</code>.</p><p>To prepare a demonstration, run <code>python scripts/build_olist_demo.py --help</code>.</p><button class="button primary" onclick="location.reload()">Try again</button></div>';return; } }
+    catch { try { let snapshot=await fetch('./olist-snapshot.json');if(!snapshot.ok)snapshot=await fetch('./demo-snapshot.json');if(!snapshot.ok)throw new Error('Snapshot not found');state.workspace=await snapshot.json();state.replay=true; }catch { loadingWorkspace=false; if (unmountAnalyst) return; $('#connection-indicator').className='connection offline';$('#connection-indicator').textContent='Not connected';main.innerHTML='<div class="error-page"><div class="eyebrow">WORKSPACE UNAVAILABLE</div><h1>Start the local application.</h1><p>The Python API and saved demonstration are unavailable at this address. From the project directory, install the dependencies and run <code>datapilot serve</code>.</p><p>To prepare a demonstration, run <code>python scripts/build_olist_demo.py --help</code>.</p><button class="button primary" data-action="reload">Try again</button></div>';main.querySelector('[data-action=reload]').addEventListener('click',()=>location.reload());return; } }
     loadingWorkspace = false;
     if (!unmountAnalyst) render();
   }

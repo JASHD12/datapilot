@@ -39,17 +39,45 @@ jobs:
       - run: ruff check . && ruff format --check .
       - run: mypy
       - run: pytest --cov --cov-report=xml --cov-report=term
+      - name: Coverage gate for the serving, analyst and SQL-guard packages
+        run: coverage report --include='src/datapilot/analyst/*,src/datapilot/serving/*,src/datapilot/agent/*' --fail-under=90
       - run: python scripts/build_demo.py --check
       - run: python scripts/build_public.py --check
       - run: python scripts/build_browser_sample.py --check
       - run: python scripts/check_research.py
       - run: python scripts/evaluate_analyst.py --check
+      - run: python scripts/evaluate_planner_hybrid.py --check
+      - run: python scripts/power_analysis.py --check
       - run: python scripts/train_planner.py verify
       - uses: actions/upload-artifact@v4
         if: matrix.python-version == '3.12'
         with:
           name: coverage
           path: coverage.xml
+
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install 'pip-audit>=2.7,<3' 'cyclonedx-bom>=5,<8'
+      - name: Known vulnerabilities in locked dependencies
+        # Accepted exceptions are listed with their reasoning in SECURITY.md; remove each once a fix is released.
+        env:
+          ACCEPTED: >-
+            --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+            --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+        run: |
+          pip-audit --strict --disable-pip --no-deps $ACCEPTED -r requirements.lock
+          pip-audit --strict --disable-pip --no-deps $ACCEPTED -r requirements-semantic.lock
+      - name: Software bill of materials (CycloneDX)
+        run: cyclonedx-py requirements requirements-semantic.lock --of JSON -o sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
 
   browser-checks:
     runs-on: ubuntu-latest

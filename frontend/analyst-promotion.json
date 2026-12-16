@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "promoted": false,
+  "status": "not_recorded",
+  "note": "No candidate model has been evaluated yet. scripts/evaluate_planner_hybrid.py --promote MODEL replaces this file with the gate result; the service runs the model stage in 'on' mode only if that record names the configured model and prompt hash and says promoted: true."
+}

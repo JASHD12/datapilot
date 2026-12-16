@@ -1,0 +1,56 @@
+/** Wake handling and shareable links for the analyst. No dependencies, no storage beyond the URL. */
+
+const LANGUAGES = new Set(['en', 'pt', 'de', 'hi']);
+
+/**
+ * Poll `${base}/ready` until the service answers ready, with backoff from 2 s to 10 s.
+ * Resolves true when ready, false after `limitMs` or when `signal` aborts.
+ */
+export async function waitForReady(base, {signal, onProgress = () => {}, limitMs = 180000, fetchImpl = fetch,
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now()} = {}) {
+  const started = now();
+  let delay = 2000, attempt = 0;
+  while (!signal?.aborted && now() - started < limitMs) {
+    attempt += 1;
+    onProgress({attempt, elapsed: now() - started, limit: limitMs});
+    try {
+      const response = await fetchImpl(base + '/ready', {
+        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal,
+      });
+      if (response.ok && (response.headers.get('content-type') || '').includes('application/json')) {
+        const body = await response.json();
+        if (body?.ready === true) return true;
+      }
+    } catch {
+      // A sleeping Space answers with a waiting page or not at all. Keep polling.
+    }
+    if (signal?.aborted) return false;
+    await sleep(Math.min(delay, Math.max(0, limitMs - (now() - started))));
+    delay = Math.min(10000, delay * 2);
+  }
+  return false;
+}
+
+/** Read `#analyst?q=…&k=…&lang=…&tour=1`. Unknown or out-of-range values are dropped. */
+export function parseShare(hash) {
+  const index = hash.indexOf('?');
+  const params = new URLSearchParams(index >= 0 ? hash.slice(index + 1) : '');
+  const result = {};
+  const q = (params.get('q') || '').trim();
+  if (q.length >= 2 && q.length <= 512) result.question = q;
+  const k = params.get('k');
+  if (k !== null && /^\d{1,3}$/.test(k) && Number(k) <= 400) result.capacity = Number(k);
+  const lang = params.get('lang');
+  if (LANGUAGES.has(lang)) result.language = lang;
+  if (params.get('tour') === '1') result.tour = true;
+  return result;
+}
+
+/** Build a link to the analyst with the question, capacity and language. */
+export function shareLink(location, {question, capacity, language}) {
+  const params = new URLSearchParams();
+  if (question) params.set('q', question.slice(0, 512));
+  if (Number.isInteger(capacity) && capacity >= 0 && capacity <= 400) params.set('k', String(capacity));
+  if (language && language !== 'en' && LANGUAGES.has(language)) params.set('lang', language);
+  return `${location.origin}${location.pathname}#analyst?${params}`;
+}

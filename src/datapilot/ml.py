@@ -51,7 +51,9 @@ def _clean(frame: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
-def _features(df: pd.DataFrame, target: str | None, requested: list[str] | None = None) -> tuple[list[str], list[dict[str, str]]]:
+def _features(df: pd.DataFrame, target: str | None, requested: list[str] | None = None,
+              vetted: frozenset[str] = frozenset()) -> tuple[list[str], list[dict[str, str]]]:
+    """vetted: names from datapilot.features.REGISTRY, whose availability time is checked there."""
     candidates = list(df.columns) if requested is None else list(dict.fromkeys(requested))
     unknown = [column for column in candidates if column not in df]
     if unknown:
@@ -62,7 +64,7 @@ def _features(df: pd.DataFrame, target: str | None, requested: list[str] | None 
         reason = None
         if column == target:
             reason = "prediction target"
-        elif _OUTCOME_PATTERN.search(name):
+        elif _OUTCOME_PATTERN.search(name) and column not in vetted:
             reason = "post-outcome field; unavailable at order time"
         elif _ID_PATTERN.search(name):
             reason = "identifier or personal/text field"
