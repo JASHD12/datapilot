@@ -2,6 +2,13 @@
 
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+- The Evaluations route shows the rules-versus-hybrid planner comparison on the golden set and the promotion record. `evaluate_planner_hybrid.py` writes a site copy, `frontend/analyst-hybrid.json`, and `--check` keeps it in step.
+- The project page lists the 0.7 features and links to the system design, runbook, service levels, decision records and security policy.
+- README and CV link to the Space until the Pages deployment is switched on; the README gains a "New in 0.7" section and the golden-set result.
+
 ## [0.7.0] · Live users and operations
 
 ### Added

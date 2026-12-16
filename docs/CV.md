@@ -2,7 +2,7 @@
 
 **Delivery operations analyst** · Python, FastAPI, DuckDB, LangGraph, scikit-learn, ONNX Runtime, JavaScript
 
-[Live analyst](https://jashdeep-datapilot.pages.dev/#analyst) · [Repository](https://github.com/JASHD12/datapilot) · [One-minute demo](WALKTHROUGH.md#the-60-second-demo) · [Architecture](ARCHITECTURE.md) · [Recorded checks](../frontend/analyst-evaluation.json)
+[Live analyst](https://jash700-datapilot-api.hf.space/#analyst) · [Repository](https://github.com/JASHD12/datapilot) · [One-minute demo](WALKTHROUGH.md#the-60-second-demo) · [Architecture](ARCHITECTURE.md) · [Recorded checks](../frontend/analyst-evaluation.json)
 
 > Which orders deserve a manual review when only 40 can be checked? On a 400-order historical sample, sorting by shortest promised duration found six of the eleven late deliveries. The logistic model found one. DataPilot lets a reviewer change the capacity, inspect the SQL and see where a simpler rule wins.
 
