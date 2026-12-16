@@ -11,7 +11,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - Dependencies: `actions/checkout`, `actions/setup-node` and `actions/upload-artifact` v7, `docker/build-push-action` v7, `docker/setup-buildx-action` v4; `duckdb` up to 2.x, `pypdf` up to 7.x, `mypy` up to 2.x (follow-up intents are now typed for it), `sentencepiece` 0.2.3 for training. All checks pass with duckdb 2.0.1, pypdf 7.4.0 and mypy 2.5.0, and a new test covers PDF text extraction.
 - Dependabot no longer proposes new Python minor versions for the base image: the lock targets 3.12, and 3.15 cannot build it.
 - Actions: `actions/setup-python` v7, `actions/download-artifact` v8, `actions/attest-build-provenance` v4, `cloudflare/wrangler-action` v4.
-- The training pins stay as recorded for the published planner run: torch 2.15, huggingface-hub 2.7, safetensors 0.8, cmake 4 and protobuf 7 were declined, and Dependabot now proposes only patch updates for the training-only stack (protobuf: no majors).
+- The training pins stay as recorded for the published planner run: torch 2.15, huggingface-hub 2.7, safetensors 0.8, cmake 4 and protobuf 7 were declined, and Dependabot now leaves `training/` alone.
 
 ## [0.7.0] · Live users and operations
 
