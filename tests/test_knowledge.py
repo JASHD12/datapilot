@@ -147,3 +147,40 @@ def test_starter_documents_retrieve_leakage_and_label_fictional_data():
     assert "post-delivery" in response["answer"]
     assert response["sources"]
     assert any("fictional" in result["text"].lower() for result in index.search("fictional synthetic dataset"))
+
+
+def _text_pdf(text: str) -> bytes:
+    """A one-page PDF with a real text layer, built by hand so the test needs no PDF writer."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R"
+        b" /Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out, offsets = bytearray(b"%PDF-1.4\n"), []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
+    return bytes(out)
+
+
+def test_pdf_text_is_extracted_by_page_and_searchable(knowledge):
+    pytest.importorskip("pypdf")
+    meta = knowledge.add_document("courier_notes.pdf", _text_pdf("Courier delays cluster in northern states"))
+    assert meta["source"] == "courier_notes.pdf"
+    results = knowledge.search("courier delays northern")
+    assert results and results[0]["source"] == "courier_notes.pdf"
+    assert "northern states" in results[0]["text"]
+
+
+def test_unreadable_pdf_is_rejected_with_a_clear_message(knowledge):
+    pytest.importorskip("pypdf")
+    with pytest.raises(ValueError, match="Could not read that PDF"):
+        knowledge.add_document("broken.pdf", b"%PDF-1.4\nnot really a pdf")

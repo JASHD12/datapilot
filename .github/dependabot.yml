@@ -12,3 +12,8 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: {interval: weekly}
+    # requirements.lock targets Python 3.12; a new minor needs a deliberate re-lock
+    # (3.15 cannot build zstandard from the lock). Digest and patch updates still arrive.
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
