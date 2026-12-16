@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import tomllib
@@ -17,10 +19,13 @@ MANIFEST = "release-manifest.json"
 # Each public asset is intentional. A stray JSON, CSV, uploaded document or debug script must stay local.
 WEB_FILES = frozenset(
     """
-    DATA_LICENSE.txt index.html delivery-route.svg styles.css analyst.css app.js analyst.js review-queue.js
+    DATA_LICENSE.txt FONT_LICENSE.txt index.html delivery-route.svg styles.css analyst.css app.js analyst.js review-queue.js
+    font-dm-sans.woff2 font-plus-jakarta-sans.woff2 font-ibm-plex-mono-400.woff2 font-ibm-plex-mono-500.woff2
+    font-ibm-plex-mono-600.woff2
     browser-training.js generation-core.js generation.js semantic-search.js site-config.json
     demo-snapshot.json olist-snapshot.json olist-training-sample.json generation-study.json
     retrieval-study.json review-study.json analyst-evaluation.json analyst-replays.json analyst-retrieval.json
+    analyst-marts.json
 """.split()
 )
 SPACE_FILES = frozenset(
@@ -57,6 +62,27 @@ def api_origin(url: str) -> str:
     return "https://" + parsed.hostname
 
 
+def _rules_version() -> str:
+    """The recorded rule planner version, read without importing the package (no dependencies here)."""
+    match = re.search(r'^RULES_VERSION = "([^"]+)"$', (ROOT / "src/datapilot/analyst/planner.py").read_text(), re.M)
+    if not match:
+        raise ValueError("RULES_VERSION not found.")
+    return match.group(1)
+
+
+def pages_headers(api_origin: str) -> str:
+    """Cloudflare Pages header rules with the same policy the Space sends."""
+    spec = importlib.util.spec_from_file_location("_security", ROOT / "src/datapilot/serving/security.py")
+    if spec is None or spec.loader is None:
+        raise ValueError("Missing security policy module.")
+    security = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(security)
+    lines = ["/*", f"  Content-Security-Policy: {security.content_security_policy([api_origin] if api_origin else [])}"]
+    lines += [f"  {name}: {value}" for name, value in security.SECURITY_HEADERS.items()]
+    lines += ["/*.woff2", "  Cache-Control: public, max-age=31536000, immutable"]
+    return "\n".join(lines) + "\n"
+
+
 def _digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -75,15 +101,16 @@ def _source(root: Path, name: str) -> Path:
 # Shipping Python is as explicit as shipping data. No local workbench, datasets or generic SQL endpoint.
 MODULES = {
     "": "__init__ data ml olist public_demo retrieval_study store",
-    "analyst/": "__init__ api engine planner retrieval tools",
-    "serving/": "__init__ app body_limit bundle models monitoring settings",
+    "agent/": "__init__ executor sql_guard",
+    "analyst/": "__init__ api engine feedback llm marts observability planner prompts retrieval router tools",
+    "serving/": "__init__ app body_limit bundle models monitoring security settings",
 }
 PYTHON_FILES = {f"src/datapilot/{folder}{name}.py" for folder, names in MODULES.items() for name in names.split()}
 
 
 def _paths(target: str) -> set[str]:
     if target == "web":
-        return set(WEB_FILES) | {"_worker.js", "_routes.json"}
+        return set(WEB_FILES) | {"_worker.js", "_routes.json", "_headers"}
     if target != "space":
         raise ValueError("Unknown release target.")
     return {f"frontend/{file}" for file in WEB_FILES} | SPACE_FILES | PYTHON_FILES
@@ -101,7 +128,7 @@ def _manifest(root: Path, target: str) -> dict:
         raise ValueError("Invalid retrieval study metadata.")
     body = {
         "schema": 1,
-        "planner": "rules-v1",
+        "planner": _rules_version(),
         "retrieval": study["selected"],
         "corpus_sha256": study["corpus_sha256"],
         "encoder_revision": study["encoder_revision"],
@@ -130,7 +157,7 @@ def package(root: Path, out: Path, target: str, api_url: str = "") -> dict:
     origin = api_origin(api_url)
     out.mkdir(parents=True, exist_ok=True)
     for path in sorted(_paths(target)):
-        if target == "web" and path in ("_worker.js", "_routes.json"):
+        if target == "web" and path in ("_worker.js", "_routes.json", "_headers"):
             continue
         source = f"frontend/{path}" if target == "web" else path
         if target == "space" and path == "README.md" and not (root / MANIFEST).exists():
@@ -143,6 +170,7 @@ def package(root: Path, out: Path, target: str, api_url: str = "") -> dict:
         data = json.loads(config.read_text())
         data["analyst_api_url"] = origin
         config.write_bytes(_json(data))
+        (out / "_headers").write_text(pages_headers(origin))
         subprocess.run(["node", str(_source(root, "scripts/build_generation_worker.mjs")), str(out)], check=True)
     manifest = _manifest(out, target)
     if target == "space" and (root / MANIFEST).exists():

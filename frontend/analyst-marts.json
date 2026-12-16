@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "status": "not_built",
+  "note": "Placeholder. Build the aggregate tables from the recorded Olist archive with scripts/build_marts.py --zip <archive>."
+}

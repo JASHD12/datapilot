@@ -158,6 +158,7 @@ def test_busy_and_error_are_not_a_refusal(public, monkeypatch):
 def test_timeout_retains_slot_until_underlying_worker_finishes(public, monkeypatch):
     analyst = public.app.state.analyst
     analyst.timeout = 0.03
+    analyst.queue_wait = 0.05
     event = threading.Event()
     entered = threading.Event()
 

@@ -17,16 +17,16 @@ import pandas as pd
 from fastapi import APIRouter, Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
-from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, Histogram, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, Gauge, Histogram, generate_latest
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 
 from .. import __version__
 from .body_limit import ServingBodyLimit
 from .bundle import TASKS, ModelBundle, load_or_train
 from .models import BatchIn, BatchOut, BatchRow, DeliveryDaysOut, LateDeliveryOut, ModelRef, OrderIn
 from .monitoring import Channel, Event, PredictionLog, drift_report
+from .security import SECURITY_HEADERS, ClientKeys, cache_control, content_security_policy
 from .settings import ServingSettings
 
 logger = logging.getLogger("datapilot.serving")
@@ -292,7 +292,15 @@ def install_serving(
     settings = settings or ServingSettings.from_env(state_dir)
     bundle = load_or_train(settings)
     metrics = Metrics()
-    limiter = Limiter(key_func=get_remote_address, default_limits=[])
+    keys = ClientKeys(settings.proxy_hops)
+    limiter = Limiter(key_func=keys, default_limits=[])
+    Gauge(
+        "datapilot_rate_limit_keys",
+        "Distinct rate-limit keys in the last hour. One or two under real traffic means a proxy hides clients.",
+        registry=metrics.registry,
+    ).set_function(keys.tracker.count)
+    app.state.client_keys = keys
+    policy = content_security_policy()
     log = PredictionLog(settings.state_dir / "predictions.sqlite") if settings.log_predictions else None
     state = ServingState(bundle, log, settings, metrics)
     app.state.serving = state
@@ -329,6 +337,13 @@ def install_serving(
         metrics.requests.labels(request.method, path, str(response.status_code)).inc()
         metrics.latency.labels(path).observe(elapsed)
         response.headers["X-Request-ID"] = request_id
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        if not request.url.path.startswith(("/docs", "/redoc")):  # Swagger UI loads scripts from a CDN.
+            response.headers.setdefault("Content-Security-Policy", policy)
+        cache = cache_control(request.url.path, request.url.query)
+        if cache:
+            response.headers.setdefault("Cache-Control", cache)
         if path not in ("/metrics", "/health"):
             logger.info(
                 json.dumps(

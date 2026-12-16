@@ -146,7 +146,7 @@ if (process.argv.includes('--browser')) {
       if (url.hostname !== site.hostname) return route.abort();
       if (url.pathname === '/site-config.json') return route.fulfill({json:live ? configured : {}});
       const name = url.pathname.substring(1) || 'index.html';
-      if (!/^[\w.-]+\.(js|css|html|json|svg)$/.test(name)) return route.fulfill({status:404});
+      if (!/^[\w.-]+\.(js|css|html|json|svg|woff2)$/.test(name)) return route.fulfill({status:404});
       return route.fulfill({path:fileURLToPath(asset(name))});
     });
     await page.goto(site.href);

@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
 import duckdb
 import pandas as pd
 
+from ..agent.sql_guard import SqlRejected, guard_sql
 from ..public_demo import PUBLIC_FEATURES, predict_exported
+from .marts import load_marts
 from .planner import Plan
 from .retrieval import EvidenceIndex, corpus, fingerprint
 
@@ -136,6 +140,13 @@ class Study:
             row_number() OVER (ORDER BY score DESC, idx) AS model_rank,
             row_number() OVER (ORDER BY promise, idx) AS promise_rank,
             row_number() OVER (ORDER BY freight DESC, idx) AS freight_rank FROM sample_v1""")
+        self.marts = load_marts(frontend, source["archive_sha256"])
+        for name, mart in self.marts.tables.items():
+            frame = pd.DataFrame(mart["rows"], columns=list(mart["columns"]))
+            for column, meta in mart["columns"].items():
+                if meta["type"] == "date":
+                    frame[column] = pd.to_datetime(frame[column]).dt.date
+            table(name, frame.to_dict("records"))
         self.db.execute("SET lock_configuration = true")
         report = json.loads((frontend / "analyst-retrieval.json").read_text())
         passages = corpus(frontend)
@@ -151,6 +162,53 @@ class Study:
             result = con.execute(sql, params)
             columns = [c[0] for c in result.description]
             return [dict(zip(columns, row, strict=True)) for row in result.fetchall()]
+
+    def guarded_query(self, sql: str, timeout: float = 2.0, max_rows: int = 200) -> dict:
+        """Run model-written SQL only after static validation, on mart tables only."""
+        if not self.marts.available:
+            raise SqlRejected("No verified aggregate tables are available.")
+        guarded = guard_sql(sql, self.marts.names, max_rows)
+        started = time.perf_counter()
+        with self.db.cursor() as con:
+            timer = threading.Timer(timeout, con.interrupt)
+            timer.start()
+            try:
+                result = con.execute(guarded.sql)
+                columns = [c[0] for c in result.description]
+                rows = [dict(zip(columns, row, strict=True)) for row in result.fetchall()]
+            except duckdb.InterruptException as exc:
+                raise SqlRejected(f"Query exceeded the {timeout:g}s limit.") from exc
+            except duckdb.Error as exc:
+                raise SqlRejected("Query failed: " + str(exc).splitlines()[0][:200]) from exc
+            finally:
+                timer.cancel()
+        rows = json.loads(json.dumps(rows, default=str, allow_nan=False))
+        elapsed = round((time.perf_counter() - started) * 1000, 3)
+        chart = chart_spec(columns, rows)
+        citations = [
+            dict(
+                id="mart:" + name,
+                title="Aggregate table " + name,
+                text=self.marts.tables[name]["description"],
+                source="analyst-marts.json · archive " + str(self.marts.provenance.get("archive_sha256", ""))[:12],
+            )
+            for name in guarded.tables
+        ]
+        n = len(rows)
+        answer = (
+            f"The validated query returned {n} row{'s' if n != 1 else ''} from {', '.join(guarded.tables)}"
+            + (" (truncated)." if n >= guarded.limit else ".")
+            + " Counts are historical aggregates; cells under 20 orders are merged."
+        )
+        trace = {
+            "name": "query_aggregate_marts",
+            "arguments": {"tables": list(guarded.tables), "limit": guarded.limit},
+            "sql": guarded.sql,
+            "parameters": [],
+            "result": {"columns": columns, "rows": rows[:50], "row_count": n, "elapsed_ms": elapsed},
+        }
+        facts = [dict(label="Rows", value=n, unit="rows", source="analyst-marts.json")]
+        return dict(answer=answer, facts=facts, citations=citations, trace=trace, table={"columns": columns, "rows": rows}, chart=chart)
 
     def execute(self, intent: str, plan: Plan, question: str, language: str = "en") -> dict:
         facts: list[dict] = []
@@ -286,3 +344,16 @@ class Study:
             ]
         trace = {"name": NAMES[intent], "arguments": arguments, "sql": sql, "parameters": params, "result": result}
         return dict(answer=answer, facts=facts, citations=citations, trace=trace)
+
+
+def chart_spec(columns: list[str], rows: list[dict]) -> dict | None:
+    """Pick a bar or line chart when the result has one label column and one numeric column."""
+    if len(rows) < 2 or len(columns) < 2:
+        return None
+    numeric = [c for c in columns if all(isinstance(r[c], (int, float)) and not isinstance(r[c], bool) for r in rows)]
+    labels = [c for c in columns if c not in numeric]
+    if not numeric or not labels:
+        return None
+    x, y = labels[0], numeric[-1]
+    temporal = any(word in x for word in ("month", "date", "day", "week"))
+    return {"type": "line" if temporal else "bar", "x": x, "y": y}
