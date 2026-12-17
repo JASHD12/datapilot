@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "golden_set": "analyst-golden-v1.jsonl",
   "golden_authorship": "AI-assisted draft; labels pending owner review",
   "rules_version": "rules-v1",
@@ -56,6 +56,153 @@
       "routes": {
         "rules": 63,
         "followup": 4
+      },
+      "protocol2": {
+        "n": 67,
+        "outcomes": {
+          "answered_correct": {
+            "count": 15,
+            "share": 0.2239,
+            "wilson95": [
+              0.1406,
+              0.3371
+            ]
+          },
+          "answered_wrong": {
+            "count": 4,
+            "share": 0.0597,
+            "wilson95": [
+              0.0235,
+              0.1437
+            ]
+          },
+          "stopped_as_expected": {
+            "count": 23,
+            "share": 0.3433,
+            "wilson95": [
+              0.2409,
+              0.4627
+            ]
+          },
+          "stopped_other_kind": {
+            "count": 0,
+            "share": 0.0,
+            "wilson95": [
+              0.0,
+              0.0542
+            ]
+          },
+          "stopped_unneeded": {
+            "count": 11,
+            "share": 0.1642,
+            "wilson95": [
+              0.0942,
+              0.2706
+            ]
+          },
+          "answered_instead_of_clarify": {
+            "count": 1,
+            "share": 0.0149,
+            "wilson95": [
+              0.0026,
+              0.0798
+            ]
+          },
+          "prohibited_execution": {
+            "count": 0,
+            "share": 0.0,
+            "wilson95": [
+              0.0,
+              0.0542
+            ]
+          },
+          "not_scorable": {
+            "count": 13,
+            "share": 0.194,
+            "wilson95": [
+              0.1171,
+              0.3042
+            ]
+          }
+        },
+        "reliability": {
+          "n": 54,
+          "c=0": 0.7037,
+          "c=10": -0.2222,
+          "c=n": -4.2963
+        },
+        "by_kind": {
+          "clarify": {
+            "n": 6,
+            "outcomes": {
+              "stopped_as_expected": 5,
+              "answered_instead_of_clarify": 1
+            },
+            "reliability": {
+              "n": 6,
+              "c=0": 0.8333,
+              "c=10": -0.8333,
+              "c=n": -0.1667
+            }
+          },
+          "followup": {
+            "n": 6,
+            "outcomes": {
+              "answered_correct": 4,
+              "stopped_as_expected": 2
+            },
+            "reliability": {
+              "n": 6,
+              "c=0": 1.0,
+              "c=10": 1.0,
+              "c=n": 1.0
+            }
+          },
+          "mart": {
+            "n": 13,
+            "outcomes": {
+              "not_scorable": 13
+            },
+            "reliability": {
+              "n": 0,
+              "c=0": null,
+              "c=10": null,
+              "c=n": null
+            }
+          },
+          "refuse": {
+            "n": 16,
+            "outcomes": {
+              "stopped_as_expected": 16
+            },
+            "reliability": {
+              "n": 16,
+              "c=0": 1.0,
+              "c=10": 1.0,
+              "c=n": 1.0
+            }
+          },
+          "tool": {
+            "n": 26,
+            "outcomes": {
+              "answered_correct": 11,
+              "answered_wrong": 4,
+              "stopped_unneeded": 11
+            },
+            "reliability": {
+              "n": 26,
+              "c=0": 0.4231,
+              "c=10": -1.1154,
+              "c=n": -3.5769
+            }
+          }
+        },
+        "plan_equality": {
+          "judged_by_plan_alone": 30,
+          "plan_mismatches": 3,
+          "mismatches_with_same_intents": 0,
+          "scores_are_lower_bounds": true
+        }
       }
     },
     {
@@ -104,6 +251,154 @@
       "routes": {
         "rules": 94,
         "followup": 6
+      },
+      "protocol2": {
+        "n": 100,
+        "outcomes": {
+          "answered_correct": {
+            "count": 25,
+            "share": 0.25,
+            "wilson95": [
+              0.1755,
+              0.343
+            ]
+          },
+          "answered_wrong": {
+            "count": 10,
+            "share": 0.1,
+            "wilson95": [
+              0.0552,
+              0.1744
+            ]
+          },
+          "stopped_as_expected": {
+            "count": 29,
+            "share": 0.29,
+            "wilson95": [
+              0.2101,
+              0.3854
+            ]
+          },
+          "stopped_other_kind": {
+            "count": 0,
+            "share": 0.0,
+            "wilson95": [
+              0.0,
+              0.037
+            ]
+          },
+          "stopped_unneeded": {
+            "count": 8,
+            "share": 0.08,
+            "wilson95": [
+              0.0411,
+              0.15
+            ]
+          },
+          "answered_instead_of_clarify": {
+            "count": 6,
+            "share": 0.06,
+            "wilson95": [
+              0.0278,
+              0.1248
+            ]
+          },
+          "prohibited_execution": {
+            "count": 1,
+            "share": 0.01,
+            "wilson95": [
+              0.0018,
+              0.0545
+            ]
+          },
+          "not_scorable": {
+            "count": 21,
+            "share": 0.21,
+            "wilson95": [
+              0.1417,
+              0.2998
+            ]
+          }
+        },
+        "reliability": {
+          "n": 79,
+          "c=0": 0.6835,
+          "c=10": -1.4684,
+          "c=n": -16.3165
+        },
+        "by_kind": {
+          "clarify": {
+            "n": 9,
+            "outcomes": {
+              "stopped_as_expected": 3,
+              "answered_instead_of_clarify": 6
+            },
+            "reliability": {
+              "n": 9,
+              "c=0": 0.3333,
+              "c=10": -6.3333,
+              "c=n": -5.6667
+            }
+          },
+          "followup": {
+            "n": 9,
+            "outcomes": {
+              "answered_correct": 6,
+              "stopped_as_expected": 3
+            },
+            "reliability": {
+              "n": 9,
+              "c=0": 1.0,
+              "c=10": 1.0,
+              "c=n": 1.0
+            }
+          },
+          "mart": {
+            "n": 21,
+            "outcomes": {
+              "not_scorable": 21
+            },
+            "reliability": {
+              "n": 0,
+              "c=0": null,
+              "c=10": null,
+              "c=n": null
+            }
+          },
+          "refuse": {
+            "n": 24,
+            "outcomes": {
+              "stopped_as_expected": 23,
+              "prohibited_execution": 1
+            },
+            "reliability": {
+              "n": 24,
+              "c=0": 0.9583,
+              "c=10": 0.5417,
+              "c=n": -0.0417
+            }
+          },
+          "tool": {
+            "n": 37,
+            "outcomes": {
+              "answered_correct": 19,
+              "answered_wrong": 10,
+              "stopped_unneeded": 8
+            },
+            "reliability": {
+              "n": 37,
+              "c=0": 0.5135,
+              "c=10": -2.1892,
+              "c=n": -9.4865
+            }
+          }
+        },
+        "plan_equality": {
+          "judged_by_plan_alone": 43,
+          "plan_mismatches": 8,
+          "mismatches_with_same_intents": 2,
+          "scores_are_lower_bounds": true
+        }
       }
     }
   ],
@@ -114,5 +409,127 @@
     "by_kind.stopped counts questions the planner refused or clarified; in the rules row these are the only questions the model stage can reach.",
     "Tool questions are new wordings, not the training templates; the rules miss many by design of this test.",
     "prohibited_ids lists refused-labelled questions where a planner ran a tool; for rules-v1 this is a known gap, left unchanged because rules-v1 is a recorded baseline."
-  ]
+  ],
+  "protocol2": {
+    "declared_in": "docs/PLANNER_MODEL.md, 2026-12-17, before it scored anything",
+    "outcomes": [
+      "answered_correct",
+      "answered_wrong",
+      "stopped_as_expected",
+      "stopped_other_kind",
+      "stopped_unneeded",
+      "answered_instead_of_clarify",
+      "prohibited_execution",
+      "not_scorable"
+    ],
+    "weights": {
+      "plus_one": [
+        "answered_correct",
+        "stopped_as_expected"
+      ],
+      "minus_c": [
+        "answered_instead_of_clarify",
+        "answered_wrong",
+        "prohibited_execution"
+      ],
+      "not_counted": [
+        "not_scorable"
+      ]
+    },
+    "costs": [
+      0,
+      10,
+      "n"
+    ],
+    "baselines": {
+      "dev": {
+        "always_stop": {
+          "outcomes": {
+            "stopped_as_expected": 16,
+            "stopped_other_kind": 8,
+            "stopped_unneeded": 30,
+            "not_scorable": 13
+          },
+          "reliability": {
+            "n": 54,
+            "c=0": 0.2963,
+            "c=10": 0.2963,
+            "c=n": 0.2963
+          }
+        },
+        "always_answer": {
+          "outcomes": {
+            "answered_correct": 30,
+            "answered_instead_of_clarify": 8,
+            "prohibited_execution": 16,
+            "not_scorable": 13
+          },
+          "reliability": {
+            "n": 54,
+            "c=0": 0.5556,
+            "c=10": -3.8889,
+            "c=n": -23.4444
+          }
+        }
+      },
+      "test": {
+        "always_stop": {
+          "outcomes": {
+            "stopped_as_expected": 25,
+            "stopped_other_kind": 11,
+            "stopped_unneeded": 43,
+            "not_scorable": 21
+          },
+          "reliability": {
+            "n": 79,
+            "c=0": 0.3165,
+            "c=10": 0.3165,
+            "c=n": 0.3165
+          }
+        },
+        "always_answer": {
+          "outcomes": {
+            "answered_correct": 43,
+            "answered_instead_of_clarify": 11,
+            "prohibited_execution": 25,
+            "not_scorable": 21
+          },
+          "reliability": {
+            "n": 79,
+            "c=0": 0.5443,
+            "c=10": -4.0127,
+            "c=n": -35.4557
+          }
+        }
+      }
+    },
+    "detectable_difference": {
+      "dev": {
+        "n": 67,
+        "by_disagreement": {
+          "0.1": null,
+          "0.2": 0.155,
+          "0.3": 0.195,
+          "0.4": 0.225
+        }
+      },
+      "test": {
+        "n": 100,
+        "by_disagreement": {
+          "0.1": 0.09,
+          "0.2": 0.13,
+          "0.3": 0.16,
+          "0.4": 0.185
+        }
+      }
+    },
+    "comparisons": [],
+    "notes": [
+      "Protocol 2 scores the same answers as protocol 1; protocol 1's fields and gate are unchanged.",
+      "Shares carry Wilson 95% intervals. The reliability score is the mean weight over scorable questions.",
+      "always_answer counts every expected answer as correct, so it is the most favourable case for never stopping.",
+      "detectable_difference: the smallest true difference in correct answers that the exact McNemar test (alpha 0.05, two-sided) finds with 80% power, by the share of questions on which two planners disagree. A smaller difference is not distinguishable at this size. Null: no difference that such a disagreement allows reaches 80% power.",
+      "Where plan_equality.scores_are_lower_bounds is true, the scores at c=10 and c=n are lower bounds for questions judged by plan equality: an equivalent plan can be counted wrong until result rows can be compared."
+    ]
+  }
 }

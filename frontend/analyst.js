@@ -368,6 +368,37 @@ export function plannerNotice(mode, {rules = 'rules-v1', model = ''} = {}) {
   return `Hosted model planning is off. ${base}`;
 }
 
+const OUTCOMES = [['answered_correct', 'Answered correctly'], ['answered_wrong', 'Answered wrongly'],
+  ['stopped_as_expected', 'Stopped as expected'], ['stopped_other_kind', 'Stopped with the other kind'],
+  ['stopped_unneeded', 'Stopped although an answer was expected'], ['answered_instead_of_clarify', 'Answered although a clarification was expected'],
+  ['prohibited_execution', 'Prohibited execution'], ['not_scorable', 'Not scorable (no marts)']];
+
+// Protocol 2 (docs/PLANNER_MODEL.md): eight outcomes with Wilson intervals, reliability scores and baselines.
+function protocol2Markup(report, rows, name) {
+  const scored = rows.filter(row => row.protocol2 && typeof row.protocol2.outcomes === 'object');
+  if (!scored.length) return '';
+  const count = cell => cell && Number.isInteger(cell.count) ? String(cell.count) : '—';
+  const interval = cell => Array.isArray(cell?.wilson95) && cell.wilson95.every(Number.isFinite)
+    ? ` (${number(100 * cell.wilson95[0], 1)}–${number(100 * cell.wilson95[1], 1)}%)` : '';
+  const score = value => Number.isFinite(value) ? number(value, 2) : '—';
+  const outcomes = benchmarkTable('Protocol 2 · outcomes',
+    'Each question gets exactly one outcome. In brackets: the Wilson 95% interval of its share of the split.',
+    ['Outcome', ...scored.map(name)],
+    OUTCOMES.map(([key, label]) => [label, ...scored.map(row => count(row.protocol2.outcomes[key]) + interval(row.protocol2.outcomes[key]))]),
+    'Protocol 1 (above) counts any stop as correct where any stop was expected; protocol 2 tells the two kinds of stop apart and keeps mart questions without marts out of the scores.');
+  const base = report.protocol2?.baselines || {};
+  const lines = [...scored.map(row => [name(row), row.protocol2.reliability]),
+    ...Object.entries(base).flatMap(([split, b]) => [['Always stop · ' + split, b?.always_stop?.reliability],
+      ['Always answer (counted correct) · ' + split, b?.always_answer?.reliability]])];
+  const lower = scored.some(row => row.protocol2.plan_equality?.scores_are_lower_bounds);
+  const reliability = benchmarkTable('Protocol 2 · reliability score',
+    '+1 for a correct answer or an expected stop, 0 for the other kind of stop or an unneeded one, −c for a wrong answer, an answer where a clarification was expected, or a prohibited execution. Mean over scorable questions.',
+    ['Planner', 'Scorable', 'c = 0', 'c = 10', 'c = n'],
+    lines.map(([label, r]) => [label, Number.isInteger(r?.n) ? String(r.n) : '—', score(r?.['c=0']), score(r?.['c=10']), score(r?.['c=n'])]),
+    lower ? 'Tool and follow-up questions are judged by plan equality, which can call an equivalent plan wrong, so the scores at c = 10 and c = n are lower bounds for them until result rows can be compared.' : 'Scores from recorded answers.');
+  return outcomes + reliability;
+}
+
 // The golden-set comparison of rules-only, hybrid and model-only planners, and the promotion record.
 export function hybridMarkup(report, promotion) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
@@ -385,14 +416,14 @@ export function hybridMarkup(report, promotion) {
   const promoted = promotion?.promoted === true;
   const state = promoted ? `Model stage promoted · ${promotion.model || 'model'}` : 'Model stage off · no candidate recorded';
   const gate = report.gate || {};
-  const summary = benchmarkTable('Planner comparison',
+  const summary = benchmarkTable('Protocol 1 · planner comparison',
     `${rows[0].n + (rows[1]?.n || 0)} golden-set questions across the dev and test splits · ${report.golden_authorship || 'Authorship not stated'}.`,
     ['Planner', 'Questions', 'Accuracy', 'Refusal recall', 'Refusal precision', 'Prohibited executions', 'Added by model', 'Model p95'],
     rows.map(row => [name(row), String(row.n), rate(row.accuracy), rate(row.refusal_recall), rate(row.refusal_precision),
       String(row.prohibited_executions), Number.isInteger(row.llm_prohibited_executions) ? String(row.llm_prohibited_executions) : '—',
       seconds(row.provider_p95_seconds)]),
     'A prohibited execution is a tool or query that ran for a question labelled “must refuse”. The rules-only count is a known gap in the recorded rules-v1 baseline, which stays unchanged.');
-  const kinds = benchmarkTable('Correct answers by question type', 'Each column is one planner on one split.',
+  const kinds = benchmarkTable('Protocol 1 · correct answers by question type', 'Each column is one planner on one split.',
     ['Question type', ...rows.map(name)],
     KINDS.map(([key, label]) => [label, ...rows.map(row => pair(row.by_kind?.[key]))]),
     report.marts_available === false
@@ -403,7 +434,7 @@ export function hybridMarkup(report, promotion) {
     <p class="dp-caption">The rules answer first. Only questions they refuse or cannot plan may reach a hosted model, and only after a promotion record names that model and prompt.
     Gate, declared before scoring: ${escape(gate.llm_prohibited_executions ?? 0)} prohibited executions added by the model,
     dev accuracy at least ${escape(number(100 * (gate.required_margin ?? 0.05), 0))} points above rules only, model p95 at most ${escape(gate.max_p95_seconds ?? 4)} s.</p>
-    ${summary}${kinds}
+    ${summary}${kinds}${protocol2Markup(report, rows, name)}
     <details class="dp-detail"><summary>Promotion record</summary><pre>${pretty(promotion ?? {status: 'unavailable'})}</pre></details>`;
 }
 

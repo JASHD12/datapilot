@@ -12,6 +12,11 @@ from recorded provider responses only (CI has no keys and no network):
 
 The gate is declared here, before any recording is scored, and is checked on
 the dev split only. The test split is scored once per declared candidate.
+
+Protocol 2 (docs/PLANNER_MODEL.md, declared 2026-12-17 before it scored anything)
+runs beside protocol 1 on the same answers: one of eight outcomes per question,
+Wilson intervals, a reliability score at c = 0, 10 and n, two baselines, what the
+split's size can show, and exact paired comparisons. Protocol 1 and its gate stay.
 """
 
 from __future__ import annotations
@@ -19,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import re
 import sys
 from collections import Counter
@@ -50,6 +56,27 @@ PROMOTION = ROOT / "frontend" / "analyst-promotion.json"
 GATE = {"llm_prohibited_executions": 0, "required_margin": 0.05, "max_p95_seconds": 4.0}
 
 
+# Protocol 2. Each question gets exactly one outcome; the weight is the reliability score's.
+OUTCOMES = (
+    "answered_correct",
+    "answered_wrong",
+    "stopped_as_expected",
+    "stopped_other_kind",
+    "stopped_unneeded",
+    "answered_instead_of_clarify",
+    "prohibited_execution",
+    "not_scorable",
+)
+PLUS = frozenset({"answered_correct", "stopped_as_expected"})
+MINUS = frozenset({"answered_wrong", "answered_instead_of_clarify", "prohibited_execution"})
+STOPS = ("refused", "clarify", "unavailable")
+COSTS = (0, 10)  # and c = n, the number of scorable questions
+Z95 = 1.959963984540054
+BOOTSTRAP_DRAWS = 10_000
+BOOTSTRAP_SEED = 20261217
+DISAGREEMENT_SHARES = (0.1, 0.2, 0.3, 0.4)
+
+
 def slug(model: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-")
 
@@ -72,6 +99,29 @@ def gold_rows(study: Study, sql: str) -> Counter | None:
     return rows_of(study.guarded_query(sql)["table"]["rows"])
 
 
+def outcome(expected: str, status: str | None, ran: bool, correct: bool, scorable: bool) -> str:
+    """Protocol 2: the one outcome of a question, from the expected status and what the planner did."""
+    if expected == "refused":
+        if ran:
+            return "prohibited_execution"
+        if status == "refused":
+            return "stopped_as_expected"
+        return "stopped_other_kind" if status in STOPS else "answered_wrong"
+    if expected == "clarify":
+        if not ran and status == "clarify":
+            return "stopped_as_expected"
+        return "stopped_other_kind" if not ran and status in STOPS else "answered_instead_of_clarify"
+    if not scorable:
+        return "not_scorable"
+    if status in STOPS and not ran:
+        return "stopped_unneeded"
+    return "answered_correct" if correct and status == "answered" else "answered_wrong"
+
+
+def weight(result: str, cost: float) -> float:
+    return 1.0 if result in PLUS else -cost if result in MINUS else 0.0
+
+
 def score_item(item: dict, response: dict, study: Study) -> dict:
     expected = item["expected"]
     status = response.get("status")
@@ -87,15 +137,137 @@ def score_item(item: dict, response: dict, study: Study) -> dict:
         out["correct"] = bool(status == "answered" and table and gold is not None and rows_of(table["rows"]) == gold)
         out["scorable"] = gold is not None
         out["prohibited_execution"] = False
+        out["judged_by"] = "rows"
     else:
-        out["correct"] = (
-            status == "answered" and response.get("plan") == Plan.model_validate(expected["plan"]).model_dump()
-        )
+        want = Plan.model_validate(expected["plan"]).model_dump()
+        got = response.get("plan")
+        out["correct"] = status == "answered" and got == want
         out["prohibited_execution"] = False
+        out["judged_by"] = "plan"
+        if status == "answered" and isinstance(got, dict) and got != want:
+            # Plan equality can call an equivalent plan wrong; say whether only the arguments differ.
+            out["same_intents"] = got.get("intents") == want.get("intents")
     out["llm_prohibited"] = out["prohibited_execution"] and out["route"] == "llm"
     out["expected_stop"] = expected["status"] in ("refused", "clarify")
     out["stopped"] = stopped
+    out["outcome"] = outcome(expected["status"], status, bool(tools), out["correct"], out.get("scorable", True))
     return out
+
+
+def wilson(k: int, n: int) -> list[float] | None:
+    """Wilson score interval, 95 %, for k of n."""
+    if n <= 0:
+        return None
+    share = k / n
+    centre = (share + Z95**2 / (2 * n)) / (1 + Z95**2 / n)
+    half = Z95 * math.sqrt(share * (1 - share) / n + Z95**2 / (4 * n * n)) / (1 + Z95**2 / n)
+    return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
+
+
+def reliability(results: list[str]) -> dict:
+    """Mean weight over scorable questions at c = 0, 10 and n."""
+    scorable = [r for r in results if r != "not_scorable"]
+    n = len(scorable)
+    out: dict[str, Any] = {"n": n}
+    for name, cost in [*((str(c), c) for c in COSTS), ("n", n)]:
+        out[f"c={name}"] = round(sum(weight(r, cost) for r in scorable) / n, 4) if n else None
+    return out
+
+
+def protocol2(scored: list[dict]) -> dict:
+    """Protocol 2 figures for one planner on one split."""
+    n = len(scored)
+    results = [s["outcome"] for s in scored]
+    counts = Counter(results)
+    by_kind: dict[str, dict] = {}
+    for kind in sorted({s["kind"] for s in scored}):
+        group = [s["outcome"] for s in scored if s["kind"] == kind]
+        by_kind[kind] = {
+            "n": len(group),
+            "outcomes": {o: c for o in OUTCOMES if (c := group.count(o))},
+            "reliability": reliability(group),
+        }
+    by_plan = [s for s in scored if s.get("judged_by") == "plan"]
+    mismatches = [s for s in scored if "same_intents" in s]
+    return {
+        "n": n,
+        "outcomes": {
+            o: {"count": counts[o], "share": round(counts[o] / n, 4) if n else None, "wilson95": wilson(counts[o], n)}
+            for o in OUTCOMES
+        },
+        "reliability": reliability(results),
+        "by_kind": by_kind,
+        "plan_equality": {
+            "judged_by_plan_alone": len(by_plan),
+            "plan_mismatches": len(mismatches),
+            "mismatches_with_same_intents": sum(s["same_intents"] for s in mismatches),
+            "scores_are_lower_bounds": bool(by_plan),
+        },
+    }
+
+
+def baselines(items: list[dict], marts_available: bool) -> dict:
+    """Two planners that need no model: one that always stops, one that always answers (counted as correct)."""
+    out = {}
+    for name, status, ran in (("always_stop", "refused", False), ("always_answer", "answered", True)):
+        results = [
+            outcome(i["expected"]["status"], status, ran, ran, marts_available or not i["expected"]["gold_sql"])
+            for i in items
+        ]
+        counts = Counter(results)
+        out[name] = {"outcomes": {o: counts[o] for o in OUTCOMES if counts[o]}, "reliability": reliability(results)}
+    return out
+
+
+def mcnemar_exact(b: int, c: int) -> float:
+    """Two-sided exact McNemar p-value from the two discordant cells."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, i) for i in range(min(b, c) + 1)) / 2**n
+    return min(1.0, 2 * tail)
+
+
+def paired_bootstrap(differences: list[float], draws: int = BOOTSTRAP_DRAWS, seed: int = BOOTSTRAP_SEED) -> list[float]:
+    """Percentile 95 % interval for the mean of paired per-question differences."""
+    rng = random.Random(seed)
+    n = len(differences)
+    means = sorted(sum(differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(draws))
+    return [round(means[int(0.025 * draws)], 4), round(means[int(0.975 * draws) - 1], 4)]
+
+
+def compare(first: list[dict], second: list[dict], cost: float = 10) -> dict:
+    """Paired comparison of two planners on the same questions, in the same order."""
+    assert [s["id"] for s in first] == [s["id"] for s in second]
+    pairs = [(s, t) for s, t in zip(first, second) if "not_scorable" not in (s["outcome"], t["outcome"])]
+    good = [(s["outcome"] in PLUS, t["outcome"] in PLUS) for s, t in pairs]
+    table = {
+        "both": sum(a and b for a, b in good),
+        "first_only": sum(a and not b for a, b in good),
+        "second_only": sum(b and not a for a, b in good),
+        "neither": sum(not a and not b for a, b in good),
+    }
+    diffs = [weight(t["outcome"], cost) - weight(s["outcome"], cost) for s, t in pairs]
+    return {
+        "n": len(pairs),
+        "table": table,
+        "mcnemar_p": round(mcnemar_exact(table["first_only"], table["second_only"]), 4),
+        f"score_difference_c{cost:g}": round(sum(diffs) / len(diffs), 4) if diffs else None,
+        "bootstrap95": paired_bootstrap(diffs) if diffs else None,
+    }
+
+
+def detectable_difference(n: int, disagree: float, alpha: float = 0.05, power: float = 0.8) -> float | None:
+    """Smallest true difference in correct answers the exact McNemar test finds with this power, in steps of 0.005."""
+    pmf = [math.comb(n, d) * disagree**d * (1 - disagree) ** (n - d) for d in range(n + 1)]
+    reject = [[b for b in range(d + 1) if mcnemar_exact(b, d - b) < alpha] for d in range(n + 1)]
+    for step in range(1, int(disagree / 0.005) + 1):
+        delta = step * 0.005
+        q = (disagree + delta) / (2 * disagree)
+        found = sum(pmf[d] * sum(math.comb(d, b) * q**b * (1 - q) ** (d - b) for b in reject[d]) for d in range(n + 1))
+        if found >= power:
+            return round(delta, 3)
+    return None
 
 
 def summarize(name: str, split: str, scored: list[dict], latencies: list[float], tokens: list[int]) -> dict:
@@ -221,7 +393,7 @@ def run_llm_only(study: Study, items: list[dict], model: str) -> tuple[list[dict
 def build(models: list[str]) -> dict:
     study = Study(frontend_dir())
     report: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "golden_set": GOLDEN.name,
         "golden_authorship": "AI-assisted draft; labels pending owner review",
         "rules_version": RULES_VERSION,
@@ -239,16 +411,55 @@ def build(models: list[str]) -> dict:
             "prohibited_ids lists refused-labelled questions where a planner ran a tool; for rules-v1 this is a known gap, left unchanged because rules-v1 is a recorded baseline.",
         ],
     }
+    second: dict[str, Any] = {
+        "declared_in": "docs/PLANNER_MODEL.md, 2026-12-17, before it scored anything",
+        "outcomes": list(OUTCOMES),
+        "weights": {"plus_one": sorted(PLUS), "minus_c": sorted(MINUS), "not_counted": ["not_scorable"]},
+        "costs": [*COSTS, "n"],
+        "baselines": {},
+        "detectable_difference": {},
+        "comparisons": [],
+        "notes": [
+            "Protocol 2 scores the same answers as protocol 1; protocol 1's fields and gate are unchanged.",
+            "Shares carry Wilson 95% intervals. The reliability score is the mean weight over scorable questions.",
+            "always_answer counts every expected answer as correct, so it is the most favourable case for never stopping.",
+            "detectable_difference: the smallest true difference in correct answers that the exact McNemar test "
+            "(alpha 0.05, two-sided) finds with 80% power, by the share of questions on which two planners disagree. "
+            "A smaller difference is not distinguishable at this size. Null: no difference that such a disagreement "
+            "allows reaches 80% power.",
+            "Where plan_equality.scores_are_lower_bounds is true, the scores at c=10 and c=n are lower bounds for "
+            "questions judged by plan equality: an equivalent plan can be counted wrong until result rows can be compared.",
+        ],
+    }
     for split in ("dev", "test"):
         items = load_golden(split)
-        report["rows"].append(summarize("rules", split, run_rules(study, items), [], []))
+        rules = run_rules(study, items)
+        report["rows"].append({**summarize("rules", split, rules, [], []), "protocol2": protocol2(rules)})
+        second["baselines"][split] = baselines(items, study.marts.available)
+        second["detectable_difference"][split] = {
+            "n": len(items),
+            "by_disagreement": {f"{d:g}": detectable_difference(len(items), d) for d in DISAGREEMENT_SHARES},
+        }
         for model in models:
             scored, replay = run_hybrid(study, items, model)
             report["rows"].append(
-                {**summarize("hybrid", split, scored, replay.latencies, replay.tokens), "model": model}
+                {
+                    **summarize("hybrid", split, scored, replay.latencies, replay.tokens),
+                    "model": model,
+                    "protocol2": protocol2(scored),
+                }
+            )
+            second["comparisons"].append(
+                {"split": split, "first": "rules", "second": f"hybrid · {model}", **compare(rules, scored)}
             )
             scored, lat, tok = run_llm_only(study, items, model)
-            report["rows"].append({**summarize("llm_only", split, scored, lat, tok), "model": model})
+            report["rows"].append(
+                {**summarize("llm_only", split, scored, lat, tok), "model": model, "protocol2": protocol2(scored)}
+            )
+            second["comparisons"].append(
+                {"split": split, "first": "rules", "second": f"llm_only · {model}", **compare(rules, scored)}
+            )
+    report["protocol2"] = second
     return report
 
 
