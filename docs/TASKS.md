@@ -14,7 +14,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | F0d | The page says hosted model planning is off | Done | – |
 | F1 | Verify the live path: site check in the probe, counts before shares, a day of probes, wake report | Partly done (cause recorded, gap figures, (a) and (b) built); measurement blocked | H1 steps 2–4 |
 | F10 | Evaluation protocol, second version (first for `rules-v1`) | Done for `rules-v1`; later planners are scored with it as they are recorded | – |
-| F12 | Workflow actions pinned to commit ids | Open | – |
+| F12 | Workflow actions pinned to commit ids | Done (the two deploy workflows' first real run is the owner's next deploy) | – |
 | F11 | Outside scheduler for the probe | Blocked | H12 |
 | F2 | Lead numbers from the full holdout | Partly done (tests); numbers blocked | H3 |
 | F3 | Reranker file for the Space's x86 CPU, with the decision rule recorded before the runs | Proposal only | H11 |
@@ -100,6 +100,23 @@ The workflow files call outside actions by tag and none by commit id. `deploy-we
 List every workflow file on the day (there are seven: the pack named six and did not list `codeql.yml`). For each action take the newest release under the major version in use, from the action's own repository (for an annotated tag, the commit it points to), and write `uses: <owner>/<name>@<40-character commit id> # v<x.y.z>`. Change no version and nothing else in the workflows. A test in `make check` fails on any `uses:` line that is neither a 40-character commit id nor a local path. The two deploy workflows need the owner's variables and secrets, so an agent cannot run them: the progress file says that their pins were checked only by that test and that the owner's next deploy is their first real run.
 
 Updates: the pack proposes adding `.github/dependabot.yml` for `github-actions`. That file already exists and already covers `github-actions` weekly, so nothing is added; Dependabot updates commit-id pins and their version comments. Whether to group those updates into one monthly pull request is the owner's call (a settings-like change, so it stays a proposal). Dependabot raises no vulnerability alert for an action pinned by commit id; the trade-off is recorded in [DECISIONS.md](DECISIONS.md). Done when the test is in `make check` and green in CI, and the diff of the workflow files shows only `uses:` lines.
+
+**Done on 2026-12-17.** All 39 `uses:` lines in the seven workflows name a commit id and the release it was taken from, read with `git ls-remote --tags` from each action's own repository. For every action the major tag in use pointed at the same commit as its newest release, so the commands that run did not change:
+
+| Action | Release | Commit |
+|---|---|---|
+| `actions/attest-build-provenance` | v4.2.2 | `4d101475…` |
+| `actions/checkout` | v7.0.1 | `3d3c42e5…` |
+| `actions/download-artifact` | v8.0.2 | `9000827c…` |
+| `actions/setup-node` | v7.2.0 | `8fccf151…` |
+| `actions/setup-python` | v7.1.0 | `6d4fd22b…` |
+| `actions/upload-artifact` | v7.0.2 | `cf430e03…` |
+| `cloudflare/wrangler-action` | v4.1.3 | `953926a2…` |
+| `docker/build-push-action` | v7.4.0 | `c3c9e263…` |
+| `docker/setup-buildx-action` | v4.4.1 | `f87e5991…` |
+| `github/codeql-action` (`init`, `analyze`) | v3.39.7 | `107d1bed…` |
+
+`tests/test_workflow_pins.py` runs in `make check`. CI, CodeQL and the uptime probe run on every push or schedule, so their pins are exercised; `deploy-api.yml`, `deploy-web.yml`, `benchmark-wake.yml` and `eval-live.yml` need the owner's variables and secrets, so their pins were checked only by that test, and the owner's next run of each is their first real run.
 
 ### F2 · Lead numbers from the full holdout
 
