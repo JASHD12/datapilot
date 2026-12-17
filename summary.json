@@ -1,34 +1,43 @@
 {
-  "generated_at": "2026-12-17T14:28:59+00:00",
+  "generated_at": "2026-12-17T19:16:04+00:00",
   "question": "What happens if we review 40 orders?",
   "windows": {
     "24h": {
-      "probes": 3,
-      "ok": 3,
-      "availability": 1.0,
+      "probes": 4,
+      "ok": 4,
+      "scheduled": 73,
+      "availability": null,
       "p95_ask_ms": 363,
       "longest_gap_minutes": 440
     },
     "30d": {
-      "probes": 3,
-      "ok": 3,
-      "availability": 1.0,
+      "probes": 4,
+      "ok": 4,
+      "scheduled": 73,
+      "availability": null,
       "p95_ask_ms": 363,
       "longest_gap_minutes": 440
     },
     "90d": {
-      "probes": 3,
-      "ok": 3,
-      "availability": 1.0,
+      "probes": 4,
+      "ok": 4,
+      "scheduled": 73,
+      "availability": null,
       "p95_ask_ms": 363,
       "longest_gap_minutes": 440
     }
   },
+  "share_rule": {
+    "min_probes": 20,
+    "min_share_of_scheduled": 0.5
+  },
   "consecutive_failures": 0,
-  "last_release_id": "3cdae4ce54ae2b6cc38ac5071f88e00b95a4e50127598cd4f75e1f79f28a7f64",
+  "last_release_id": "8e5cac194f4edd1a2ea8bbd040a91fe2997088dfe49306f002fbd561e1ec21e9",
   "site_version": "0.6.0",
   "api_version": "0.7.0",
   "versions_match": false,
+  "site_ok": true,
+  "site_failures": 0,
   "recent": [
     {
       "at": "2026-12-17T00:53:12+00:00",
@@ -44,6 +53,11 @@
       "at": "2026-12-17T14:28:59+00:00",
       "ok": true,
       "ask_ms": 208
+    },
+    {
+      "at": "2026-12-17T19:16:04+00:00",
+      "ok": true,
+      "ask_ms": 42
     }
   ]
 }
