@@ -2,6 +2,33 @@
 
 A dated log of decisions the owner took, newest first. Each entry says what was decided and why, and links the change that carried it out. Architecture decisions with longer reasoning live in [`adr/`](adr/). Open work that follows from these decisions is in [TASKS.md](TASKS.md).
 
+## 2026-12-17 · Third issue of the handover pack (revision 4 and its addendum)
+
+The planning session sent revision 4 of the pack and, later the same day, an addendum; the owner chose to record both and to carry out the tasks that need no owner item. The recorded text in [TASKS.md](TASKS.md) was changed in place; this entry says what changed and why.
+
+**Three more rules for every session**, joining those of the earlier issues:
+
+- End every session with a short report in [PROGRESS.md](PROGRESS.md): live addresses, commits, checks that passed, result files, known limits, running costs, and the owner approvals still open.
+- Text that leaves the repository under the owner's name (an issue, a comment, a post, an abstract, a note to a maintainer) is drafted as a fact sheet; the owner writes the final wording. Each draft carries one line on how the tool was built, for the owner to keep or reword. No specification proposal is drafted as a pull request, and no draft asks for stars or votes.
+- Hugging Face: no session proposes to delete, duplicate, transfer or re-create an existing Space or dataset. A re-creation can fail (reported: free-hardware Docker and Gradio Spaces need a paid plan since July 2026; not re-checked, see [SOURCES.md](SOURCES.md)).
+
+**What changed in the tasks:**
+
+- **F1 (a), (b): before F0b, no owner item.** The uptime job ended at the site check when the site did not answer, so no row was written; the site check moves into the probe as `site_ok`. A share of two probes read as "100%"; counts now come first.
+- **Presentation rule for availability shares, recorded before the change (F1 b).** A window shows "X of Y probes answered; Z were scheduled". It shows a share only when it holds at least 20 probes and at least half of the probes scheduled in it (one every 15 minutes, so 96 a day); otherwise it says "not enough probes yet". Twenty keeps a single failure from moving the share by more than 5 points; half of the schedule keeps a share from describing a window that was mostly not observed.
+- **F10, new: evaluation protocol 2** with eight outcomes (the addendum added "answered although a clarification was expected"), Wilson intervals, a reliability score at c = 0, 10 and n, two baselines, and paired tests for comparisons. Protocol 1, its report and its gate stay as recorded.
+- **F12, new: workflow actions pinned to commit ids.** Conflict recorded for the owner: the pack asks to propose `.github/dependabot.yml` for `github-actions` as its own commit, but the file already exists and covers `github-actions` weekly, so nothing is added. Trade-off: a commit id cannot be moved like a tag, but Dependabot raises no vulnerability alert for an action pinned by commit id, so the weekly version updates are what keep the pins current. Grouping them monthly stays an owner decision. The pack named six workflow files; there are seven (`codeql.yml` was not listed), and all are pinned.
+- **F11, new: outside scheduler**, a design for H12; built only after the owner approves it.
+- **F0b in two steps with three checks.** `scripts/smoke_release.py` tests the API only, so it cannot show that a new site answers. The old address stays the public link until the checks pass at the new one.
+- **F3:** the decision rule and its thresholds (nDCG@10 falls by no more than 0.005; warm p95 improves by at least 10 %) are recorded before the runs, and the owner approves them with H11.
+- **F5:** a secondary analysis (review queues per day) is declared before the pinned archive is scored. The primary comparison and the decision rule do not change.
+- **F8:** H13 asks for 30 refusals and 30 harmless look-alikes; every count is printed with its Wilson bound; a limit for refused look-alikes (proposal 3 of 30) is declared before the rule is written; scored with protocol 2.
+- **F4:** scored with protocol 2; candidate models to read first; model revision and prompt hash with every row; a small adversarial set; one sentence on what public leaderboards measure.
+- **Order:** F1 (a) and (b), F10 for `rules-v1`, F12; after H1 F0b; after H12 F11; after H3 F5, F2, F8 (with H13); after H4 and H5 F4, F6; after H7 F7; after H11 F3.
+- **No task:** the engine-level guards a review asked for exist (`agent/executor.py`, `agent/sql_guard.py`, [THREAT_MODEL.md](THREAT_MODEL.md)).
+
+**Pull request 36.** Another session opened [#36](https://github.com/JASHD12/datapilot/pull/36) (README and changelog) while this issue was recorded, which the pack's rule of one agent per repository does not foresee. The owner asked for a review of it, not to stop it; it is left unchanged.
+
 ## 2026-12-17 · Second issue of the handover pack
 
 The planning session issued a second version of the pack the same day, after [#33](https://github.com/JASHD12/datapilot/pull/33) had carried out the first. The tasks stay as recorded in [TASKS.md](TASKS.md); where the second issue differs, the recorded text was changed:
