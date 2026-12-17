@@ -5,14 +5,18 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- A version difference opens its own issue, labelled `version-mismatch` and titled with both versions, instead of the uptime issue.
+- The status summary has a 24-hour window, and each window reports the longest gap between probes; the status page shows it.
+- `docs/TASKS.md` records the second issue of the handover pack: corrected F0, F1 and F8 text, the cause of the probe gaps, and owner items H12 (an outside scheduler, as a proposal) and H13 (held-out questions for `rules-v2`).
 - `docs/DECISIONS.md` records the handover pack the owner approved on 2026-12-17 and earlier decisions; `docs/TASKS.md` lists tasks F0–F9 with their state and the owner items H1–H11 with exact steps; `docs/SOURCES.md` lists the outside facts and when they were last checked.
 - `scripts/check_links.py` fails `make check` and CI on an unresolved `{…}` placeholder in a Markdown link or a relative link to a missing file.
-- The uptime probe compares the version the site serves (`site-config.json`) with the API's (`/v1/analyst/version`) and fails when they differ; the status page shows both. The site address comes from `live_url` in `frontend/site-config.json`. The runbook says how to fix a mismatch.
+- The uptime probe records the version the site serves (`site-config.json`) and the API's (`/v1/analyst/version`); the status page shows both. The site address comes from `live_url` in `frontend/site-config.json`. The runbook says how to fix a difference.
 - The analyst page states under the question form whether hosted model planning is off, in shadow mode or on, from the live API or the committed promotion record.
 - `tests/test_readme_numbers.py` recomputes the README's figures from the committed study and snapshot, and turns on a check of the full-holdout lead once `training/reports/delivery-v2.json` exists.
 
 ### Fixed
 - Two README links (tour and status page) carried an unresolved `{S}` placeholder.
+- A difference between the site's and the API's version no longer counts as a failed probe. Availability, the probe marks and `consecutive_failures` mean that the API answered; rows written with "version mismatch" before this fix count as answered. A version that cannot be read is "unknown".
 
 ### Changed
 - The online test design now takes the intention-to-treat late rate over all eligible orders of randomized seller-week clusters as its primary outcome, with a second analysis on the union of both lists, which is fixed before treatment. The late rate among reviewed orders conditions on a post-treatment selection and moved without any prevention in a seeded simulation. `scripts/power_analysis.py` (schema 2) sizes both analyses with list overlap and cluster design effect; all inputs except the baseline late rate are assumptions.
