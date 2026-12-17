@@ -1,9 +1,12 @@
-"""One status probe: /ready plus one fixed analyst question, appended to a JSON-lines history.
+"""One status probe: /ready, one fixed analyst question and, with --site, the site's version.
 
 Rebuilds summary.json in the format frontend/status.js reads. Counts only probes
-that ran; a gap in the schedule is a gap, not downtime.
+that ran; a gap in the schedule is a gap, not downtime. With --site, a probe also
+fails when the static site and the API report different versions, because the
+page then describes a release the API does not serve.
 
-  python scripts/probe_status.py --url https://example.hf.space --history history.jsonl --summary summary.json
+  python scripts/probe_status.py --url https://example.hf.space --site https://example.pages.dev \
+      --history history.jsonl --summary summary.json
 """
 
 from __future__ import annotations
@@ -23,7 +26,16 @@ KEEP_DAYS = 90
 WINDOWS = {"30d": 30, "90d": 90}
 
 
-def probe(client: httpx.Client) -> dict:
+def versions(client: httpx.Client, site: httpx.Client) -> dict:
+    """The version each side reports: the site's site-config.json and the API's /v1/analyst/version."""
+    api = client.get("/v1/analyst/version")
+    api.raise_for_status()
+    page = site.get("/site-config.json")
+    page.raise_for_status()
+    return {"api_version": api.json().get("version"), "site_version": page.json().get("version")}
+
+
+def probe(client: httpx.Client, site: httpx.Client | None = None) -> dict:
     row: dict = {"at": datetime.now(UTC).isoformat(timespec="seconds"), "ok": False}
     try:
         started = time.monotonic()
@@ -43,6 +55,11 @@ def probe(client: httpx.Client) -> dict:
         if body.get("status") != "answered" or not body.get("citations"):
             row["error"] = "unexpected answer"
             return row
+        if site is not None:
+            row.update(versions(client, site))
+            if not row["api_version"] or row["api_version"] != row["site_version"]:
+                row["error"] = "version mismatch"
+                return row
         row["ok"] = True
     except (httpx.HTTPError, ValueError) as error:
         row["error"] = type(error).__name__
@@ -54,6 +71,18 @@ def p95(values: list[float]) -> float | None:
         return None
     ordered = sorted(values)
     return ordered[min(len(ordered) - 1, math.ceil(0.95 * len(ordered)) - 1)]
+
+
+def latest_versions(history: list[dict]) -> dict:
+    """Site and API versions from the newest probe that compared them; empty if none did."""
+    row = next((r for r in reversed(history) if "api_version" in r or "site_version" in r), None)
+    if row is None:
+        return {}
+    return {
+        "site_version": row.get("site_version"),
+        "api_version": row.get("api_version"),
+        "versions_match": bool(row.get("api_version")) and row.get("api_version") == row.get("site_version"),
+    }
 
 
 def summarize(history: list[dict], now: datetime) -> dict:
@@ -79,21 +108,28 @@ def summarize(history: list[dict], now: datetime) -> dict:
         "windows": windows,
         "consecutive_failures": failures,
         "last_release_id": next((r["release_id"] for r in reversed(history) if r.get("release_id")), None),
+        **latest_versions(history),
         "recent": [{k: r[k] for k in ("at", "ok", "ask_ms") if k in r} for r in history[-96:]],
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--url", required=True)
+    parser.add_argument("--url", required=True, help="API origin")
+    parser.add_argument("--site", help="Static site origin; compares its version with the API's")
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--summary", type=Path, required=True)
     args = parser.parse_args()
     history = []
     if args.history.is_file():
         history = [json.loads(line) for line in args.history.read_text().splitlines() if line.strip()]
-    with httpx.Client(base_url=args.url.rstrip("/"), timeout=120, headers={"User-Agent": "datapilot-status"}) as client:
-        history.append(probe(client))
+    headers = {"User-Agent": "datapilot-status"}
+    with httpx.Client(base_url=args.url.rstrip("/"), timeout=120, headers=headers) as client:
+        if args.site:
+            with httpx.Client(base_url=args.site.rstrip("/"), timeout=30, headers=headers) as site:
+                history.append(probe(client, site))
+        else:
+            history.append(probe(client))
     now = datetime.now(UTC)
     history = [r for r in history if datetime.fromisoformat(r["at"]) >= now - timedelta(days=KEEP_DAYS)]
     args.history.write_text("".join(json.dumps(r) + "\n" for r in history))

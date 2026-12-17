@@ -20,10 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Site
-        run: curl -fsS --retry 3 --max-time 30 https://jashdeep-datapilot.pages.dev/ -o /dev/null
       - uses: actions/checkout@v7
-        if: vars.ANALYST_API_URL != ''
+      # The site address lives in one place, frontend/site-config.json (live_url).
+      - name: Site
+        id: site
+        run: |
+          site="$(python3 -c 'import json; print(json.load(open("frontend/site-config.json"))["live_url"].rstrip("/"))')"
+          echo "url=$site" >> "$GITHUB_OUTPUT"
+          curl -fsS --retry 3 --max-time 30 "$site/" -o /dev/null
       - uses: actions/setup-python@v7
         if: vars.ANALYST_API_URL != ''
         with:
@@ -33,10 +37,12 @@ jobs:
         if: vars.ANALYST_API_URL != ''
         env:
           ORIGIN: ${{ vars.ANALYST_API_URL }}
+          SITE: ${{ steps.site.outputs.url }}
+        # Fails the probe when the site and the API report different versions.
         run: |
           python -m pip install --quiet 'httpx>=0.27,<1'
           git fetch --depth=1 origin status 2>/dev/null && git show FETCH_HEAD:history.jsonl > history.jsonl || true
-          python scripts/probe_status.py --url "$ORIGIN" --history history.jsonl --summary summary.json
+          python scripts/probe_status.py --url "$ORIGIN" --site "$SITE" --history history.jsonl --summary summary.json
       - name: Publish history
         if: vars.ANALYST_API_URL != ''
         run: python scripts/publish_status.py --message "Probe $(date -u +%FT%TZ)" history.jsonl summary.json

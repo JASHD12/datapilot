@@ -41,6 +41,7 @@ jobs:
       - run: pytest --cov --cov-report=xml --cov-report=term
       - name: Coverage gate for the serving, analyst and SQL-guard packages
         run: coverage report --include='src/datapilot/analyst/*,src/datapilot/serving/*,src/datapilot/agent/*' --fail-under=90
+      - run: python scripts/check_links.py
       - run: python scripts/build_demo.py --check
       - run: python scripts/build_public.py --check
       - run: python scripts/build_browser_sample.py --check

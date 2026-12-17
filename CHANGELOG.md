@@ -4,7 +4,20 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- `docs/DECISIONS.md` records the handover pack the owner approved on 2026-12-17 and earlier decisions; `docs/TASKS.md` lists tasks F0–F9 with their state and the owner items H1–H11 with exact steps; `docs/SOURCES.md` lists the outside facts and when they were last checked.
+- `scripts/check_links.py` fails `make check` and CI on an unresolved `{…}` placeholder in a Markdown link or a relative link to a missing file.
+- The uptime probe compares the version the site serves (`site-config.json`) with the API's (`/v1/analyst/version`) and fails when they differ; the status page shows both. The site address comes from `live_url` in `frontend/site-config.json`. The runbook says how to fix a mismatch.
+- The analyst page states under the question form whether hosted model planning is off, in shadow mode or on, from the live API or the committed promotion record.
+- `tests/test_readme_numbers.py` recomputes the README's figures from the committed study and snapshot, and turns on a check of the full-holdout lead once `training/reports/delivery-v2.json` exists.
+
+### Fixed
+- Two README links (tour and status page) carried an unresolved `{S}` placeholder.
+
 ### Changed
+- The online test design now takes the intention-to-treat late rate over all eligible orders of randomized seller-week clusters as its primary outcome, with a second analysis on the union of both lists, which is fixed before treatment. The late rate among reviewed orders conditions on a post-treatment selection and moved without any prevention in a seeded simulation. `scripts/power_analysis.py` (schema 2) sizes both analyses with list overlap and cluster design effect; all inputs except the baseline late rate are assumptions.
+- The README lead names its 400-order sample and points to the pending full-holdout comparison.
+- The roadmap no longer lists streaming answers or more tracing (owner decision of 2026-12-17).
 - The Evaluations route shows the rules-versus-hybrid planner comparison on the golden set and the promotion record. `evaluate_planner_hybrid.py` writes a site copy, `frontend/analyst-hybrid.json`, and `--check` keeps it in step.
 - The project page lists the 0.7 features and links to the system design, runbook, service levels, decision records and security policy.
 - README and CV link to the Space until the Pages deployment is switched on; the README gains a "New in 0.7" section and the golden-set result.

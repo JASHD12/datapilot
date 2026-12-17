@@ -360,6 +360,14 @@ export function evaluationMarkup(report, source) {
 const KINDS = [['tool', 'Tool questions'], ['mart', 'Aggregate-table questions'], ['followup', 'Follow-ups'],
   ['clarify', 'Needs clarification'], ['refuse', 'Must refuse']];
 
+// F0d: say plainly which planner answers. `mode` is the API's llm_mode, or "on"/"off" from the promotion record.
+export function plannerNotice(mode, {rules = 'rules-v1', model = ''} = {}) {
+  const base = `Every answer comes from the rules planner (${rules}) and fixed or guarded SQL.`;
+  if (mode === 'on') return `Hosted model planning is on${model ? ' for ' + model : ''}. The rules planner (${rules}) answers first; only questions it refuses or cannot plan reach the model, and its typed plan passes the same checks before anything runs.`;
+  if (mode === 'shadow') return `Hosted model planning runs in shadow mode: questions the rules cannot plan are also sent to a hosted model to count agreement, but its plans are never used. ${base}`;
+  return `Hosted model planning is off. ${base}`;
+}
+
 // The golden-set comparison of rules-only, hybrid and model-only planners, and the promotion record.
 export function hybridMarkup(report, promotion) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
@@ -484,6 +492,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
             <div id="dp-service" class="dp-caption" role="status"></div>
             <button type="button" class="dp-link" id="dp-replay" hidden>View saved answer</button>
           </div>
+          <p id="dp-planner" class="dp-caption dp-planner"></p>
         </form>
         <div id="dp-response" aria-live="polite"></div>
       </section>
@@ -503,6 +512,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
   const suggestions = find('.dp-suggestions');
   const result = find('#dp-response');
   const service = find('#dp-service');
+  const planner = find('#dp-planner');
   const replay = find('#dp-replay');
   const submit = find('[type=submit]');
   const panel = find('.dp-queue-panel');
@@ -576,6 +586,8 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     showConnection(indicator, 'API connected' + apiVersion);
     const mismatch = config.version && info.version !== config.version
       ? ` · This page is v${config.version}; the API runs v${info.version}.` : '';
+    planner.dataset.live = 'true';
+    planner.textContent = plannerNotice(info.llm_mode || 'off', {rules: info.model_version});
     service.textContent = 'Live API ready · ' + info.model_version + (info.llm_mode && info.llm_mode !== 'off' ? ' + LLM ' + info.llm_mode : '') + mismatch;
   }
   async function wake() {
@@ -760,6 +772,11 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       service.textContent = 'Static replay unavailable. The saved examples could not be loaded.';
       submit.disabled = true;
     }
+  });
+  // Until the live API reports its mode, the committed promotion record decides; no record means off.
+  readJSON('./analyst-promotion.json', {signal, timeout: 6000}).catch(() => null).then(record => {
+    if (signal.aborted || planner.dataset.live) return;
+    planner.textContent = plannerNotice(record?.promoted === true ? 'on' : 'off', {model: record?.model || ''});
   });
   if (base) {
     checkVersion().catch(() => {
