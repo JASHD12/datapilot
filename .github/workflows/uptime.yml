@@ -38,7 +38,8 @@ jobs:
         env:
           ORIGIN: ${{ vars.ANALYST_API_URL }}
           SITE: ${{ steps.site.outputs.url }}
-        # Fails the probe when the site and the API report different versions.
+        # A probe fails only when the API does not answer. It also records the site's and the
+        # API's versions; a difference is reported in its own issue below, not as downtime.
         run: |
           python -m pip install --quiet 'httpx>=0.27,<1'
           git fetch --depth=1 origin status 2>/dev/null && git show FETCH_HEAD:history.jsonl > history.jsonl || true
@@ -56,4 +57,18 @@ jobs:
           if [ "$open" = "0" ]; then
             gh api "repos/${{ github.repository }}/issues" -f title="Analyst API failing status probes" \
               -f body="Three or more consecutive probes failed. Latest run: $RUN_URL. See RUNBOOK.md." -f "labels[]=uptime"
+          fi
+      - name: Open an issue when the site and the API serve different versions
+        if: vars.ANALYST_API_URL != '' && steps.probe.outputs.versions_match == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SITE_VERSION: ${{ steps.probe.outputs.site_version }}
+          API_VERSION: ${{ steps.probe.outputs.api_version }}
+        run: |
+          open=$(gh api "repos/${{ github.repository }}/issues?state=open&labels=version-mismatch" --jq length)
+          if [ "$open" = "0" ]; then
+            gh api "repos/${{ github.repository }}/issues" -f title="Site serves v$SITE_VERSION, API serves v$API_VERSION" \
+              -f body="The API answered, but the site and the API report different versions. This is not downtime. Latest run: $RUN_URL. See RUNBOOK.md, \"Site and API versions differ\"." \
+              -f "labels[]=version-mismatch"
           fi

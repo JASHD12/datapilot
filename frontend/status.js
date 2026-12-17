@@ -41,10 +41,11 @@ export function opsMarkup(summary) {
     <p class="dp-caption">${escape(summary.scope || '')}</p></section>`;
 }
 
-/** Site and API versions from the newest probe that compared them. */
+/** Site and API versions from the newest probe that compared them. A difference is a notice, not downtime. */
 function versionsMarkup(history) {
   if (!('versions_match' in history)) return '';
   const pair = `Site v${escape(history.site_version || '—')} · API v${escape(history.api_version || '—')}`;
+  if (history.versions_match === null) return `<p class="dp-caption dp-versions">${pair} · could not compare</p>`;
   return history.versions_match
     ? `<p class="dp-caption dp-versions">${pair} · one version</p>`
     : `<p class="dp-caption dp-versions dp-warning" role="alert">${pair} · the site and the API differ, so the page may describe a release the API does not serve.</p>`;
@@ -56,7 +57,7 @@ export function historyMarkup(history) {
   const recent = Array.isArray(history.recent) ? history.recent.slice(-96) : [];
   return `<section class="dp-card"><div class="dp-row"><h2 class="dp-title">Probe history</h2><span class="dp-label">Recorded</span></div>
     <dl class="dp-highlights">${windows.map(([name, w]) => `<div><dt>Availability · ${escape(name)}</dt>
-      <dd>${pct(w.availability)}</dd><div class="dp-caption">${fmt(w.ok, 0)} of ${fmt(w.probes, 0)} probes · p95 ask ${fmt(w.p95_ask_ms, 0)} ms</div></div>`).join('')}</dl>
+      <dd>${pct(w.availability)}</dd><div class="dp-caption">${fmt(w.ok, 0)} of ${fmt(w.probes, 0)} probes · p95 ask ${fmt(w.p95_ask_ms, 0)} ms${Number.isFinite(w.longest_gap_minutes) ? ' · longest gap ' + duration(w.longest_gap_minutes * 60) : ''}</div></div>`).join('')}</dl>
     ${recent.length ? `<div class="dp-probes" role="img" aria-label="Last ${recent.length} probes">${recent.map(p =>
       `<i class="${p.ok ? 'ok' : 'fail'}" title="${escape(p.at)} · ${p.ok ? 'ok' : 'failed'}${Number.isFinite(p.ask_ms) ? ' · ' + fmt(p.ask_ms, 0) + ' ms' : ''}"></i>`).join('')}</div>` : ''}
     ${versionsMarkup(history)}

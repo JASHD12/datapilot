@@ -107,6 +107,16 @@ const behind = historyMarkup({...probeBase, versions_match:false, site_version:'
 assert.match(behind, /role="alert"/);
 assert.match(behind, /Site v0\.6\.0 · API v0\.7\.0/);
 assert.doesNotMatch(historyMarkup({...probeBase, versions_match:false, site_version:text, api_version:'1'}), /<img/);
+// A version difference is a notice beside an unchanged availability figure, not downtime.
+const answeredBehind = historyMarkup({...probeBase, windows:{'24h':{probes:4, ok:4, availability:1, p95_ask_ms:90, longest_gap_minutes:735}},
+  recent:[{at:'2026-12-17T00:00:00+00:00', ok:true, ask_ms:90}], versions_match:false, site_version:'0.6.0', api_version:'0.7.0'});
+assert.match(answeredBehind, /<dd>100%<\/dd>/);
+assert.match(answeredBehind, /role="alert"/);
+assert.match(answeredBehind, /class="ok"/);
+assert.doesNotMatch(answeredBehind, /class="fail"/);
+assert.match(answeredBehind, /longest gap 12 h 15 min/);
+assert.match(historyMarkup({...probeBase, versions_match:null, site_version:'unknown', api_version:'0.7.0'}), /Site vunknown · API v0\.7\.0 · could not compare/);
+assert.doesNotMatch(historyMarkup({...probeBase, versions_match:null, site_version:'unknown', api_version:'0.7.0'}), /role="alert"/);
 const hybridReport = json('analyst-hybrid.json');
 // F0d: the page says which planner answers.
 assert.equal(plannerNotice('off'), 'Hosted model planning is off. Every answer comes from the rules planner (rules-v1) and fixed or guarded SQL.');
