@@ -8,6 +8,10 @@ updates:
     # Dependabot leaves those files alone.
     exclude-paths:
       - "training/**"
+    ignore:
+      # The planner extra must match the version the recorded planner run used
+      # (training/inference.py and training/evaluate.py check it).
+      - dependency-name: llama-cpp-python
   - package-ecosystem: npm
     directory: /
     schedule: {interval: weekly}
