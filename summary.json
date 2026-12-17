@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-17T00:53:12+00:00",
+  "question": "What happens if we review 40 orders?",
+  "windows": {
+    "30d": {
+      "probes": 1,
+      "ok": 1,
+      "availability": 1.0,
+      "p95_ask_ms": 45
+    },
+    "90d": {
+      "probes": 1,
+      "ok": 1,
+      "availability": 1.0,
+      "p95_ask_ms": 45
+    }
+  },
+  "consecutive_failures": 0,
+  "last_release_id": "95c56e7ecf40036e29def0e31d2e525f81fc6d691122910e39d2b1a687be406a",
+  "recent": [
+    {
+      "at": "2026-12-17T00:53:12+00:00",
+      "ok": true,
+      "ask_ms": 45
+    }
+  ]
+}
