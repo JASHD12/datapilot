@@ -29,10 +29,22 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements.lock
+          cache-dependency-path: requirements*.lock
+      # The local side of the comparison must search as the Space does: same ONNX runtime and
+      # tokenizer versions (requirements-semantic.lock, as in the Dockerfile) and the same
+      # pinned retrieval models. Issue #38 was a keyword search compared with the reranker.
       - run: |
-          python -m pip install -r requirements.lock
+          python -m pip install -r requirements-semantic.lock
           python -m pip install --no-deps -e .
+      - name: Cache the pinned retrieval models
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: retrieval-models
+          # The file digests are pinned in these two modules; a new pin means a new cache entry.
+          key: retrieval-models-${{ hashFiles('src/datapilot/retrieval_study.py', 'src/datapilot/analyst/retrieval.py') }}
+      - name: Download and verify the pinned retrieval models
+        # Every file, cached or not, is checked against its pinned SHA-256 digest.
+        run: python scripts/benchmark_analyst_retrieval.py --download-models-only --directory retrieval-models
       - name: Wake the Space
         env:
           ORIGIN: ${{ vars.ANALYST_API_URL }}
@@ -42,6 +54,7 @@ jobs:
         env:
           ORIGIN: ${{ vars.ANALYST_API_URL }}
           RELEASE_ID: ${{ inputs.release_id }}
+          DATAPILOT_RETRIEVAL_DIR: retrieval-models
         run: |
           set +e
           args=(--url "$ORIGIN" --pace 2 --out eval-live.json)
@@ -64,7 +77,7 @@ jobs:
         run: |
           body="The nightly live evaluation found a regression or could not finish. Run: $RUN_URL"
           if [ -f eval-live.json ]; then
-            body="$body"$'\n\n```json\n'"$(python -c 'import json;c=json.load(open("eval-live.json"));print(json.dumps({k:c[k] for k in ("release_id","items_scored","stopped_reason","regression")},indent=2))')"$'\n```'
+            body="$body"$'\n\n```json\n'"$(python -c 'import json;c=json.load(open("eval-live.json"));print(json.dumps({k:c[k] for k in ("release_id","items_scored","stopped_reason","local_search_method","not_comparable","regression")},indent=2))')"$'\n```'
           fi
           open=$(gh api "repos/${{ github.repository }}/issues?state=open&labels=eval-live" --jq length)
           if [ "$open" = "0" ]; then

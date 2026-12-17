@@ -5,7 +5,15 @@ limit). Stops at the first HTTP 429, 503 or 504 and never retries. Scores each
 answer with the offline evaluator's rules, compares the run with the recorded
 report for the planner the service says it runs, and exits 1 on a regression:
 
-  python scripts/evaluate_live.py --url https://example.hf.space --out scorecard.json
+  python scripts/evaluate_live.py --url https://example.hf.space --out scorecard.json \
+      --models artifacts   # the pinned retrieval models, as in the Space image
+
+Item by item, the live answers are compared with the same rules run locally. The
+local run must search the way the Space does: with --models (or
+DATAPILOT_RETRIEVAL_DIR) it uses the same pinned retrieval models and threshold;
+without them it falls back to keyword search. An item whose live search used
+another method than the local run is reported as not comparable, never as a
+regression (issue #38: the Space reranks, the local run searched by keywords).
 """
 
 from __future__ import annotations
@@ -13,6 +21,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 import time
 from datetime import UTC, datetime
@@ -44,6 +53,30 @@ def baseline(report: dict, planner: dict) -> dict:
     return next(r for r in rows if r["planner"] == "rules")
 
 
+def search_method(response: dict) -> str | None:
+    """The retrieval method a response's search used, or None if it did not search."""
+    for trace in response.get("tools") or []:
+        if isinstance(trace, dict) and trace.get("name") == "search_evidence":
+            method = (trace.get("arguments") or {}).get("method")
+            return method if isinstance(method, str) else None
+    return None
+
+
+def item_differences(
+    scored: list[dict], local_correct: dict[str, bool], live_methods: dict[str, str | None], local_method: str
+) -> tuple[list[str], list[str]]:
+    """Items the local rules answer correctly and the live service does not, split into
+    regressions and items that are not comparable because the live search used another method."""
+    worse, not_comparable = [], []
+    for s in scored:
+        method = live_methods.get(s["id"])
+        if method is not None and method != local_method:
+            not_comparable.append(s["id"])
+        elif local_correct[s["id"]] and not s["correct"]:
+            worse.append(s["id"])
+    return worse, not_comparable
+
+
 def compare(summary: dict, base: dict, complete: bool, worse: list[str]) -> list[str]:
     """worse: items the local rules answer correctly but the live service did not (rules mode only)."""
     problems = []
@@ -67,6 +100,12 @@ def main() -> None:
     parser.add_argument("--pace", type=float, default=2.0)
     parser.add_argument("--limit", type=int, help="Score only the first N test items")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--models",
+        type=Path,
+        default=Path(os.environ["DATAPILOT_RETRIEVAL_DIR"]) if os.environ.get("DATAPILOT_RETRIEVAL_DIR") else None,
+        help="Pinned retrieval models for the local run (default: DATAPILOT_RETRIEVAL_DIR)",
+    )
     args = parser.parse_args()
     if args.pace < 1.0:
         raise SystemExit("Pace below one second is not allowed against the shared Space.")
@@ -78,9 +117,10 @@ def main() -> None:
         raise SystemExit(f"Release mismatch: live {ready.get('release_id')}, expected {args.release_id}.")
     planner = client.get("/v1/ops/summary").json().get("planner", {})
 
-    study = offline.Study(offline.frontend_dir())
+    study = offline.Study(offline.frontend_dir(), args.models)
     items = offline.load_golden("test")[: args.limit]
     scored, latencies, stopped_reason = [], [], None
+    live_methods: dict[str, str | None] = {}
     for item in items:
         tick = time.monotonic()
         body: dict = {"question": item["question"], "language": item["language"]}
@@ -95,17 +135,21 @@ def main() -> None:
         if response.status_code in STOP or response.status_code != 200:
             stopped_reason = f"HTTP {response.status_code}"
             break
-        scored.append(offline.score_item(item, response.json(), study))
+        answer = response.json()
+        live_methods[item["id"]] = search_method(answer)
+        scored.append(offline.score_item(item, answer, study))
         time.sleep(max(0.0, args.pace - (time.monotonic() - tick)))
 
     summary = offline.summarize("live", "test", scored, latencies, [])
     report = json.loads(offline.REPORT.read_text())
     base = baseline(report, planner)
     worse: list[str] = []
+    not_comparable: list[str] = []
     if base["planner"] == "rules":
-        # Rules are deterministic: compare item by item with the same release run locally.
+        # Rules are deterministic: compare item by item with the same release run locally,
+        # searching with the same method; an item searched another way is not comparable.
         local = {s["id"]: s["correct"] for s in offline.run_rules(study, items)}
-        worse = [s["id"] for s in scored if local[s["id"]] and not s["correct"]]
+        worse, not_comparable = item_differences(scored, local, live_methods, study.method)
     problems = compare(summary, base, stopped_reason is None and len(scored) == len(items), worse)
     card = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -119,6 +163,8 @@ def main() -> None:
         "stopped_reason": stopped_reason,
         "baseline": {k: base[k] for k in ("planner", "accuracy", "refusal_recall", "prohibited_ids")},
         "summary": {k: v for k, v in summary.items() if k != "planner"},
+        "local_search_method": study.method,
+        "not_comparable": not_comparable,
         "regression": problems,
         "note": "Latency includes network time from the runner. Labels are an AI-assisted draft pending owner review.",
     }
