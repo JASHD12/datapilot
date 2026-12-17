@@ -22,6 +22,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 - The online test design now takes the intention-to-treat late rate over all eligible orders of randomized seller-week clusters as its primary outcome, with a second analysis on the union of both lists, which is fixed before treatment. The late rate among reviewed orders conditions on a post-treatment selection and moved without any prevention in a seeded simulation. `scripts/power_analysis.py` (schema 2) sizes both analyses with list overlap and cluster design effect; all inputs except the baseline late rate are assumptions.
 - The README lead names its 400-order sample and points to the pending full-holdout comparison.
+- The README lists the site's routes, the changes since 0.7 and the work declared but not yet run; it states that the Pages mirror serves an older release and that GitHub runs the 15-minute probe schedule far less often.
 - The roadmap no longer lists streaming answers or more tracing (owner decision of 2026-12-17).
 - The Evaluations route shows the rules-versus-hybrid planner comparison on the golden set and the promotion record. `evaluate_planner_hybrid.py` writes a site copy, `frontend/analyst-hybrid.json`, and `--check` keeps it in step.
 - The project page lists the 0.7 features and links to the system design, runbook, service levels, decision records and security policy.
