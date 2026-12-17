@@ -135,7 +135,19 @@ assert.match(plannerNotice('shadow'), /shadow mode.*never used.*rules planner \(
 assert.match(plannerNotice('on', {model:'org/model-1'}), /^Hosted model planning is on for org\/model-1\. The rules planner \(rules-v1\) answers first/);
 assert.match(plannerNotice('off', {rules:'rules-v2'}), /rules planner \(rules-v2\)/);
 const hybridHTML = hybridMarkup(hybridReport, json('analyst-promotion.json'));
-assert.equal((hybridHTML.match(/<table /g) || []).length, 2);
+assert.equal((hybridHTML.match(/<table /g) || []).length, 4);
+// Both protocols are shown and named; protocol 2 shows every outcome with its Wilson interval.
+assert.match(hybridHTML, /Protocol 1 · planner comparison/);
+assert.match(hybridHTML, /Protocol 2 · outcomes/);
+assert.match(hybridHTML, /Answered although a clarification was expected/);
+for (const row of hybridReport.rows) {
+  const cell = row.protocol2.outcomes.answered_instead_of_clarify;
+  assert.ok(hybridHTML.includes(`${cell.count} (${(100 * cell.wilson95[0]).toFixed(1)}`), `Missing protocol 2 cell for ${row.split}`);
+}
+assert.match(hybridHTML, /Always stop · test/);
+assert.match(hybridHTML, /lower bounds/);
+// A report without protocol 2 still renders protocol 1 alone.
+assert.equal((hybridMarkup({...hybridReport, protocol2:undefined, rows:hybridReport.rows.map(({protocol2, ...row}) => row)}, null).match(/<table /g) || []).length, 2);
 assert.match(hybridHTML, /Model stage off/);
 for (const row of hybridReport.rows) {
   assert.ok(hybridHTML.includes(`${row.by_kind.refuse.correct} / ${row.by_kind.refuse.total}`), `Missing refusals for ${row.split}`);

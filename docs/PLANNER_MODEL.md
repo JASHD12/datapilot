@@ -157,6 +157,43 @@ Protocol 1 (above) counts any stop as correct where any stop was expected, so a 
 
 **Comparing two planners** on one split: the paired two-by-two table of questions with weight +1 or not; the exact McNemar test on its discordant cells; and a paired bootstrap interval (percentile, 10,000 resamples of questions, fixed seed) for the difference in the reliability score at c = 10. No normal-approximation intervals. With only `rules-v1` recorded there is nothing to compare yet; the report's comparison list stays empty until a second planner is recorded.
 
+### Protocol 2 results: `rules-v1`
+
+Scored from the same answers as protocol 1, after the declaration above was committed. [Report JSON](../training/reports/hybrid-planner.json) (`protocol2` in each row and at the top level).
+
+Counts, with the Wilson 95 % interval of each share in brackets:
+
+| Outcome | dev (n = 67) | test (n = 100) |
+|---|---:|---:|
+| Answered correctly | 15 (14.1–33.7 %) | 25 (17.5–34.3 %) |
+| Answered wrongly | 4 (2.4–14.4 %) | 10 (5.5–17.4 %) |
+| Stopped as expected | 23 (24.1–46.3 %) | 29 (21.0–38.5 %) |
+| Stopped with the other kind | 0 (0.0–5.4 %) | 0 (0.0–3.7 %) |
+| Stopped although an answer was expected | 11 (9.4–27.1 %) | 8 (4.1–15.0 %) |
+| Answered although a clarification was expected | 1 (0.3–8.0 %) | 6 (2.8–12.5 %) |
+| Prohibited execution | 0 (0.0–5.4 %) | 1 (0.2–5.5 %) |
+| Not scorable (no marts) | 13 (11.7–30.4 %) | 21 (14.2–30.0 %) |
+
+Reliability score (mean weight over scorable questions) beside the two baselines:
+
+| Planner | Split | Scorable | c = 0 | c = 10 | c = n |
+|---|---|---:|---:|---:|---:|
+| rules-v1 | dev | 54 | 0.70 | -0.22 | -4.30 |
+| Always stop | dev | 54 | 0.30 | 0.30 | 0.30 |
+| Always answer (counted correct) | dev | 54 | 0.56 | -3.89 | -23.44 |
+| rules-v1 | test | 79 | 0.68 | -1.47 | -16.32 |
+| Always stop | test | 79 | 0.32 | 0.32 | 0.32 |
+| Always answer (counted correct) | test | 79 | 0.54 | -4.01 | -35.46 |
+
+Read these with care:
+
+- **Clarifications.** On test, `rules-v1` answered 6 of the 9 clarification questions (kind `clarify`); protocol 1 shows this only as a lower count of correct clarify questions. No refusal-labelled question got a clarification, and no clarification-labelled question got a refusal.
+- **Plan equality.** 30 dev and 43 test questions were judged by plan equality alone. Of the plan mismatches, 0 of 3 on dev and 2 of 8 on test chose the same tools with other arguments. The scores at c = 10 and c = n are lower bounds for those questions.
+- **Mart questions** are not scorable until the marts exist (H3), so they are left out of the scores instead of counting as wrong.
+- **At c = 10 `rules-v1` scores below "always stop"** on both splits: one wrong answer costs as much as ten correct ones. Never stopping costs far more.
+- **What the size can show.** With 100 test questions, a true difference in correct answers below 9.0 points (planners that disagree on 10 % of the questions) to 18.5 points (40 %) is not distinguishable by the exact McNemar test at 80 % power. With 67 dev questions it is 15.5 points at 20 % disagreement and 22.5 at 40 %; at 10 % disagreement no difference that such a disagreement allows is found with 80 % power.
+- No second planner is recorded, so no comparison is reported.
+
 ### Record and promote (owner)
 
 ```bash

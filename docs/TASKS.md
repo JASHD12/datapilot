@@ -13,7 +13,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | F0c | The probe compares site and API versions; a difference is not downtime | Done (corrected 2026-12-17) | – |
 | F0d | The page says hosted model planning is off | Done | – |
 | F1 | Verify the live path: site check in the probe, counts before shares, a day of probes, wake report | Partly done (cause recorded, gap figures, (a) and (b) built); measurement blocked | H1 steps 2–4 |
-| F10 | Evaluation protocol, second version (first for `rules-v1`) | Open | – |
+| F10 | Evaluation protocol, second version (first for `rules-v1`) | Done for `rules-v1`; later planners are scored with it as they are recorded | – |
 | F12 | Workflow actions pinned to commit ids | Open | – |
 | F11 | Outside scheduler for the probe | Blocked | H12 |
 | F2 | Lead numbers from the full holdout | Partly done (tests); numbers blocked | H3 |
@@ -83,7 +83,11 @@ Declare protocol 2 in [PLANNER_MODEL.md](PLANNER_MODEL.md) before anything is sc
 
 Report per split and per kind: the eight counts, each share with a Wilson 95 % interval; a reliability score, the mean of +1 for a correct answer or an expected stop, 0 for a stop of the other kind or an unneeded stop, and −c for a wrong answer, an answer where a clarification was expected, or a prohibited execution, for c = 0, 10 and the number of questions (after TrustSQL, with the stop of the other kind as this project's addition; the paper is to be read first and added to [SOURCES.md](SOURCES.md)); and two baselines, "always stop" and "always answer". To compare two planners: the paired two-by-two table, the exact McNemar test, and a paired bootstrap interval for the difference in the score at c = 10; no normal-approximation intervals. The report says what 100 questions can show: a true difference below about 9 points (when two planners disagree on 10 % of the questions) to 19 points (at 40 %) is "not distinguishable at this size".
 
-Protocol 1, its report `training/reports/hybrid-planner.json` and its gate stay as recorded; the gate's own comment asks for a new version when scoring changes, and this is that version. Done when protocol 2 runs beside protocol 1 with a test for every outcome, the `rules-v1` rows for dev and test are committed under protocol 2 from the same recorded answers, and the Evaluations page shows both and says which is which.
+Protocol 1, its report `training/reports/hybrid-planner.json` and its gate stay as recorded; the gate's own comment asks for a new version when scoring changes, and this is that version.
+
+**Done for `rules-v1` on 2026-12-17.** Protocol 2 was declared in [PLANNER_MODEL.md](PLANNER_MODEL.md) in its own commit before the code scored anything; the report (schema 2) carries a `protocol2` block in every row, the baselines, what each split's size can show, and an empty comparison list until a second planner is recorded; the Evaluations page shows both protocols and names them. The detectable differences were computed, not copied: about 9 points at 10 % disagreement to 18.5 points at 40 % on the 100 test questions, close to the pack's 9 to 19. The TrustSQL paper is still to be read (H8).
+
+Done when protocol 2 runs beside protocol 1 with a test for every outcome, the `rules-v1` rows for dev and test are committed under protocol 2 from the same recorded answers, and the Evaluations page shows both and says which is which.
 
 ### F11 · Outside scheduler (blocked by H12)
 
