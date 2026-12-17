@@ -5,6 +5,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- `docs/TASKS.md` and `docs/DECISIONS.md` record the third issue of the handover pack: F1 (a) and (b), new tasks F10 (evaluation protocol 2), F11 (outside scheduler, after H12) and F12 (workflow actions pinned to commit ids), F0b in two steps with three checks, decision rules declared before the runs for F3, F5 and F8, and three rules for every session. `docs/PROGRESS.md` holds the report each session ends with.
 - A version difference opens its own issue, labelled `version-mismatch` and titled with both versions, instead of the uptime issue.
 - The status summary has a 24-hour window, and each window reports the longest gap between probes; the status page shows it.
 - `docs/TASKS.md` records the second issue of the handover pack: corrected F0, F1 and F8 text, the cause of the probe gaps, and owner items H12 (an outside scheduler, as a proposal) and H13 (held-out questions for `rules-v2`).
