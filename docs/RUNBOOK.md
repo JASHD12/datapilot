@@ -26,6 +26,14 @@ The uptime probe reads `version` from the site's `site-config.json` (the address
 - **Fix:** deploy the web site from the same commit as the API (**Deploy web**, which needs `DEPLOY_WEB=true`), or roll the API back to the commit the site was built from. Do not change the version string to silence the notice. Close the issue once a probe reports one version.
 - **Today:** `ANALYST_API_URL` is set and the site has never been deployed by CI, so the site serves an older release than the API. Steps 2 to 4 of owner item H1 in [TASKS.md](TASKS.md) end the difference on the current Pages project; they do not need the new project name.
 
+## Site does not answer (issue labelled `site-down`)
+
+Each probe first requests the site's front page (the address comes from `live_url` in `frontend/site-config.json`) and records the result as `site_ok`; the API probe runs whatever the site does. A site that does not answer is not API downtime: the API's counts and availability figures do not change, and the status page shows a notice. After three probes in a row without an answer from the site, the workflow opens one issue labelled `site-down` while none is open.
+
+- **Meaning:** visitors cannot load the page, although the API may answer.
+- **Check:** open the address by hand. A Cloudflare 522 means the Pages project has no deployment at that address or the address points to the wrong project (F0b in [TASKS.md](TASKS.md)).
+- **Fix:** run **Deploy web** on `main`, or point `live_url` back at the address that serves the site. Close the issue once a probe reports `site_ok`.
+
 ## Production release failed (issue from Deploy API)
 
 The promote job already tried to roll back to `prod-current`. The issue says whether that worked.

@@ -12,7 +12,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | F0b | Site moves to the new Pages project | Blocked | H1, then H2 |
 | F0c | The probe compares site and API versions; a difference is not downtime | Done (corrected 2026-12-17) | – |
 | F0d | The page says hosted model planning is off | Done | – |
-| F1 | Verify the live path: site check in the probe, counts before shares, a day of probes, wake report | Partly done (cause recorded, gap figures built); (a) and (b) open; measurement blocked | (a), (b): – ; the rest: H1 steps 2–4 |
+| F1 | Verify the live path: site check in the probe, counts before shares, a day of probes, wake report | Partly done (cause recorded, gap figures, (a) and (b) built); measurement blocked | H1 steps 2–4 |
 | F10 | Evaluation protocol, second version (first for `rules-v1`) | Open | – |
 | F12 | Workflow actions pinned to commit ids | Open | – |
 | F11 | Outside scheduler for the probe | Blocked | H12 |
@@ -60,7 +60,9 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 - **(a) The site check moves into the probe.** In `.github/workflows/uptime.yml` the step "Site" runs first with `curl -f`. When the site does not answer, the job ends before the API is probed and no row is written; F0b will point `live_url` at a new address. The site check becomes its own field (`site_ok`) in `scripts/probe_status.py`; the API probe always runs; a site that does not answer shows a notice and never changes the API's availability figure.
 - **(b) Counts before shares.** `summarize` prints an availability share for any number of probes, so two probes read as "100%". Show counts first ("2 of 2 probes answered; 96 were scheduled"), and the share only when the window holds at least 20 probes and at least half of the scheduled ones; otherwise "not enough probes yet". Both thresholds are recorded in [DECISIONS.md](DECISIONS.md) as presentation rules before the change.
 
-**Remaining after that:** record, as found, the number of probes in 24 hours and the longest gap; run `benchmark-wake.yml` (A2); show the measured wake time on the page. Done when tests cover "site down, API up" and both sides of each threshold, the wake report is committed, and the status page shows a day of data with the gap figures.
+**(a) and (b) done on 2026-12-17.** The probe records `site_ok` before it probes the API, so the job no longer ends at the site; after three probes in a row without an answer from the site the workflow opens a `site-down` issue ([RUNBOOK.md](RUNBOOK.md)). Each window reports `probes`, `ok` and `scheduled` (from the committed cron), and `availability` is null below the thresholds; the status page shows the counts first.
+
+**Remaining:** record, as found, the number of probes in 24 hours and the longest gap; run `benchmark-wake.yml` (A2); show the measured wake time on the page. Done when tests cover "site down, API up" and both sides of each threshold, the wake report is committed, and the status page shows a day of data with the gap figures.
 
 ### F10 · Evaluation protocol, second version (first for `rules-v1`; needs no owner item; before F8 and F4)
 

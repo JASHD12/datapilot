@@ -108,15 +108,25 @@ assert.match(behind, /role="alert"/);
 assert.match(behind, /Site v0\.6\.0 · API v0\.7\.0/);
 assert.doesNotMatch(historyMarkup({...probeBase, versions_match:false, site_version:text, api_version:'1'}), /<img/);
 // A version difference is a notice beside an unchanged availability figure, not downtime.
-const answeredBehind = historyMarkup({...probeBase, windows:{'24h':{probes:4, ok:4, availability:1, p95_ask_ms:90, longest_gap_minutes:735}},
+const answeredBehind = historyMarkup({...probeBase, windows:{'24h':{probes:4, ok:4, scheduled:96, availability:null, p95_ask_ms:90, longest_gap_minutes:735}},
   recent:[{at:'2026-12-17T00:00:00+00:00', ok:true, ask_ms:90}], versions_match:false, site_version:'0.6.0', api_version:'0.7.0'});
-assert.match(answeredBehind, /<dd>100%<\/dd>/);
+// Counts first; four probes are too few for a share.
+assert.match(answeredBehind, /<dd>4 of 4 probes answered<\/dd>/);
+assert.match(answeredBehind, /96 were scheduled · not enough probes yet for a share/);
+assert.doesNotMatch(answeredBehind, /100%/);
 assert.match(answeredBehind, /role="alert"/);
 assert.match(answeredBehind, /class="ok"/);
 assert.doesNotMatch(answeredBehind, /class="fail"/);
 assert.match(answeredBehind, /longest gap 12 h 15 min/);
 assert.match(historyMarkup({...probeBase, versions_match:null, site_version:'unknown', api_version:'0.7.0'}), /Site vunknown · API v0\.7\.0 · could not compare/);
 assert.doesNotMatch(historyMarkup({...probeBase, versions_match:null, site_version:'unknown', api_version:'0.7.0'}), /role="alert"/);
+// A site that does not answer is its own notice; the API's counts stay as measured.
+const siteDown = historyMarkup({...probeBase, windows:{'24h':{probes:1, ok:1, scheduled:96, availability:null}}, site_ok:false, site_failures:3});
+assert.match(siteDown, /role="alert"[^>]*>The site did not answer the last 3 probes/);
+assert.match(siteDown, /<dd>1 of 1 probes answered<\/dd>/);
+assert.match(historyMarkup({...probeBase, site_ok:true, site_failures:0}), /The site answered the last probe/);
+assert.doesNotMatch(historyMarkup(probeBase), /dp-site/);
+assert.match(historyMarkup({...probeBase, windows:{'24h':{probes:0, ok:0, scheduled:0, availability:null}}}), /no probes yet/);
 const hybridReport = json('analyst-hybrid.json');
 // F0d: the page says which planner answers.
 assert.equal(plannerNotice('off'), 'Hosted model planning is off. Every answer comes from the rules planner (rules-v1) and fixed or guarded SQL.');
@@ -222,7 +232,7 @@ assert.doesNotMatch(answerMarkup({question:'q', response:{...rich, trace_id:'"><
   const history = historyMarkup({generated_at:text, windows:{'30d':{probes:100, ok:99, availability:0.99, p95_ask_ms:812}},
     recent:[{at:text, ok:true, ask_ms:200}, {at:'t', ok:false}]});
   assert.doesNotMatch(history, /<img/);
-  assert.match(history, /99%[\s\S]*99 of 100 probes/);
+  assert.match(history, /99 of 100 probes answered[\s\S]*availability 99%/);
   assert.equal((history.match(/class="fail"/g) || []).length, 1);
 }
 assert.equal(STEPS.length, 5);
@@ -293,7 +303,7 @@ if (process.argv.includes('--browser')) {
         }
       }
       if (url.hostname === 'raw.githubusercontent.com' && url.pathname.endsWith('/status/summary.json')) {
-        return route.fulfill({json:{generated_at:'2026-12-16T00:00:00Z', windows:{'30d':{probes:10, ok:10, availability:1, p95_ask_ms:700}},
+        return route.fulfill({json:{generated_at:'2026-12-16T00:00:00Z', windows:{'30d':{probes:10, ok:10, scheduled:120, availability:null, p95_ask_ms:700}},
           recent:[{at:'t', ok:true, ask_ms:200}]}, headers:{'access-control-allow-origin':'*'}});
       }
       if (url.hostname !== site.hostname) return route.abort();
@@ -377,7 +387,7 @@ if (process.argv.includes('--browser')) {
       await page.locator('.dp-checks').waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Tour overflow at ${width}px`);
       await page.getByRole('link', {name:'Open status'}).click();
-      await page.locator('.dp-history').filter({hasText:'Availability'}).waitFor();
+      await page.locator('.dp-history').filter({hasText:'probes answered'}).waitFor();
       assert.equal(await page.locator('.dp-tour').count(), 0);
     }
     await page.setViewportSize({width:1366,height:900});
@@ -435,7 +445,7 @@ if (process.argv.includes('--browser')) {
     }
     await page.goto(site.href + '#status');
     await page.locator('.dp-ops').filter({hasText:'This process'}).waitFor();
-    await page.locator('.dp-history').filter({hasText:'Availability'}).waitFor();
+    await page.locator('.dp-history').filter({hasText:'probes answered'}).waitFor();
     assert.deepEqual(await page.evaluate(() => window.__csp), [], 'Content-Security-Policy violations');
     assert.deepEqual(errors, []);
     console.log('Browser smoke checks passed on static and live fixtures: share links, tour, wake handling, follow-ups, feedback, traces, break-it, scorer, status, zero CSP violations and five viewport sizes.');

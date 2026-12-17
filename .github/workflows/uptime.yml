@@ -21,13 +21,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      # The site address lives in one place, frontend/site-config.json (live_url).
-      - name: Site
+      # The site address lives in one place, frontend/site-config.json (live_url). The probe
+      # checks the site itself (site_ok), so a site that does not answer never stops the API probe.
+      - name: Site address
         id: site
         run: |
           site="$(python3 -c 'import json; print(json.load(open("frontend/site-config.json"))["live_url"].rstrip("/"))')"
           echo "url=$site" >> "$GITHUB_OUTPUT"
-          curl -fsS --retry 3 --max-time 30 "$site/" -o /dev/null
+      - name: Site only (no API configured)
+        if: vars.ANALYST_API_URL == ''
+        env:
+          SITE: ${{ steps.site.outputs.url }}
+        run: curl -fsS --retry 3 --max-time 30 "$SITE/" -o /dev/null
       - uses: actions/setup-python@v7
         if: vars.ANALYST_API_URL != ''
         with:
@@ -38,8 +43,8 @@ jobs:
         env:
           ORIGIN: ${{ vars.ANALYST_API_URL }}
           SITE: ${{ steps.site.outputs.url }}
-        # A probe fails only when the API does not answer. It also records the site's and the
-        # API's versions; a difference is reported in its own issue below, not as downtime.
+        # A probe fails only when the API does not answer. It also records whether the site
+        # answered and both versions; each is reported in its own issue below, not as downtime.
         run: |
           python -m pip install --quiet 'httpx>=0.27,<1'
           git fetch --depth=1 origin status 2>/dev/null && git show FETCH_HEAD:history.jsonl > history.jsonl || true
@@ -57,6 +62,18 @@ jobs:
           if [ "$open" = "0" ]; then
             gh api "repos/${{ github.repository }}/issues" -f title="Analyst API failing status probes" \
               -f body="Three or more consecutive probes failed. Latest run: $RUN_URL. See RUNBOOK.md." -f "labels[]=uptime"
+          fi
+      - name: Open an issue after three probes in a row without an answer from the site
+        if: vars.ANALYST_API_URL != '' && steps.probe.outputs.site_failures >= 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh api "repos/${{ github.repository }}/issues?state=open&labels=site-down" --jq length)
+          if [ "$open" = "0" ]; then
+            gh api "repos/${{ github.repository }}/issues" -f title="Static site not answering status probes" \
+              -f body="The site did not answer three or more probes in a row; the API probe ran separately. Latest run: $RUN_URL. See RUNBOOK.md, \"Site does not answer\"." \
+              -f "labels[]=site-down"
           fi
       - name: Open an issue when the site and the API serve different versions
         if: vars.ANALYST_API_URL != '' && steps.probe.outputs.versions_match == 'false'

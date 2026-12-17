@@ -5,6 +5,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- The uptime probe checks the site itself (`site_ok`) before it probes the API, so a site that does not answer no longer ends the job without a row. It is a notice on the status page and, after three probes in a row, a `site-down` issue; it never changes the API's figures.
 - `docs/TASKS.md` and `docs/DECISIONS.md` record the third issue of the handover pack: F1 (a) and (b), new tasks F10 (evaluation protocol 2), F11 (outside scheduler, after H12) and F12 (workflow actions pinned to commit ids), F0b in two steps with three checks, decision rules declared before the runs for F3, F5 and F8, and three rules for every session. `docs/PROGRESS.md` holds the report each session ends with.
 - A version difference opens its own issue, labelled `version-mismatch` and titled with both versions, instead of the uptime issue.
 - The status summary has a 24-hour window, and each window reports the longest gap between probes; the status page shows it.
@@ -21,6 +22,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - A difference between the site's and the API's version no longer counts as a failed probe. Availability, the probe marks and `consecutive_failures` mean that the API answered; rows written with "version mismatch" before this fix count as answered. A version that cannot be read is "unknown".
 
 ### Changed
+- The status page shows counts first ("X of Y probes answered", and how many the committed cron scheduled). It shows an availability share only when a window holds at least 20 probes and at least half of the scheduled ones (`scripts/probe_status.py`, rule recorded in `docs/DECISIONS.md`).
 - The online test design now takes the intention-to-treat late rate over all eligible orders of randomized seller-week clusters as its primary outcome, with a second analysis on the union of both lists, which is fixed before treatment. The late rate among reviewed orders conditions on a post-treatment selection and moved without any prevention in a seeded simulation. `scripts/power_analysis.py` (schema 2) sizes both analyses with list overlap and cluster design effect; all inputs except the baseline late rate are assumptions.
 - The README lead names its 400-order sample and points to the pending full-holdout comparison.
 - The roadmap no longer lists streaming answers or more tracing (owner decision of 2026-12-17).
