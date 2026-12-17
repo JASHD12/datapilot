@@ -46,6 +46,7 @@ The promote job already tried to roll back to `prod-current`. The issue says whe
 1. Download the `eval-live` artifact. `regression` lists question ids; `stopped_reason` says whether the run was cut short (429, 503 or a timeout are capacity problems, not answer regressions).
 2. If ids are listed and `llm_mode` is `off`, the live service disagrees with the rules in the repository: check that `release_id` matches the deployed commit. A mismatch means the Space runs an older or newer release than `main`.
 3. If `llm_mode` is `on`, set `DATAPILOT_LLM_MODE=shadow` in the Space variables to take the model out of the answer path while you investigate. The rules keep answering.
+4. Search questions: the local side runs with the same pinned retrieval models as the Space (`local_search_method` in the scorecard should be `rerank`). An item whose live search used another method is listed under `not_comparable`, not as a regression. If `not_comparable` lists search items, the models step of the workflow did not give the local run its models: fix that before reading the comparison (issue #38).
 
 ## Model API trouble
 
