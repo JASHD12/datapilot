@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The site address lives in one place, frontend/site-config.json (live_url). The probe
       # checks the site itself (site_ok), so a site that does not answer never stops the API probe.
       - name: Site address
@@ -33,7 +33,7 @@ jobs:
         env:
           SITE: ${{ steps.site.outputs.url }}
         run: curl -fsS --retry 3 --max-time 30 "$SITE/" -o /dev/null
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: vars.ANALYST_API_URL != ''
         with:
           python-version: "3.12"
