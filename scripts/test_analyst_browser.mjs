@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {analystOrigin, answerMarkup, comparisonMarkup, decisionMarkup, evaluationMarkup, hybridMarkup, readJSON, timelineMarkup, validAnswer} from '../frontend/analyst.js';
+import {analystOrigin, answerMarkup, comparisonMarkup, decisionMarkup, evaluationMarkup, hybridMarkup, plannerNotice, readJSON, timelineMarkup, validAnswer} from '../frontend/analyst.js';
 import {parseShare, shareLink, waitForReady} from '../frontend/live.js';
 import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
 import {queueRank, sampleCSV} from '../frontend/scorer.js';
@@ -99,7 +99,21 @@ for (const field of ['planner_comparison','retrieval_comparison','performance'])
 assert.doesNotMatch(evaluationMarkup(minimalReport, 'Static report'), /<table /);
 assert.doesNotMatch(evaluationMarkup({...minimalReport,planner_comparison:[null,{name:'empty',total:0,exact:0}]}, 'Static report'), /NaN|Infinity|undefined/);
 // The shipped hybrid report renders with its denominators; hostile text stays escaped.
+// The probe history shows both versions and warns when they differ.
+const probeBase = {generated_at:'2026-12-17T00:00:00+00:00', windows:{'30d':{probes:2, ok:1, availability:0.5, p95_ask_ms:300}}, recent:[]};
+assert.doesNotMatch(historyMarkup(probeBase), /dp-versions/);
+assert.match(historyMarkup({...probeBase, versions_match:true, site_version:'0.7.0', api_version:'0.7.0'}), /Site v0\.7\.0 · API v0\.7\.0 · one version/);
+const behind = historyMarkup({...probeBase, versions_match:false, site_version:'0.6.0', api_version:'0.7.0'});
+assert.match(behind, /role="alert"/);
+assert.match(behind, /Site v0\.6\.0 · API v0\.7\.0/);
+assert.doesNotMatch(historyMarkup({...probeBase, versions_match:false, site_version:text, api_version:'1'}), /<img/);
 const hybridReport = json('analyst-hybrid.json');
+// F0d: the page says which planner answers.
+assert.equal(plannerNotice('off'), 'Hosted model planning is off. Every answer comes from the rules planner (rules-v1) and fixed or guarded SQL.');
+assert.equal(plannerNotice(undefined), plannerNotice('off'));
+assert.match(plannerNotice('shadow'), /shadow mode.*never used.*rules planner \(rules-v1\)/);
+assert.match(plannerNotice('on', {model:'org/model-1'}), /^Hosted model planning is on for org\/model-1\. The rules planner \(rules-v1\) answers first/);
+assert.match(plannerNotice('off', {rules:'rules-v2'}), /rules planner \(rules-v2\)/);
 const hybridHTML = hybridMarkup(hybridReport, json('analyst-promotion.json'));
 assert.equal((hybridHTML.match(/<table /g) || []).length, 2);
 assert.match(hybridHTML, /Model stage off/);
@@ -331,6 +345,8 @@ if (process.argv.includes('--browser')) {
     await page.locator('#dp-service').filter({hasText:'Shared question loaded'}).waitFor();
     assert.equal(await page.locator('#analyst-question').inputValue(), '<img src=x onerror=window.__xss=1> late orders');
     assert.equal(await page.evaluate(() => window.__xss), undefined);
+    await page.locator('#dp-planner').filter({hasText:'Hosted model planning is off.'}).waitFor();
+    assert.ok(await page.locator('#dp-planner').isVisible());
     await page.locator('[data-policy=promise]').first().waitFor();
     assert.equal(await page.locator('#dp-capacity').inputValue(), '80');
     // The tour drives the real interface at desktop and phone widths.
@@ -358,6 +374,7 @@ if (process.argv.includes('--browser')) {
     live = true;
     await page.goto(site.href + '?live');
     await page.locator('#dp-service').filter({hasText:'Live API ready'}).waitFor();
+    await page.locator('#dp-planner').filter({hasText:'rules planner (fixture-v1)'}).waitFor();
     await page.locator('[data-answer-mode=replay]').waitFor();
     await page.getByRole('button', {name:'Ask live'}).click();
     await page.locator('[data-answer-mode=live]').waitFor();

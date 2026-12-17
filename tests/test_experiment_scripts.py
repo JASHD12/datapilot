@@ -48,9 +48,12 @@ def test_bootstrap_is_seeded_and_brackets_a_clear_difference(monkeypatch):
     assert first == again
     low, high = first["differences"]["good - noise"]["0.05"]
     assert 0 < low <= high
-    assert train.decide({"differences": {f"{c} - shortest_promise": {"0.05": [-1, 3]} for c in train.CANDIDATES}})[
-        "recommendation"
-    ] == "shortest_promise"
+    assert (
+        train.decide({"differences": {f"{c} - shortest_promise": {"0.05": [-1, 3]} for c in train.CANDIDATES}})[
+            "recommendation"
+        ]
+        == "shortest_promise"
+    )
 
 
 def test_validation_windows_expand_and_purge_pending_labels():
@@ -81,6 +84,45 @@ def test_monitoring_replay_weeks(monkeypatch):
 
 def test_power_analysis_matches_the_committed_design():
     report = power.build()
+    assert report["schema_version"] == 2
     assert report["baseline"]["rate"] == pytest.approx(674 / 19294, abs=1e-5)
     assert power.per_arm(0.10, 0.08) > power.per_arm(0.10, 0.05)
-    assert all(r["orders_per_arm"] >= r["orders_per_arm_unclustered"] * 0.74 for r in report["platform_metric"])
+    for row in report["itt"]:
+        # The ITT difference is review share x prevention x precision gap.
+        gap = row["precision_treatment"] - row["precision_control"]
+        assert row["difference"] == pytest.approx(-row["review_share"] * row["prevention"] * gap, abs=1e-6)
+        sizes = [x["n"] for x in row["eligible_orders_per_arm"]]
+        unclustered = row["eligible_orders_per_arm_unclustered"]
+        assert min(sizes) >= unclustered * 0.75 and max(sizes) > unclustered
+    for row in report["union_set"]:
+        size = 2 - row["overlap"]
+        assert row["union_share_of_eligible"] == pytest.approx(row["review_share"] * size, abs=1e-4)
+        assert row["late_rate_control"] - row["late_rate_treatment"] == pytest.approx(
+            row["prevention"] * (row["precision_treatment"] - row["precision_control"]) / size, abs=2e-6
+        )
+        # Restricting to the union set needs fewer eligible orders than the full ITT analysis.
+        itt = next(
+            r
+            for r in report["itt"]
+            if all(r[k] == row[k] for k in ("review_share", "precision_control", "precision_treatment", "prevention"))
+        )
+        assert max(x["n"] for x in row["eligible_orders_per_arm"]) < min(x["n"] for x in itt["eligible_orders_per_arm"])
+
+
+def test_reviewed_order_metric_moves_without_any_prevention():
+    # Zero prevention: reviews change nothing, so a valid metric must not move.
+    out = power.simulate(prevention=0.0, replications=60)
+    assert out["precision_gap"]["range_95"][0] > 0  # The treatment ranking lists more late orders.
+    assert out["reviewed_orders"]["range_95"][0] > 0  # The old metric moves anyway.
+    for metric in ("itt", "union"):
+        low, high = out[metric]["range_95"]
+        assert low < 0 < high
+    assert abs(out["itt"]["mean"]) < 0.002
+
+
+def test_itt_difference_recovers_the_design_formula():
+    out = power.simulate(prevention=0.5, replications=60)
+    expected = -power.SIM_SHARE * 0.5 * out["precision_gap"]["mean"]
+    assert out["itt"]["mean"] == pytest.approx(expected, abs=0.001)
+    assert out["union"]["range_95"][1] < 0
+    assert out == power.simulate(prevention=0.5, replications=60)  # Seeded.

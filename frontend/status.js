@@ -41,6 +41,15 @@ export function opsMarkup(summary) {
     <p class="dp-caption">${escape(summary.scope || '')}</p></section>`;
 }
 
+/** Site and API versions from the newest probe that compared them. */
+function versionsMarkup(history) {
+  if (!('versions_match' in history)) return '';
+  const pair = `Site v${escape(history.site_version || '—')} · API v${escape(history.api_version || '—')}`;
+  return history.versions_match
+    ? `<p class="dp-caption dp-versions">${pair} · one version</p>`
+    : `<p class="dp-caption dp-versions dp-warning" role="alert">${pair} · the site and the API differ, so the page may describe a release the API does not serve.</p>`;
+}
+
 /** Probe history written by the uptime workflow to the status branch. */
 export function historyMarkup(history) {
   const windows = Object.entries(history.windows || {});
@@ -50,6 +59,7 @@ export function historyMarkup(history) {
       <dd>${pct(w.availability)}</dd><div class="dp-caption">${fmt(w.ok, 0)} of ${fmt(w.probes, 0)} probes · p95 ask ${fmt(w.p95_ask_ms, 0)} ms</div></div>`).join('')}</dl>
     ${recent.length ? `<div class="dp-probes" role="img" aria-label="Last ${recent.length} probes">${recent.map(p =>
       `<i class="${p.ok ? 'ok' : 'fail'}" title="${escape(p.at)} · ${p.ok ? 'ok' : 'failed'}${Number.isFinite(p.ask_ms) ? ' · ' + fmt(p.ask_ms, 0) + ' ms' : ''}"></i>`).join('')}</div>` : ''}
+    ${versionsMarkup(history)}
     <p class="dp-caption">Counts only probes that ran. GitHub schedules are not exact, so gaps are shown as gaps, not as downtime. Updated ${escape(history.generated_at || '—')}.</p></section>`;
 }
 

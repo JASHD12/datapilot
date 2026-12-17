@@ -18,6 +18,14 @@ For the person on call (the owner). Each section: how you notice, what to check,
 3. If the last deploy is the cause, run **Deploy API** with `rollback_sha` set to the `prod-current` commit (`git rev-parse prod-current`).
 4. Close the issue once three probes in a row succeed. Note the incident in `docs/GAMEDAY.md` if it taught you something.
 
+## Probe reports "version mismatch"
+
+The uptime probe reads `version` from the site's `site-config.json` (the address comes from `live_url` in `frontend/site-config.json`) and from `GET /v1/analyst/version`. When they differ, the probe counts as a failure and the status page shows both versions with a warning.
+
+- **Meaning:** visitors load a page from one release that talks to an API from another. Answers may still work, but the page can show fields or wording the API does not match.
+- **Fix:** deploy the web site from the same commit as the API (**Deploy web**, which needs `DEPLOY_WEB=true`), or roll the API back to the commit the site was built from. Do not change the version string to silence the probe.
+- **Expected once:** while Pages still serves an older site, setting `ANALYST_API_URL` turns this check on and it fails until the site is deployed from the current release.
+
 ## Production release failed (issue from Deploy API)
 
 The promote job already tried to roll back to `prod-current`. The issue says whether that worked.

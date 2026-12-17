@@ -32,3 +32,50 @@ def test_windows_count_only_probes_that_ran():
 def test_empty_history():
     summary = probe_status.summarize([], NOW)
     assert summary["windows"]["30d"]["availability"] is None and summary["consecutive_failures"] == 0
+
+
+def _clients(api_version: str, site_version: str):
+    import httpx
+
+    def api(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/ready":
+            return httpx.Response(200, json={"ready": True, "release_id": "r1"})
+        if request.url.path == "/v1/analyst/ask":
+            return httpx.Response(200, json={"status": "answered", "citations": [{"id": "c1"}]})
+        if request.url.path == "/v1/analyst/version":
+            return httpx.Response(200, json={"version": api_version})
+        return httpx.Response(404)
+
+    def site(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/site-config.json":
+            return httpx.Response(200, json={"version": site_version})
+        return httpx.Response(404)
+
+    return (
+        httpx.Client(base_url="https://api.test", transport=httpx.MockTransport(api)),
+        httpx.Client(base_url="https://site.test", transport=httpx.MockTransport(site)),
+    )
+
+
+def test_probe_passes_when_site_and_api_serve_one_version():
+    api, site = _clients("0.7.0", "0.7.0")
+    result = probe_status.probe(api, site)
+    assert result["ok"] and result["api_version"] == result["site_version"] == "0.7.0"
+    summary = probe_status.summarize([result], NOW)
+    assert summary["versions_match"] is True and summary["site_version"] == "0.7.0"
+
+
+def test_probe_fails_when_the_site_is_behind_the_api():
+    api, site = _clients("0.7.0", "0.6.0")
+    result = probe_status.probe(api, site)
+    assert not result["ok"] and result["error"] == "version mismatch"
+    summary = probe_status.summarize([result], NOW)
+    assert summary["versions_match"] is False and summary["consecutive_failures"] == 1
+    assert (summary["site_version"], summary["api_version"]) == ("0.6.0", "0.7.0")
+
+
+def test_probe_without_site_keeps_the_old_summary_shape():
+    api, _ = _clients("0.7.0", "0.7.0")
+    result = probe_status.probe(api)
+    assert result["ok"] and "api_version" not in result
+    assert "versions_match" not in probe_status.summarize([result], NOW)

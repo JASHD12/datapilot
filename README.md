@@ -2,7 +2,7 @@
 
 **You can review 40 of 400 orders. Which ones do you check first?**
 
-In a historical Olist sample, checking the shortest delivery promises first caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. DataPilot lets you change the review limit and inspect the DuckDB query behind each count.
+In a historical Olist sample of 400 orders, checking the shortest delivery promises first caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. DataPilot lets you change the review limit and inspect the DuckDB query behind each count. Eleven late orders are too few to rank the two methods; the same comparison on the full chronological holdout is declared and [waits for a run on the pinned archive](docs/TASKS.md#f2--lead-numbers-from-the-full-holdout).
 
 [**Try the live analyst →**](https://jash700-datapilot-api.hf.space/#analyst) · [Two-minute tour](https://jash700-datapilot-api.hf.space/?tour=1) · [Status](https://jash700-datapilot-api.hf.space/#status) · [Explore evaluations](https://jash700-datapilot-api.hf.space/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
 
@@ -14,11 +14,11 @@ The Hugging Face Space serves the site and the API on free hardware, so it can s
 
 ## New in 0.7
 
-- **A guided start.** A [two-minute tour]({S}/?tour=1) drives the real interface in five steps and links each one to its source file. Answers can be shared as links.
+- **A guided start.** A [two-minute tour](https://jash700-datapilot-api.hf.space/?tour=1) drives the real interface in five steps and links each one to its source file. Answers can be shared as links.
 - **Refusals that explain themselves.** Every response names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.
 - **Follow-ups and scoring.** Ask “and at 80?” after an answer; the browser sends the previous typed plan, not the earlier text. Score one order or a 50-row CSV with the exported model.
 - **A hybrid planner behind a gate.** Questions the rules cannot plan may go to a hosted model as one JSON action. It stays off until a recorded candidate passes a gate declared before scoring.
-- **Operated in public.** Probes every 15 minutes feed the [status page]({S}/#status). Deploys go to staging first, run smoke tests and roll back on failure. A nightly paced evaluation runs against the live API.
+- **Operated in public.** Probes every 15 minutes feed the [status page](https://jash700-datapilot-api.hf.space/#status). Deploys go to staging first, run smoke tests and roll back on failure. A nightly paced evaluation runs against the live API.
 
 ## Try it in a minute
 

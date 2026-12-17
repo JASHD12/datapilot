@@ -39,6 +39,7 @@ docker:
 	docker build -t datapilot:local .
 
 check: lint typecheck test
+	$(PY) scripts/check_links.py
 	$(PY) scripts/build_demo.py --check
 	$(PY) scripts/build_public.py --check
 	$(PY) scripts/build_browser_sample.py --check
