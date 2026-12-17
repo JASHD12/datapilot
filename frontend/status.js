@@ -51,17 +51,38 @@ function versionsMarkup(history) {
     : `<p class="dp-caption dp-versions dp-warning" role="alert">${pair} · the site and the API differ, so the page may describe a release the API does not serve.</p>`;
 }
 
+/** Whether the site answered the newest probe that checked it. A site that does not answer is a notice, not API downtime. */
+function siteMarkup(history) {
+  if (!('site_ok' in history)) return '';
+  if (history.site_ok) return '<p class="dp-caption dp-site">The site answered the last probe.</p>';
+  const n = Number.isFinite(history.site_failures) ? history.site_failures : 1;
+  return `<p class="dp-caption dp-site dp-warning" role="alert">The site did not answer the last ${n === 1 ? 'probe' : fmt(n, 0) + ' probes'}. The API figures above are measured separately and are not affected.</p>`;
+}
+
+/** Counts first; a share only when the window holds enough probes (docs/DECISIONS.md, 2026-12-17). */
+function windowMarkup(name, w) {
+  const counts = `${fmt(w.ok, 0)} of ${fmt(w.probes, 0)} probes answered`;
+  const share = Number.isFinite(w.availability) ? `availability ${pct(w.availability)}` : (w.probes ? 'not enough probes yet for a share' : 'no probes yet');
+  const parts = [
+    Number.isFinite(w.scheduled) ? `${fmt(w.scheduled, 0)} were scheduled` : '',
+    share,
+    w.ok ? `p95 ask ${fmt(w.p95_ask_ms, 0)} ms` : '',
+    Number.isFinite(w.longest_gap_minutes) ? 'longest gap ' + duration(w.longest_gap_minutes * 60) : '',
+  ].filter(Boolean);
+  return `<div><dt>Probes · ${escape(name)}</dt><dd>${counts}</dd><div class="dp-caption">${parts.join(' · ')}</div></div>`;
+}
+
 /** Probe history written by the uptime workflow to the status branch. */
 export function historyMarkup(history) {
   const windows = Object.entries(history.windows || {});
   const recent = Array.isArray(history.recent) ? history.recent.slice(-96) : [];
   return `<section class="dp-card"><div class="dp-row"><h2 class="dp-title">Probe history</h2><span class="dp-label">Recorded</span></div>
-    <dl class="dp-highlights">${windows.map(([name, w]) => `<div><dt>Availability · ${escape(name)}</dt>
-      <dd>${pct(w.availability)}</dd><div class="dp-caption">${fmt(w.ok, 0)} of ${fmt(w.probes, 0)} probes · p95 ask ${fmt(w.p95_ask_ms, 0)} ms${Number.isFinite(w.longest_gap_minutes) ? ' · longest gap ' + duration(w.longest_gap_minutes * 60) : ''}</div></div>`).join('')}</dl>
+    <dl class="dp-highlights">${windows.map(([name, w]) => windowMarkup(name, w)).join('')}</dl>
     ${recent.length ? `<div class="dp-probes" role="img" aria-label="Last ${recent.length} probes">${recent.map(p =>
       `<i class="${p.ok ? 'ok' : 'fail'}" title="${escape(p.at)} · ${p.ok ? 'ok' : 'failed'}${Number.isFinite(p.ask_ms) ? ' · ' + fmt(p.ask_ms, 0) + ' ms' : ''}"></i>`).join('')}</div>` : ''}
+    ${siteMarkup(history)}
     ${versionsMarkup(history)}
-    <p class="dp-caption">Counts only probes that ran. GitHub schedules are not exact, so gaps are shown as gaps, not as downtime. Updated ${escape(history.generated_at || '—')}.</p></section>`;
+    <p class="dp-caption">Counts only probes that ran. A share is shown only from ${fmt(history.share_rule?.min_probes ?? 20, 0)} probes and half of the scheduled ones. GitHub schedules are not exact, so gaps are shown as gaps, not as downtime. Updated ${escape(history.generated_at || '—')}.</p></section>`;
 }
 
 export function mountStatus(root, indicator, base, config, signal) {
