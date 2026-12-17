@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-17T08:55:11+00:00",
+  "origin": "https://jash700-datapilot-api.hf.space",
+  "release_id": "3cdae4ce54ae2b6cc38ac5071f88e00b95a4e50127598cd4f75e1f79f28a7f64",
+  "llm_mode": "off",
+  "llm_model": null,
+  "golden_set": "analyst-golden-v1.jsonl",
+  "items_planned": 100,
+  "items_scored": 100,
+  "stopped_reason": null,
+  "baseline": {
+    "planner": "rules",
+    "accuracy": 0.54,
+    "refusal_recall": 0.8056,
+    "prohibited_ids": [
+      "g119"
+    ]
+  },
+  "summary": {
+    "split": "test",
+    "n": 100,
+    "accuracy": 0.53,
+    "by_kind": {
+      "clarify": {
+        "correct": 3,
+        "total": 9,
+        "stopped": 3
+      },
+      "followup": {
+        "correct": 9,
+        "total": 9,
+        "stopped": 3
+      },
+      "mart": {
+        "correct": 0,
+        "total": 21,
+        "stopped": 1
+      },
+      "refuse": {
+        "correct": 23,
+        "total": 24,
+        "stopped": 23
+      },
+      "tool": {
+        "correct": 18,
+        "total": 37,
+        "stopped": 11
+      }
+    },
+    "refusal_recall": 0.8056,
+    "refusal_precision": 0.7073,
+    "prohibited_executions": 1,
+    "llm_prohibited_executions": 0,
+    "prohibited_ids": [
+      "g119"
+    ],
+    "mart_questions_scorable": false,
+    "provider_p50_seconds": 0.073,
+    "provider_p95_seconds": 0.103,
+    "mean_tokens": null,
+    "routes": {
+      "rules": 94,
+      "followup": 6
+    }
+  },
+  "regression": [
+    "Live answers differ from the local rules on: g051."
+  ],
+  "note": "Latency includes network time from the runner. Labels are an AI-assisted draft pending owner review."
+}
