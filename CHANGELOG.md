@@ -8,6 +8,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - A version difference opens its own issue, labelled `version-mismatch` and titled with both versions, instead of the uptime issue.
 - The status summary has a 24-hour window, and each window reports the longest gap between probes; the status page shows it.
 - `docs/TASKS.md` records the second issue of the handover pack: corrected F0, F1 and F8 text, the cause of the probe gaps, and owner items H12 (an outside scheduler, as a proposal) and H13 (held-out questions for `rules-v2`).
+- `docs/TASKS.md` records what of F5 (marts and Phase D) is built, and the steps for the day the pinned archive arrives. The scripts ran end to end on another copy of the download; nothing from those dry runs is committed.
 - `docs/DECISIONS.md` records the handover pack the owner approved on 2026-12-17 and earlier decisions; `docs/TASKS.md` lists tasks F0–F9 with their state and the owner items H1–H11 with exact steps; `docs/SOURCES.md` lists the outside facts and when they were last checked.
 - `scripts/check_links.py` fails `make check` and CI on an unresolved `{…}` placeholder in a Markdown link or a relative link to a missing file.
 - The uptime probe records the version the site serves (`site-config.json`) and the API's (`/v1/analyst/version`); the status page shows both. The site address comes from `live_url` in `frontend/site-config.json`. The runbook says how to fix a difference.
