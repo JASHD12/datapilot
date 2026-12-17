@@ -85,7 +85,7 @@ Report per split and per kind: the eight counts, each share with a Wilson 95 % i
 
 Protocol 1, its report `training/reports/hybrid-planner.json` and its gate stay as recorded; the gate's own comment asks for a new version when scoring changes, and this is that version.
 
-**Done for `rules-v1` on 2026-12-17.** Protocol 2 was declared in [PLANNER_MODEL.md](PLANNER_MODEL.md) in its own commit before the code scored anything; the report (schema 2) carries a `protocol2` block in every row, the baselines, what each split's size can show, and an empty comparison list until a second planner is recorded; the Evaluations page shows both protocols and names them. The detectable differences were computed, not copied: about 9 points at 10 % disagreement to 18.5 points at 40 % on the 100 test questions, close to the pack's 9 to 19. The TrustSQL paper is still to be read (H8).
+**Done for `rules-v1` on 2026-12-17.** Protocol 2 was declared in [PLANNER_MODEL.md](PLANNER_MODEL.md) in its own commit before the code scored anything; the report (schema 2) carries a `protocol2` block in every row, the baselines, what each split's size can show, and an empty comparison list until a second planner is recorded; the Evaluations page shows both protocols and names them. The detectable differences were computed, not copied: about 9 points at 10 % disagreement to 18.5 points at 40 % on the 100 test questions, close to the pack's 9 to 19. The TrustSQL paper was read afterwards: its score has the same weights ([SOURCES.md](SOURCES.md)).
 
 Done when protocol 2 runs beside protocol 1 with a test for every outcome, the `rules-v1` rows for dev and test are committed under protocol 2 from the same recorded answers, and the Evaluations page shows both and says which is which.
 
@@ -99,7 +99,7 @@ The workflow files call outside actions by tag and none by commit id. `deploy-we
 
 List every workflow file on the day (there are seven: the pack named six and did not list `codeql.yml`). For each action take the newest release under the major version in use, from the action's own repository (for an annotated tag, the commit it points to), and write `uses: <owner>/<name>@<40-character commit id> # v<x.y.z>`. Change no version and nothing else in the workflows. A test in `make check` fails on any `uses:` line that is neither a 40-character commit id nor a local path. The two deploy workflows need the owner's variables and secrets, so an agent cannot run them: the progress file says that their pins were checked only by that test and that the owner's next deploy is their first real run.
 
-Updates: the pack proposes adding `.github/dependabot.yml` for `github-actions`. That file already exists and already covers `github-actions` weekly, so nothing is added; Dependabot updates commit-id pins and their version comments. Whether to group those updates into one monthly pull request is the owner's call (a settings-like change, so it stays a proposal). Dependabot raises no vulnerability alert for an action pinned by commit id; the trade-off is recorded in [DECISIONS.md](DECISIONS.md). Done when the test is in `make check` and green in CI, and the diff of the workflow files shows only `uses:` lines.
+Updates: the pack proposes adding `.github/dependabot.yml` for `github-actions`. That file already exists and already covers `github-actions` weekly, so nothing is added; Dependabot updates commit-id pins and their version comments. Whether to group those updates into one monthly pull request is the owner's call (a settings-like change, so it stays a proposal). GitHub's guide now names a workflow dependency lockfile, which also records transitive actions and checks the source repository at run time, as the stronger measure that supersedes commit pinning ([SOURCES.md](SOURCES.md)); adopting it is a proposal for the owner, not built. Dependabot raises no vulnerability alert for an action pinned by commit id; the trade-off is recorded in [DECISIONS.md](DECISIONS.md). Done when the test is in `make check` and green in CI, and the diff of the workflow files shows only `uses:` lines.
 
 **Done on 2026-12-17.** All 39 `uses:` lines in the seven workflows name a commit id and the release it was taken from, read with `git ls-remote --tags` from each action's own repository. For every action the major tag in use pointed at the same commit as its newest release, so the commands that run did not change:
 
@@ -246,7 +246,7 @@ Save a copy outside this repository and confirm to the agent that it exists. The
 
 **H8 · Re-check the outside sources** (pack rule 6)
 
-This session's network could not reach the outside pages in [SOURCES.md](SOURCES.md) (two from the first issue; GitHub's hardening guide, Hugging Face's Space pricing and the TrustSQL paper from the third). Open each, confirm the cited statement, and add the date in that file.
+This session's network could not reach the outside pages in [SOURCES.md](SOURCES.md) (the two from the first issue; the three from the third issue were checked on 2026-12-17). Open each, confirm the cited statement, and add the date in that file.
 
 **H9 · Workers AI binding for the Research form** (with H1)
 

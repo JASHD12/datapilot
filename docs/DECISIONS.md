@@ -10,7 +10,7 @@ The planning session sent revision 4 of the pack and, later the same day, an add
 
 - End every session with a short report in [PROGRESS.md](PROGRESS.md): live addresses, commits, checks that passed, result files, known limits, running costs, and the owner approvals still open.
 - Text that leaves the repository under the owner's name (an issue, a comment, a post, an abstract, a note to a maintainer) is drafted as a fact sheet; the owner writes the final wording. Each draft carries one line on how the tool was built, for the owner to keep or reword. No specification proposal is drafted as a pull request, and no draft asks for stars or votes.
-- Hugging Face: no session proposes to delete, duplicate, transfer or re-create an existing Space or dataset. A re-creation can fail (reported: free-hardware Docker and Gradio Spaces need a paid plan since July 2026; not re-checked, see [SOURCES.md](SOURCES.md)).
+- Hugging Face: no session proposes to delete, duplicate, transfer or re-create an existing Space or dataset. A re-creation can fail: Hugging Face's documentation says Gradio and Docker Spaces need a paid plan to create (checked 2026-12-17; the relayed start date, July 2026, is not on the page; [SOURCES.md](SOURCES.md)).
 
 **What changed in the tasks:**
 

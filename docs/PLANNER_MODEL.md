@@ -151,7 +151,7 @@ Protocol 1 (above) counts any stop as correct where any stop was expected, so a 
 **What is reported, per split and per kind of question:**
 
 - the eight counts, and each count's share of the split with a Wilson 95 % interval;
-- a reliability score: the mean weight over the scorable questions, for c = 0, c = 10 and c = n (the number of scorable questions in the split). This follows the TrustSQL score (+1 for a correct answer or a correct abstention, −c for a wrong answer); the zero for a stop of the other kind is this project's addition. The paper has not yet been re-read from this environment ([SOURCES.md](SOURCES.md), H8);
+- a reliability score: the mean weight over the scorable questions, for c = 0, c = 10 and c = n (the number of scorable questions in the split). This follows the TrustSQL score (+1 for a correct answer or a correct abstention, −c for a wrong answer); the zero for a stop of the other kind is this project's addition. Read in the paper on 2026-12-17: the weights and the three costs match; its N is the number of samples evaluated ([SOURCES.md](SOURCES.md));
 - two baselines on the same questions: **always stop** (refuses every question, runs nothing) and **always answer** (answers every question and runs a tool for it; its answers are counted as correct wherever an answer was expected, so it is the most favourable case for never stopping);
 - what the split's size can show: the smallest true difference in correct answers between two planners that the exact McNemar test at α = 0.05 (two-sided) finds with 80 % power, for planners that disagree on 10 %, 20 %, 30 % and 40 % of the questions. A smaller difference is "not distinguishable at this size".
 

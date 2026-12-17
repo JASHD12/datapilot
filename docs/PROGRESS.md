@@ -4,19 +4,19 @@ Every agent session ends with a short report here, newest first (third issue of 
 
 ## 2026-12-17 · F1 (a, b), F10 for `rules-v1`, F12
 
-- **Live addresses.** API: `https://jash700-datapilot-api.hf.space`, v0.7.0, release `3cdae4ce…` (nightly live evaluation, 08:51 UTC). Site: `https://jashdeep-datapilot.pages.dev`, v0.6.0: the uptime probe opened issue #37 at 07:09 UTC because the two versions differ. Status page: the site's `#status` route, fed from the `status` branch (three probes recorded so far).
+- **Live addresses.** API: `https://jash700-datapilot-api.hf.space`, v0.7.0, release `3cdae4ce…` (nightly live evaluation, 08:51 UTC). Site: `https://jashdeep-datapilot.pages.dev`, v0.6.0: the uptime probe opened issue #37 at 07:09 UTC because the two versions differ. Status page: the site's `#status` route, fed from the `status` branch (three probes recorded so far). The API's release changed to `838766c0…` after #41 deployed.
 - **Commits.** #39 (third issue recorded), #40 (F1 a, b: the probe checks the site itself; counts before shares), #41 (F10: protocol 2 declared, then `rules-v1` scored under it), and the pull request that carries this report (F12: actions pinned to commit ids).
 - **Checks that passed.** `make check` before each commit (368 passed, 1 skipped at the end); browser unit tests and the Playwright suite with zero CSP violations; CI and CodeQL green on #39 to #41; `evaluate_planner_hybrid.py --check`; every workflow file parses.
 - **Result files.** `training/reports/hybrid-planner.json` and its site copy `frontend/analyst-hybrid.json`, schema 2, with protocol 2 rows for `rules-v1` from the committed answers. Nothing was measured live from this session.
 - **Known limits.**
-  - Issue #38: the nightly live evaluation found test item g051 ("Where does the data come from and under which license?") answered by the local rules but not by the live service. Not diagnosed: the live API is not reachable from this environment. A lead to check first: the Space image sets `DATAPILOT_RETRIEVAL_DIR` (`Dockerfile`), so it searches with the retrieval models, while the local comparison in `scripts/evaluate_live.py` runs without them.
+  - Issue #38: the nightly live evaluation found test item g051 ("Where does the data come from and under which license?") answered by the local rules but not by the live service. Cause, read with one request to the live API on 2026-12-17 (release `838766c0…`): the rules plan a search and the live service refuses at stage `retrieval_threshold` (`below_threshold`). The Space image sets `DATAPILOT_RETRIEVAL_DIR` (`Dockerfile`), so it searches with the retrieval models and their abstention threshold; the local comparison in `scripts/evaluate_live.py` searches without them and answers. So the check compares two configurations for search questions. Not changed: whether to compare search items with the models, or to tune the threshold, is the owner's call, and the threshold touches F3 (the reranker file on x86).
   - Issue #37 stays open until H1 steps 2 to 4 deploy the site.
   - The status page shows counts only: three probes are below the 20 a share needs (F1 b).
   - F12: `deploy-web.yml` and `benchmark-wake.yml` need the owner's variables and secrets and were not run with the pins; they were checked only by `tests/test_workflow_pins.py`, so the owner's next run of each is their first real run. `deploy-api.yml` and `eval-live.yml` run with the pins on their next push or schedule.
   - The protocol 2 scores at c = 10 and c = n are lower bounds for questions judged by plan equality; mart questions are not scorable until H3.
-  - Outside sources added in the third issue (GitHub's hardening guide, Hugging Face's Space pricing, the TrustSQL paper) could not be read from this environment (H8).
+  - The three outside sources added in the third issue were checked on their pages (the owner allowed the hosts in a new `datapilot` environment); see [SOURCES.md](SOURCES.md). GitHub's guide now names workflow dependency lockfiles as stronger than commit pins: a proposal, not built. The two sources of the first issue remain for H8.
 - **Running costs.** None started by this session.
-- **Owner approvals still open.** H1 to H13 in [TASKS.md](TASKS.md). Issues #37 and #38. Pull request 36 from another session, reviewed and unchanged. Grouping Dependabot's action updates monthly (F12) is the owner's call.
+- **Owner approvals still open.** H1 to H13 in [TASKS.md](TASKS.md). Issues #37 and #38. Pull request 36 from another session, reviewed and unchanged. Grouping Dependabot's action updates monthly, and adopting a workflow dependency lockfile (F12), are the owner's calls. Issue #38 needs a decision on how search questions are compared.
 
 ## 2026-12-17 · Third issue recorded
 
