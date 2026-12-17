@@ -65,9 +65,35 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 
 [EXPERIMENT_DESIGN.md](EXPERIMENT_DESIGN.md) now takes the late rate over all eligible orders of the randomized seller-week clusters (intention to treat) as the primary outcome. A second analysis covers orders that at least one ranking would list. The old metric, late rate among reviewed orders, conditions on a post-treatment selection. `scripts/power_analysis.py` sizes both analyses with the cluster design effect and an assumed list overlap, and a seeded simulation with zero prevention shows the old metric moving while the new one does not. It stays a design, not a result. The overlap becomes a measurement once H3 arrives.
 
-### F5 · Marts and Phase D (C1, D1–D4, D6, D7; blocked by H3)
+### F5 · Marts and Phase D (C1, D1–D4, D6, D7; blocked by H3; ready to run)
 
-As specified in the v1.0 plan. First check which of D1–D4 are already built (`scripts/train_delivery.py`, `src/datapilot/features.py` and `docs/EXPERIMENT_PROTOCOL.md` exist). Keep the protocol's rule: the recommendation changes only if a candidate beats shortest promise at 5 % capacity. Publish the result as found, also when the simpler rule wins.
+As specified in the v1.0 plan. Keep the protocol's rule: the recommendation changes only if a candidate beats shortest promise at 5 % capacity. Publish the result as found, also when the simpler rule wins.
+
+**What is built, checked on 2026-12-17.** The code for C1, D1, D2, D3 and D6 exists; none of their results do. Each script ran end to end on a local copy of the Olist download whose SHA-256 is `29dcf24d…`, not the pinned `967e41e0…`. These were dry runs: they wrote only outside the repository, and their figures are not results and are not quoted anywhere.
+
+| Item | Code | Result in the repository | Dry run on 2026-12-17 |
+|---|---|---|---|
+| C1 marts | `scripts/build_marts.py` | `frontend/analyst-marts.json` says `not_built` | Passed, 39 s, all seven tables |
+| D1 protocol | `docs/EXPERIMENT_PROTOCOL.md`, committed in 007109a, before any result | – | – |
+| D2 point-in-time features | `src/datapilot/features.py`, with leakage tests | – | Used by D3 |
+| D3 models and calibration | `scripts/train_delivery.py` | No `training/reports/delivery-v2.json` | Passed, 112 s |
+| D4 publish | Not wired yet: nothing reads `frontend/delivery-capacity.json`, and the simulator ranks (`RANKS` in `scripts/evaluate_analyst.py`) are the v1 ones | `docs/BENCHMARKS.md` says v2 is declared, not run | – |
+| D6 monitoring | `scripts/build_monitoring_replay.py` | No `frontend/monitoring-replay.json`. A served drift reference needs a model re-export with a new hash pin | Passed, 23 s, 13 weeks |
+| D7 design note | Done (F9) | – | – |
+
+**On the day H3 arrives.** Run these in order on a feature branch, with the archive outside the repository. Each step writes only the files named.
+
+1. `sha256sum <archive>` must start with `967e41e0`. Stop otherwise.
+2. `python scripts/build_marts.py --zip <archive>`, then the same with `--check`. Writes `frontend/analyst-marts.json`.
+3. `python scripts/train_delivery.py --zip <archive>`, then the same with `--check`. Writes `training/reports/delivery-v2.json` and `frontend/delivery-capacity.json`.
+4. `python scripts/build_monitoring_replay.py --zip <archive>`, then the same with `--check`. Writes `frontend/monitoring-replay.json`.
+5. Add the two new `frontend/` files to `WEB_FILES` in `scripts/package_release.py` and to `.dockerignore` (v1.0 rule 1; `tests/test_release.py` checks both).
+6. `DATAPILOT_RETRIEVAL_DIR=<verified models> python scripts/evaluate_analyst.py`. Regenerates the replays now that the marts exist (v1.0 rule 4).
+7. Write the README lead from `delivery-v2.json` at 5 % capacity, with n and the bootstrap interval. The skipped test in `tests/test_readme_numbers.py` then runs. If the effect does not hold, say so (F2).
+8. Add the v2 section to `docs/BENCHMARKS.md`, keeping v1, and record the protocol's decision as found.
+9. D4: give the simulator the new ranks only from the committed report. D5 stays "Not now".
+10. F9: replace the assumed list overlap in `scripts/power_analysis.py` with the overlap measured at 5 % capacity, regenerate `docs/benchmarks/power-analysis.json`, and update the design note.
+11. `make check`, then one pull request.
 
 ### F8 · `rules-v2` (after F5; needs H3 and H13)
 
