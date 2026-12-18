@@ -14,8 +14,9 @@ Every agent session ends with a short report here, newest first (third issue of 
   - **Wake benchmark** was not started: it restarts the production Space and waits for the owner's confirmation.
   - The comment on #38 was posted under the owner's account. It is marked as generated, and it was posted under the owner's general authorization rather than drafted for them.
   - Two sources remain for H8.
+- **Wake benchmark.** Run once with the owner's permission (run 50194996731, success). Each trial recorded 5.1 s, but the old process was still answering: the live process started at 00:45:40 UTC, after the script had counted it as ready. The figure is not used. The script was fixed to wait for a process with a new start time. A second run needs the owner's permission again, because it restarts the production Space.
 - **Running costs.** None.
-- **Owner approvals still open.** H1 steps 1 to 5 (step 5 can be run by the agent once confirmed), H2 to H7, H8 (two sources), H9 to H13. Pull request 36. Dependabot grouping and the workflow lockfile.
+- **Owner approvals still open.** H1 steps 1 to 5 (step 5 again, with the fixed script), H2 to H7, H8 (two sources), H9 to H13. Pull request 36. Dependabot grouping and the workflow lockfile.
 
 ## 2026-12-17 · F1 (a, b), F10 for `rules-v1`, F12
 
