@@ -20,6 +20,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - `tests/test_readme_numbers.py` recomputes the README's figures from the committed study and snapshot, and turns on a check of the full-holdout lead once `training/reports/delivery-v2.json` exists.
 
 ### Fixed
+- The wake benchmark counted an answer from the process it had just asked to restart, so its first run timed the script's own 5 s pause (5.1 s in all three trials). It now waits for a process with a new start time (`/v1/ops/summary`) and records both start times. The first run's figure is not used.
 - The nightly live evaluation compared the Space's reranker with a local keyword search, so a search question the reranker refused was reported as a regression (issue #38). The local side now installs the image's ONNX dependencies and uses the same pinned, hash-checked retrieval models (cached by their pins); an item whose live search used another method is listed as not comparable.
 - Two README links (tour and status page) carried an unresolved `{S}` placeholder.
 - A difference between the site's and the API's version no longer counts as a failed probe. Availability, the probe marks and `consecutive_failures` mean that the API answered; rows written with "version mismatch" before this fix count as answered. A version that cannot be read is "unknown".
