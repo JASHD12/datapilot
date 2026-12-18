@@ -15,8 +15,9 @@ Every agent session ends with a short report here, newest first (third issue of 
   - The comment on #38 was posted under the owner's account. It is marked as generated, and it was posted under the owner's general authorization rather than drafted for them.
   - Two sources remain for H8.
 - **Wake benchmark.** Run once with the owner's permission (run 50194996731, success). Each trial recorded 5.1 s, but the old process was still answering: the live process started at 00:45:40 UTC, after the script had counted it as ready. The figure is not used. The script was fixed to wait for a process with a new start time. The owner allowed a second run (50280773750) with the fixed script. Each trial was answered by a new process: median 11.2 s, maximum 17.2 s, 3 trials, no timeouts. The result is committed in `docs/benchmarks/analyst-wake.json`, quoted in the README and shown on the status page. An Uptime run after it confirmed the API answers.
+- **Deploy web.** The owner set `DEPLOY_WEB`, and the agent started **Deploy web** (run 50286886442). It failed at the Cloudflare step because the token secret is missing; both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` reached the step empty. The site still serves 0.6.0, and #37 stays open. The check after the deploy is fixed for the 403 that `pages.dev` gives Python's default User-Agent.
 - **Running costs.** None.
-- **Owner approvals still open.** H1 steps 1 to 4 (step 5 done), H2 to H7, H8 (two sources), H9 to H13. Pull request 36. Dependabot grouping and the workflow lockfile.
+- **Owner approvals still open.** H1 step 2 (the two Cloudflare secrets), then step 4 again; H1 step 1 (step 5 done), H2 to H7, H8 (two sources), H9 to H13. Pull request 36. Dependabot grouping and the workflow lockfile.
 
 ## 2026-12-17 · F1 (a, b), F10 for `rules-v1`, F12
 
