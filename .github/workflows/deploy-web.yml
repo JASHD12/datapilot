@@ -70,7 +70,9 @@ jobs:
           for attempt in range(24):
               try:
                   for name in ("release-manifest.json", "site-config.json"):
-                      req = urllib.request.Request(f"{site}/{name}", headers={"Cache-Control": "no-cache"})
+                      # pages.dev answers 403 (error 1010) to the default urllib User-Agent (docs/SOURCES.md).
+                      headers = {"Cache-Control": "no-cache", "User-Agent": "datapilot-deploy-verify"}
+                      req = urllib.request.Request(f"{site}/{name}", headers=headers)
                       with urllib.request.urlopen(req, timeout=15) as response:
                           if json.load(response) != json.loads((Path("dist") / name).read_text()):
                               raise ValueError("Previous production release still visible")

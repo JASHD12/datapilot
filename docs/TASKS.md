@@ -224,6 +224,8 @@ Steps 2 to 4 end the version difference on the current Pages project and do not 
 4. In Actions, run **Deploy web (Cloudflare Pages)** once on `main`. Then run **Uptime** once and check that the status page shows one version. Close the `version-mismatch` issue if one is open.
 5. ~~Run **Wake benchmark** once (A2).~~ Done on 2026-12-18 (run 50280773750, F1). The first run timed the old process and is not used.
 
+**State on 2026-12-18.** The owner set `DEPLOY_WEB` = `true`. The first **Deploy web** run (50286886442) built and checked the site, then failed at the Cloudflare step: wrangler reported that no `CLOUDFLARE_API_TOKEN` was set. The run's step inputs showed neither `apiToken` nor `accountId`, so both repository secrets are missing or empty (step 2). The check after the deploy would also have failed: it fetched the site with Python's default `urllib` User-Agent, which `pages.dev` answers with 403 ([SOURCES.md](SOURCES.md)). It now sends its own User-Agent (`tests/test_deploy_web.py`). Next: add both secrets under Secrets (not Variables), with a token that has Cloudflare Pages edit rights, then run **Deploy web** again.
+
 Until step 4 has run, the status page shows a version notice and the workflow keeps one `version-mismatch` issue open. Neither counts as downtime.
 
 **H2 · Redirect the old Pages project** (after H1; unblocks F0b)
