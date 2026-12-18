@@ -62,7 +62,9 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 
 **(a) and (b) done on 2026-12-17.** The probe records `site_ok` before it probes the API, so the job no longer ends at the site; after three probes in a row without an answer from the site the workflow opens a `site-down` issue ([RUNBOOK.md](RUNBOOK.md)). Each window reports `probes`, `ok` and `scheduled` (from the committed cron), and `availability` is null below the thresholds; the status page shows the counts first.
 
-**Remaining:** record, as found, the number of probes in 24 hours and the longest gap; run `benchmark-wake.yml` (A2); show the measured wake time on the page. Done when tests cover "site down, API up" and both sides of each threshold, the wake report is committed, and the status page shows a day of data with the gap figures.
+**Found on 2026-12-18, before H1 steps 2 to 4.** From the first published probe (2026-12-17 00:53 UTC) to 2026-12-18 00:02 UTC the `status` branch holds 6 probes: 5 from the schedule and 1 started by hand by the agent at the owner's request. The committed cron scheduled 92 in that 24-hour window. All 6 answered. The longest gap between probes was 440 minutes (07:09 to 14:29 UTC). Every probe saw site 0.6.0 and API 0.7.0. With 6 probes the status page shows counts only.
+
+**Remaining:** record the same figures for a day after the site is deployed; run `benchmark-wake.yml` (A2); show the measured wake time on the page. Done when tests cover "site down, API up" and both sides of each threshold, the wake report is committed, and the status page shows a day of data with the gap figures.
 
 ### F10 · Evaluation protocol, second version (first for `rules-v1`; needs no owner item; before F8 and F4)
 
@@ -248,7 +250,7 @@ Save a copy outside this repository and confirm to the agent that it exists. The
 
 **H8 · Re-check the outside sources** (pack rule 6)
 
-This session's network could not reach the outside pages in [SOURCES.md](SOURCES.md) (the two from the first issue; the three from the third issue were checked on 2026-12-17). Open each, confirm the cited statement, and add the date in that file.
+Two rows of [SOURCES.md](SOURCES.md) are still unchecked: the Montgomery, Nyhan and Torres article (its DOI host is not reachable from the agent's environment) and the Jennison and Turnbull book (no free official page). Open each, confirm the cited statement, and add the date in that file. The three sources of the third issue were checked on 2026-12-17, and the Cloudflare page on 2026-12-18 in its official source.
 
 **H9 · Workers AI binding for the Research form** (with H1)
 

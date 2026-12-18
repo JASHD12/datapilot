@@ -2,6 +2,17 @@
 
 A dated log of decisions the owner took, newest first. Each entry says what was decided and why, and links the change that carried it out. Architecture decisions with longer reasoning live in [`adr/`](adr/). Open work that follows from these decisions is in [TASKS.md](TASKS.md).
 
+## 2026-12-18 · The agent does the owner steps it can reach
+
+On 2026-12-18 the owner told the agent to do whatever it can on their behalf. Through this environment's GitHub access the agent can start workflows and change issues. It cannot read or set Actions secrets, variables or environments, and it has no Cloudflare or Hugging Face access. So:
+
+- The agent closed issue #38 with a comment that gives the passing run.
+- It started **Uptime** once by hand.
+- It re-checked the Cloudflare row of [SOURCES.md](SOURCES.md) in the page's official source on GitHub, because the page's host is not reachable from this environment.
+- It recorded the probe figures of the first published day under F1 in [TASKS.md](TASKS.md).
+
+Starting **Wake benchmark** was held for the owner's confirmation, because it restarts the production Space three times. Setting `DEPLOY_WEB` (H1 step 3) stays with the owner. The H8 text in TASKS was changed in place to list the two sources still unchecked.
+
 ## 2026-12-17 · Third issue of the handover pack (revision 4 and its addendum)
 
 The planning session sent revision 4 of the pack and, later the same day, an addendum; the owner chose to record both and to carry out the tasks that need no owner item. The recorded text in [TASKS.md](TASKS.md) was changed in place; this entry says what changed and why.
