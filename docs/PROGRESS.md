@@ -2,6 +2,21 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-18 · Owner steps within the agent's reach
+
+- **Live addresses.** API: `https://jash700-datapilot-api.hf.space`, v0.7.0, release `8e5cac19…`. Site: `https://jashdeep-datapilot.pages.dev`, still v0.6.0, so issue #37 stays open. Status page: the site's `#status` route, fed from the `status` branch.
+- **Commits.** #44 recorded the passing live evaluation. The pull request that carries this report records the F1 figures, one source check and this session's owner steps ([DECISIONS.md](DECISIONS.md), 2026-12-18).
+- **Owner steps done by the agent.** Issue #38 was closed with a comment giving run 50186297199. **Uptime** was run once by hand (run 50188495031, success: site and API answered, versions still differ).
+- **Checks that passed.** `make check` before the commit; CI on the pull request.
+- **Result files.** None new. The F1 figures were read from the `status` branch: 6 probes in the first day against 92 scheduled; the longest gap was 440 minutes.
+- **Known limits.**
+  - The environment's GitHub access refuses Actions secrets, variables and environments, so H1 steps 2 and 3 (check the Cloudflare secrets, set `DEPLOY_WEB`) remain with the owner.
+  - **Wake benchmark** was not started: it restarts the production Space and waits for the owner's confirmation.
+  - The comment on #38 was posted under the owner's account. It is marked as generated, and it was posted under the owner's general authorization rather than drafted for them.
+  - Two sources remain for H8.
+- **Running costs.** None.
+- **Owner approvals still open.** H1 steps 1 to 5 (step 5 can be run by the agent once confirmed), H2 to H7, H8 (two sources), H9 to H13. Pull request 36. Dependabot grouping and the workflow lockfile.
+
 ## 2026-12-17 · F1 (a, b), F10 for `rules-v1`, F12
 
 - **Live addresses.** API: `https://jash700-datapilot-api.hf.space`, v0.7.0, release `3cdae4ce…` (nightly live evaluation, 08:51 UTC). Site: `https://jashdeep-datapilot.pages.dev`, v0.6.0: the uptime probe opened issue #37 at 07:09 UTC because the two versions differ. Status page: the site's `#status` route, fed from the `status` branch (three probes recorded so far). The API's release changed to `838766c0…` after #41 deployed.

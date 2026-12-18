@@ -5,6 +5,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- `docs/TASKS.md` records the probe figures of the first published day (F1): 6 probes against 92 scheduled, longest gap 440 minutes. `docs/SOURCES.md` records the Cloudflare `*.pages.dev` statement as checked in the page's official source.
 - Evaluation protocol 2 for the planner (`docs/PLANNER_MODEL.md`, declared before it scored anything): eight outcomes per question with Wilson 95 % intervals, a reliability score at c = 0, 10 and n, "always stop" and "always answer" baselines, what each split's size can show (exact McNemar power), and exact paired comparisons with a seeded bootstrap. `rules-v1` dev and test are scored under it from the same answers; protocol 1 and its gate are unchanged. The report is schema 2, and the Evaluations page shows both protocols.
 - The uptime probe checks the site itself (`site_ok`) before it probes the API, so a site that does not answer no longer ends the job without a row. It is a notice on the status page and, after three probes in a row, a `site-down` issue; it never changes the API's figures.
 - `docs/TASKS.md` and `docs/DECISIONS.md` record the third issue of the handover pack: F1 (a) and (b), new tasks F10 (evaluation protocol 2), F11 (outside scheduler, after H12) and F12 (workflow actions pinned to commit ids), F0b in two steps with three checks, decision rules declared before the runs for F3, F5 and F8, and three rules for every session. `docs/PROGRESS.md` holds the report each session ends with.
