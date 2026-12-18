@@ -25,7 +25,7 @@ WEB_FILES = frozenset(
     browser-training.js generation-core.js generation.js semantic-search.js site-config.json
     demo-snapshot.json olist-snapshot.json olist-training-sample.json generation-study.json
     retrieval-study.json review-study.json analyst-evaluation.json analyst-replays.json analyst-retrieval.json
-    analyst-marts.json analyst-promotion.json analyst-hybrid.json live.js scorer.js status.js tour.js og-image.png
+    analyst-marts.json analyst-promotion.json analyst-hybrid.json analyst-wake.json live.js scorer.js status.js tour.js og-image.png
 """.split()
 )
 SPACE_FILES = frozenset(

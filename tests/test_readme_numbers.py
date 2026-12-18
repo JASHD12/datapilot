@@ -89,3 +89,21 @@ def test_lead_quotes_the_full_holdout_once_recorded():
     for policy in rows:
         low, high = report["bootstrap"]["late_caught"][policy][at]
         assert f"{low:g}" in LEAD and f"{high:g}" in LEAD, f"README lead must quote the interval for {policy}"
+
+
+WAKE_REPORT = ROOT / "docs" / "benchmarks" / "analyst-wake.json"
+
+
+def test_wake_time_matches_the_report():
+    report = json.loads(WAKE_REPORT.read_text())
+    trials = report["trials"]
+    # Each trial must have been answered by a process started after the restart (A2, fixed 2026-12-18).
+    assert all(t["process_started_at"] and t["process_started_at"] != t["previous_process_started_at"] for t in trials)
+    assert number(r"median of ([\d.]+) s") == f"{report['median_seconds']}"
+    assert number(r"maximum ([\d.]+) s") == f"{report['max_seconds']}"
+    assert number(r"(\d+) trials on") == str(len(trials))
+    assert number(r"trials on (\d{4}-\d{2}-\d{2})") == report["measured_at"][:10]
+
+
+def test_site_copy_of_the_wake_report_is_identical():
+    assert (ROOT / "frontend" / "analyst-wake.json").read_bytes() == WAKE_REPORT.read_bytes()
