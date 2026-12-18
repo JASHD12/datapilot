@@ -8,7 +8,7 @@ import {analystOrigin, answerMarkup, comparisonMarkup, decisionMarkup, evaluatio
 import {parseShare, shareLink, waitForReady} from '../frontend/live.js';
 import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
 import {queueRank, sampleCSV} from '../frontend/scorer.js';
-import {historyMarkup, opsMarkup} from '../frontend/status.js';
+import {historyMarkup, opsMarkup, wakeMarkup} from '../frontend/status.js';
 import {STEPS} from '../frontend/tour.js';
 
 const asset = path => new URL('../frontend/' + path, import.meta.url);
@@ -127,6 +127,16 @@ assert.match(siteDown, /<dd>1 of 1 probes answered<\/dd>/);
 assert.match(historyMarkup({...probeBase, site_ok:true, site_failures:0}), /The site answered the last probe/);
 assert.doesNotMatch(historyMarkup(probeBase), /dp-site/);
 assert.match(historyMarkup({...probeBase, windows:{'24h':{probes:0, ok:0, scheduled:0, availability:null}}}), /no probes yet/);
+// F1: the recorded wake time, from the committed report; nothing when there is none.
+const wakeReport = json('analyst-wake.json');
+const wake = wakeMarkup(wakeReport);
+assert.match(wake, new RegExp(`Median to ready</dt><dd>${wakeReport.median_seconds} s`));
+assert.match(wake, new RegExp(`Slowest trial</dt><dd>${wakeReport.max_seconds} s`));
+assert.match(wake, /not the same as, waking a Space that slept/);
+assert.equal(wakeMarkup({}), '');
+assert.equal(wakeMarkup(null), '');
+assert.match(wakeMarkup({trials:[{seconds_to_ready:null}], median_seconds:null, max_seconds:null, timeouts:1}), /—[\s\S]*1 timed out/);
+assert.doesNotMatch(wakeMarkup({trials:[{}], measured_at:'<img src=x>', note:'<img src=x>'}), /<img/);
 const hybridReport = json('analyst-hybrid.json');
 // F0d: the page says which planner answers.
 assert.equal(plannerNotice('off'), 'Hosted model planning is off. Every answer comes from the rules planner (rules-v1) and fixed or guarded SQL.');
@@ -400,6 +410,7 @@ if (process.argv.includes('--browser')) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Tour overflow at ${width}px`);
       await page.getByRole('link', {name:'Open status'}).click();
       await page.locator('.dp-history').filter({hasText:'probes answered'}).waitFor();
+      await page.locator('.dp-wake').filter({hasText:'Median to ready'}).waitFor();
       assert.equal(await page.locator('.dp-tour').count(), 0);
     }
     await page.setViewportSize({width:1366,height:900});

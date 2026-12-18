@@ -1,0 +1,28 @@
+{
+  "run_id": 50280773750,
+  "measured_at": "2026-12-18T10:59:01+00:00",
+  "space_host": "https://jash700-datapilot-api.hf.space",
+  "release_id": "8e5cac194f4edd1a2ea8bbd040a91fe2997088dfe49306f002fbd561e1ec21e9",
+  "method": "restart via the Hugging Face API, then poll public /ready every 2 s until a process with a new start time (/v1/ops/summary) answers for the same release_id",
+  "note": "A restart is close to, but not the same as, waking a Space that slept after inactivity.",
+  "trials": [
+    {
+      "seconds_to_ready": 17.2,
+      "previous_process_started_at": "2026-12-18T00:45:40+00:00",
+      "process_started_at": "2026-12-18T10:57:07+00:00"
+    },
+    {
+      "seconds_to_ready": 11.2,
+      "previous_process_started_at": "2026-12-18T10:57:07+00:00",
+      "process_started_at": "2026-12-18T10:57:47+00:00"
+    },
+    {
+      "seconds_to_ready": 11.2,
+      "previous_process_started_at": "2026-12-18T10:57:47+00:00",
+      "process_started_at": "2026-12-18T10:58:29+00:00"
+    }
+  ],
+  "median_seconds": 11.2,
+  "max_seconds": 17.2,
+  "timeouts": 0
+}

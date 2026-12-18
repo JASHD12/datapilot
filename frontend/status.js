@@ -85,11 +85,25 @@ export function historyMarkup(history) {
     <p class="dp-caption">Counts only probes that ran. A share is shown only from ${fmt(history.share_rule?.min_probes ?? 20, 0)} probes and half of the scheduled ones. GitHub schedules are not exact, so gaps are shown as gaps, not as downtime. Updated ${escape(history.generated_at || '—')}.</p></section>`;
 }
 
+/** The committed wake benchmark (docs/benchmarks/analyst-wake.json): seconds until a restarted process answered. */
+export function wakeMarkup(report) {
+  const trials = Array.isArray(report?.trials) ? report.trials : [];
+  if (!trials.length) return '';
+  const seconds = value => Number.isFinite(value) ? fmt(value, 1) + ' s' : '—';
+  return `<section class="dp-card dp-wake"><div class="dp-row"><h2 class="dp-title">Wake time</h2><span class="dp-label">Recorded</span></div>
+    <dl class="dp-highlights">
+      <div><dt>Median to ready</dt><dd>${seconds(report.median_seconds)}</dd></div>
+      <div><dt>Slowest trial</dt><dd>${seconds(report.max_seconds)}</dd></div>
+      <div><dt>Trials</dt><dd>${fmt(trials.length, 0)}${Number.isFinite(report.timeouts) && report.timeouts ? ` · ${fmt(report.timeouts, 0)} timed out` : ''}</dd></div>
+    </dl>
+    <p class="dp-caption">Seconds from a restart until a new process answered <code>/ready</code>, measured ${escape(String(report.measured_at || '—').slice(0, 10))}. ${escape(report.note || '')}</p></section>`;
+}
+
 export function mountStatus(root, indicator, base, config, signal) {
   root.innerHTML = `<header class="dp-heading"><div><div class="eyebrow">Operations</div><h1>Is the analyst up?</h1>
     <p>Live counters from the process that answers, and the recorded probe history. Targets are in <a href="${escape((config.github_url || '') + '/blob/main/docs/SLO.md')}" target="_blank" rel="noopener noreferrer">SLO.md</a>.</p></div></header>
     <div class="dp-status-grid"><div class="dp-ops">${base ? 'Loading live counters…' : '<section class="dp-card"><p>No live API is configured for this page.</p></section>'}</div>
-    <div class="dp-history">Loading probe history…</div></div>`;
+    <div class="dp-history">Loading probe history…</div><div class="dp-wake-slot"></div></div>`;
   indicator.className = 'connection';
   indicator.innerHTML = '<span class="status-dot"></span>Status';
   if (base) {
@@ -97,6 +111,9 @@ export function mountStatus(root, indicator, base, config, signal) {
       .then(summary => { if (!signal.aborted) root.querySelector('.dp-ops').innerHTML = opsMarkup(summary); })
       .catch(() => { if (!signal.aborted) root.querySelector('.dp-ops').innerHTML = '<section class="dp-card"><p>The live API did not answer. It may be asleep; the probe history below still applies.</p></section>'; });
   }
+  getJSON('analyst-wake.json', signal)
+    .then(report => { if (!signal.aborted) root.querySelector('.dp-wake-slot').innerHTML = wakeMarkup(report); })
+    .catch(() => {});
   const url = config.status_summary_url;
   if (!url || !/^https:\/\/raw\.githubusercontent\.com\//.test(url)) {
     root.querySelector('.dp-history').innerHTML = '<section class="dp-card"><p>No probe history is configured.</p></section>';
