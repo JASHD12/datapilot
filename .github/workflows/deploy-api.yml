@@ -176,6 +176,7 @@ jobs:
           echo "Public analyst origin: $API_URL"
           echo "url=$API_URL" >> "$GITHUB_OUTPUT"
           python scripts/smoke_release.py --url "$API_URL" --manifest artifacts/space/release-manifest.json --wait 1200
+          python scripts/check_frontend_release.py --site "$API_URL" --manifest artifacts/space/release-manifest.json --wait 180
       - name: Roll back to the last verified release
         id: rollback
         if: failure() && steps.verify.conclusion == 'failure'

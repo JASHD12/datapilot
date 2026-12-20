@@ -1,5 +1,5 @@
-import {mountAnalyst, parseShare} from './analyst.js?v=0.7.0';
-import {linearPredict} from './review-queue.js?v=0.7.0';
+import {mountAnalyst, parseShare} from './analyst.js?v=0.7.0-r2';
+import {linearPredict} from './review-queue.js?v=0.7.0-r2';
 
 (() => {
   const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -15,7 +15,7 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
   const number = (value, digits = 0) => Number.isFinite(Number(value)) && value !== null ? Number(value).toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';
   const percent = value => Number.isFinite(Number(value)) && value !== null ? `${(Number(value) * 100).toFixed(1)}%` : '—';
-  const labels = {analyst: 'Delivery analyst', evaluations: 'Analyst evaluations', status: 'Service status', project: 'Project overview', explore: 'Data exploration', models: 'Model evaluation', forecast: 'Time-series forecasting', segments: 'Segments & unusual profiles', reviews: 'Customer review analysis', knowledge: 'Document library', ask: 'Evidence reports', studies:'Research studies'};
+  const labels = {analyst: 'Delivery analyst', evaluations: 'Analyst evaluations', status: 'Service status', project: 'About DataPilot', explore: 'Data exploration', models: 'Model evaluation', forecast: 'Time-series forecasting', segments: 'Segments & unusual profiles', reviews: 'Customer review analysis', knowledge: 'Document library', ask: 'Evidence reports', studies:'Research studies'};
   const paths = {
     analyst: '<path d="M3 4h16v12h-8l-5 4v-4H3zM6 12l3-4 3 3 4-4"/>',
     evaluations: '<rect x="3" y="3" width="16" height="16" rx="3"/><path d="m6 11 3 3 7-7"/>',
@@ -65,6 +65,79 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     window.addEventListener('hashchange', close);
   }
 
+  // Keep the user's choice on this device. The default continues following the OS.
+  const preference = $('#theme'), systemDark = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme() {
+    const dark = preference.value === 'dark' || (preference.value === 'system' && systemDark.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    $('meta[name=theme-color]').content = dark ? '#142138' : '#305ce8';
+  }
+  try {
+    const saved = localStorage.getItem('datapilot-theme');
+    if (['light', 'dark'].includes(saved)) preference.value = saved;
+  } catch { /* The preference still works when storage is disabled. */ }
+  applyTheme();
+  preference.addEventListener('change', () => {
+    applyTheme();
+    try { localStorage.setItem('datapilot-theme', preference.value); } catch { /* Session only. */ }
+  });
+  systemDark.addEventListener('change', applyTheme);
+
+  // Local navigation only. Avoid loading the workspace or indexing any private documents.
+  const finder = $('#page-search'), finderInput = $('#finder-query'), matches = $('#finder-results');
+  const destinations = [
+    ['analyst', 'Ask a question, simulate a review queue or score an order'],
+    ['evaluations', 'Planner, retrieval and response times'],
+    ['status', 'Uptime, release and service health'],
+    ['explore', 'Preview records, categories and missing data'],
+    ['models', 'Train a classifier, estimate duration and compare baselines'],
+    ['forecast', 'Order volumes, weekly baseline and backtest'],
+    ['segments', 'Clusters, anomalies and unusual records'],
+    ['reviews', 'Ratings, sentiment and Portuguese excerpts'],
+    ['knowledge', 'Search the document library for passages'],
+    ['ask', 'Generate and download a workspace report'],
+    ['studies', 'Experiments with reviews, retrieval and grounded generation'],
+    ['project', 'Architecture, my contribution, code and tests'],
+  ];
+  function findPages() {
+    const terms = finderInput.value.trim().toLowerCase().split(/\s+/);
+    const hits = destinations.filter(([id, description]) =>
+      terms.every(term => `${id} ${labels[id]} ${description}`.toLowerCase().includes(term)));
+    matches.innerHTML = hits.map(([id, description]) => `<a href="#${id}"><span class="nav-icon">${icon(id)}</span><span><strong>${esc(labels[id])}</strong><small>${esc(description)}</small></span></a>`).join('') || '<p>No matching pages. Try “model” or “review”.</p>';
+    $('#finder-count').textContent = `${hits.length} pages found`;
+  }
+  function openFinder() {
+    navToggle.setAttribute('aria-expanded', 'false');
+    finderInput.value = '';
+    findPages();
+    finder.showModal();
+    finderInput.focus();
+    matches.scrollTop = 0;
+  }
+  $('#open-finder').addEventListener('click', openFinder);
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) $('#open-finder kbd').textContent = 'Ctrl K';
+  $('#close-finder').addEventListener('click', () => finder.close());
+  matches.addEventListener('click', event => { if (event.target.closest('a')) finder.close(); });
+  finderInput.addEventListener('input', findPages);
+  finder.addEventListener('keydown', event => {
+    const links = [...matches.querySelectorAll('a')];
+    if (event.key === 'Enter' && event.target === finderInput) links[0]?.click();
+    if (!links.length || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    const next = links.indexOf(event.target) + (event.key === 'ArrowUp' ? -1 : 1);
+    (links[next] || finderInput).focus();
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
+      event.preventDefault();
+      openFinder();
+    }
+  });
+  $('.skip-link').addEventListener('click', event => {
+    event.preventDefault();
+    main.focus();
+  });
+
   function toast(message, error = false) {
     const element = $('#toast');
     element.textContent = message; element.hidden = false; element.className = `toast${error ? ' error' : ''}`;
@@ -76,7 +149,96 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
   function sourceKind() { return source().kind === 'synthetic' ? 'SYNTHETIC DEMONSTRATION' : source().kind === 'public' ? 'PUBLIC HISTORICAL DATA' : 'LOCAL DATASET'; }
   function button(action, title, primary = false, extra = '') { return `<button type="button" class="button${primary ? ' primary' : ''}" data-action="${action}" ${extra}>${esc(title)}</button>`; }
   function heading(eyebrow, title, description, actions = '') { return `<div class="page-heading"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(description)}</p></div>${actions ? `<div class="page-actions">${actions}</div>` : ''}</div>`; }
-  function strip() { const p = profile(); return `<div class="workspace-strip"><span class="dataset-icon">${icon('database')}</span><div><div class="workspace-name">${esc(state.workspace?.name || 'Analysis workspace')}</div><div class="workspace-source">${esc(source().label)} · ${number(p.rows)} rows / ${number(p.columns ?? p.column_count)} columns</div></div><span class="source-badge">${esc(sourceKind())}</span></div>`; }
+  function strip() {
+    return `<p class="dataset-line">${icon('database')}<span>${esc(source().label)} · ${number(profile().rows)} rows · ${number(profile().column_count ?? profile().columns)} columns</span></p>`;
+  }
+  function viewChoice(key, choices) {
+    const value = new URLSearchParams(location.hash.split('?')[1]).get(key);
+    return choices.includes(value) ? value : choices[0];
+  }
+  function options(key, title, entries) {
+    const active = viewChoice(key, entries.map(([value]) => value));
+    return `<div class="view-options" role="group" aria-label="${esc(title)}">${entries.map(([value, text]) =>
+      `<button type="button" data-choice="${esc(key)}" data-value="${esc(value)}" aria-pressed="${value === active}">${esc(text)}</button>`).join('')}</div>`;
+  }
+  // Serialize only choices from the published experiments, never questions or file contents.
+  const studyFilters = {
+    studyTab: ['study',['review','retrieval','generation']],
+    studyCohort: ['cohort',['test','novel_text_test']],
+    studyQuestionSplit: ['split',['test','dev']],
+    studyQuestionLanguage: ['lang',['all','en','pt']],
+    studyQuestionKind: ['kind',['all','answerable','unanswerable']],
+    studyRetrievalMethod: ['method',['lexical','dense','hybrid']],
+    studyGenerationMethod: ['model',['grounded_validated','plain','grounded']],
+    studyGenerationSplit: ['set',['test','dev']],
+  };
+  function readStudyFilters() {
+    for (const [field,[key, choices]] of Object.entries(studyFilters)) state[field] = viewChoice(key,choices);
+    for (const [kind, field] of [['retrieval','studyCaseId'],['generation','studyGenerationCaseId']]) {
+      state[field] = viewChoice(kind,['',...(state.studies[kind]?.cases || []).map(item=>item.id)]);
+    }
+  }
+  function viewHash(key, value) {
+    const params = new URLSearchParams();
+    if (state.route === 'studies') {
+      for (const [field,[name,choices]] of Object.entries(studyFilters)) {
+        if (state[field] !== choices[0]) params.set(name,state[field]);
+      }
+      if (state.studyCaseId) params.set('retrieval',state.studyCaseId);
+      if (state.studyGenerationCaseId) params.set('generation',state.studyGenerationCaseId);
+    } else if (key) params.set(key,value);
+    const suffix = params.toString();
+    return `#${state.route}${suffix?'?'+suffix:''}`;
+  }
+  function setView(key, value) {
+    history.replaceState(null,'',viewHash(key,value));
+    render();
+  }
+  function addShortcuts() {
+    const targets = {
+      explore:[['Activity','.grid-two'],['Sample records','.section-heading'],['Column quality','#field-quality']],
+      models:[['Experiments','.model-intro'],['Score an order','.inference-panel'],['Classification','#recorded-classification'],['Regression','#recorded-regression']],
+      forecast:[['Projection','#recorded-forecast'],['Backtest','.grid-equal']],
+      segments:[['Clusters','#cluster-summary'],['Unusual profiles','.grid-equal + .panel']],
+      reviews:[['Models','.grid-equal'],['Errors','.confusion-table'],['Find excerpts','.knowledge-search']],
+      knowledge:[['Find passages','.knowledge-search'],['Sources','.document-list']],
+      ask:[['Question','.ask-form'],['Report','.answer'],['Method','.ask-layout aside']],
+      studies:[['Study','.study-tabs'],['Metrics','.study-controls'],['Examples','.study-question-field'],['Download','.study-content .study-actions']],
+      project:[['Architecture','#architecture'],['My contribution','#contribution'],['Contact','.case-footer']],
+    };
+    const shortcuts = document.createElement('nav');
+    shortcuts.className = 'view-links';
+    shortcuts.setAttribute('aria-label','On this page');
+    for (const [name,selector] of targets[state.route] || []) {
+      const section = $(selector,main);
+      if (!section) continue;
+      const jump = document.createElement('button');
+      jump.type = 'button';
+      jump.textContent = name;
+      jump.addEventListener('click', () => {
+        if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+        section.focus({preventScroll:true});
+        section.scrollIntoView({block:'start'});
+      });
+      shortcuts.append(jump);
+    }
+    if (['studies','explore','forecast','segments','project'].includes(state.route)) {
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'view-copy';
+      copy.textContent = 'Copy view link';
+      copy.addEventListener('click', async () => {
+        try {
+          const selected = $('[data-choice][aria-pressed=true]',main)?.dataset;
+          const hash = viewHash(selected?.choice,selected?.value);
+          await navigator.clipboard.writeText(`${location.origin}${location.pathname}${hash}`);
+          toast('View link copied. Only page settings are shared.');
+        } catch { toast('Copy the link in your address bar to share this view.'); }
+      });
+      shortcuts.append(copy);
+    }
+    if (shortcuts.children.length > 1) $('.page-heading',main)?.after(shortcuts);
+  }
   function note(text) { return `<div class="provenance">${icon('shield')}<p>${esc(text)}</p></div>`; }
   function limits(items) { return (items || []).length ? `<details class="json-details"><summary>Assumptions and limitations (${items.length})</summary><ul>${items.map(item => `<li>${esc(item)}</li>`).join('')}</ul></details>` : ''; }
   function details(title, value) { return `<details class="json-details"><summary>${esc(title)}</summary><pre>${esc(JSON.stringify(value, null, 2))}</pre></details>`; }
@@ -96,16 +258,26 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
       const className = numeric.has(key) ? 'numeric' : typeof value === 'object' || String(value).length > 36 ? 'text-wrap' : '';
       return `<td class="${className}">${cell(value)}</td>`;
     };
-    return `<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table class="data-table">
+    return `<div class="table-wrap" tabindex="0" role="group" aria-label="Table of ${esc(keys.slice(0,4).join(', ').replaceAll('_',' '))}"><table class="data-table">
       <thead><tr>${keys.map(heading).join('')}</tr></thead>
       <tbody>${preview.map(row => `<tr>${keys.map(key => data(key, row[key])).join('')}</tr>`).join('')}</tbody>
     </table></div>`;
   }
   function panel(title, subtitle, content, tag = '', footer = '') { return `<section class="panel"><div class="panel-head"><div><h2>${esc(title)}</h2>${subtitle ? `<p class="panel-subtitle">${esc(subtitle)}</p>` : ''}</div>${tag ? `<span class="panel-tag">${esc(tag)}</span>` : ''}</div><div class="panel-body">${content}</div>${footer ? `<div class="panel-foot">${esc(footer)}</div>` : ''}</section>`; }
-  function bars(rows, label = 'category', value = 'count') {
+  function chartTable(rows, title, sourceLabel) {
+    return `<details class="chart-values"><summary>View data table · ${number(rows.length)} rows</summary>
+      <p>${esc(title)} · ${esc(sourceLabel)}</p>${table(rows,null,rows.length)}</details>`;
+  }
+  function bars(rows, label = 'category', value = 'count', unit = 'orders') {
     if (!rows?.length) return empty('No distribution available', 'This dataset does not contain the selected fields.');
-    const max = Math.max(1, ...rows.map(row => Number(row[value]) || 0));
-    return `<div class="bars">${rows.slice(0, 8).map(row => `<div class="bar-row"><div class="bar-row-head"><span>${esc(label === 'category' ? String(row[label]).replaceAll('_', ' ') : row[label])}</span><strong>${number(row[value], value === 'importance' ? 3 : 0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, Number(row[value]) / max * 100)}%"></div></div></div>`).join('')}</div>`;
+    const shown = rows.slice(0,8);
+    const max = Math.max(Number.EPSILON, ...shown.map(row => Number(row[value]) || 0));
+    const display = row => String(row[label]).replaceAll('_',' ');
+    const sourceLabel = state.route === 'reviews' ? 'Review experiment' : source().label;
+    const units = value === 'importance' ? 'relative importance' : source().kind !== 'public' && unit === 'orders' ? 'records' : unit;
+    return `<div class="bars">${shown.map(row => `<div class="bar-row"><div class="bar-row-head"><span>${esc(display(row))}</span><strong>${number(row[value], value === 'importance' ? 3 : 0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, Number(row[value]) / max * 100)}%"></div></div></div>`).join('')}</div>
+      <p class="chart-source">${esc(units)} · ${esc(sourceLabel)}</p>
+      ${chartTable(shown.map(row=>({[label]:display(row),[units]:row[value]})),units,sourceLabel)}`;
   }
   // Keep the text in HTML so resizing the plot never shrinks the labels.
   let chartId = 0;
@@ -138,7 +310,9 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     }).join('');
     const ticks = [...new Set([0, Math.floor((points.length - 1) / 2), points.length - 1])];
     const date = i => String(points[i].date ?? i).slice(0, 10);
-    const description = series.map(line => line.label).join(', ') + ` from ${date(0)} to ${date(points.length - 1)}`;
+    const units = source().kind === 'public' ? 'Orders per day' : 'Records per day';
+    const sourceLabel = state.route === 'forecast' ? results().forecast.data_provenance?.label || source().label : source().label;
+    const description = `${units} · ${series.map(line => line.label).join(', ')} from ${date(0)} to ${date(points.length - 1)}`;
     return `<div class="chart-container">
       <div class="chart-plot" role="img" aria-label="${esc(description)}" style="height:${height}px">
         ${grid}<svg class="chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -148,6 +322,8 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
         <div class="chart-dates">${ticks.map(i => `<span>${esc(date(i))}</span>`).join('')}</div>
       </div>
       <div class="chart-caption">${series.map(line => `<span class="legend-item"><span class="legend-line${line.dashed ? ' dashed' : ''}" style="color:${line.color}"></span>${esc(line.label)}</span>`).join('')}</div>
+      <p class="chart-source">${esc(units)} · ${esc(sourceLabel)}</p>
+      ${chartTable(points.map((row,i)=>Object.fromEntries([['date',date(i)],...series.map(line=>[line.label,row[line.key]])])),units,sourceLabel)}
     </div>`;
   }
   function modelTable(result) {
@@ -165,13 +341,19 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
 
   function explore() {
     const p = profile(), charts = p.charts || {}, columns = p.column_details || (Array.isArray(p.columns) ? p.columns : []);
+    const activity = charts.daily_orders || [];
+    const count = viewChoice('window',['90','30','365']);
+    const visible = activity.slice(-Number(count));
+    const peak = visible.reduce((best,row)=>!best || row.count > best.count ? row : best,null);
+    const unit = source().kind === 'public' ? 'orders' : 'rows';
+    const windows = options('window','Activity window',[['90','90 days'],['30','30 days'],['365','365 days']]);
     return heading('01 / Data exploration', 'Dataset overview', 'Check daily activity, missing values and sample records before running a model.', state.replay
         ? source().kind === 'public' ? '<a href="#models" class="button primary">Compare models →</a>' : button('load-olist', 'Open Olist example', true)
         : `${button('load-olist', 'Open Olist example')}${button('reset-demo', 'Load synthetic demo')}${button('upload-dataset', 'Upload CSV', true)}`) + strip() +
       `<div class="metrics">${metric('Dataset rows', number(p.rows), 'Records in the active workspace', 'database')}${metric('Columns', number(typeof p.columns === 'number' ? p.columns : p.column_count), `${number(p.numerical?.length)} numeric / ${number(p.categorical?.length)} categorical`)}${metric('Missing cells', number(p.missing_cells), 'Missing values retained for inspection', 'shield')}${metric('Duplicate rows', number(p.duplicate_rows), 'Exact duplicates across all fields', 'models')}</div>` +
-      `<div class="grid-two">${panel('Order activity', source().kind === 'public' ? 'Daily purchase counts in the delivered-order modeling cohort.' : 'Observed daily row counts in the dataset.', lineChart((charts.daily_orders || []).slice(-90)), 'LAST 90 RECORDED DAYS', 'Counts describe the supplied extract. They do not establish latent customer demand.')}${panel('Category mix', 'Top recorded categories.', bars(charts.categories), 'DATA DISTRIBUTION')}</div>` +
+      `<div class="grid-two">${panel('Order activity', source().kind === 'public' ? 'Daily purchase counts in the delivered-order modeling cohort.' : 'Observed daily row counts in the dataset.', windows + lineChart(visible), 'RECORDED DAYS', peak ? `The busiest date shown was ${peak.date}, with ${number(peak.count)} ${unit}. These counts only cover recorded activity.` : '')}${panel('Category mix', 'The longest bar represents the most common category shown. The labels come from the source.', bars(charts.categories), 'DATA DISTRIBUTION')}</div>` +
       `<div class="section-heading"><h2>Sample records</h2><p>First ${Math.min(12, p.preview?.length || 0)} rows · scroll to inspect all fields</p></div><section class="panel">${table(p.preview, null, 12)}</section>` +
-      details('Column quality report', columns) + details('Numerical summaries', p.summary || {}) + note(source().description || 'Confirm the provenance and permitted use of uploaded data.');
+      `<section class="panel space-top" id="field-quality"><div class="panel-head"><h2>Column quality</h2></div><div class="panel-body">${table(columns,null,columns.length)}${details('Numerical summaries',p.summary || {})}</div></section>` + note(source().description || 'Confirm the provenance and permitted use of uploaded data.');
   }
   function sampleResult(task) {
     const pending = state.samplePending?.task === task;
@@ -182,15 +364,29 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     if (!result) return '';
     return `<section class="sample-result" id="sample-${task}" tabindex="-1"><div class="eyebrow">LIVE BROWSER SAMPLE RESULT</div><h3>${task === 'regression' ? 'Delivery-duration' : 'Late-delivery'} comparison complete</h3><p>${number(result.train_rows)} earlier training orders · ${number(result.test_rows)} later holdout orders · seed 42 · ${number(result.runtime_ms / 1000, 2)} seconds. ${task === 'regression' ? 'MAE and RMSE are in days.' : 'Precision and recall use late delivery as the positive class.'}</p>${modelTable(result)}${details('Sample split, algorithms and provenance', {split:result.split,model_definitions:result.model_definitions,provenance:result.provenance})}${limits(result.limitations)}</section>`;
   }
+  function benchmarkFinding(task) {
+    if (source().kind !== 'public') return '';
+    const records = results()[task]?.models || [];
+    const logistic = records.find(item=>item.name === 'Logistic regression')?.metrics;
+    if (task === 'classification' && logistic) {
+      return `<p class="finding"><strong>${percent(logistic.recall)} recall · ${percent(logistic.precision)} precision</strong>
+        Logistic regression flags most late orders, but most alerts are false alarms. <a href="#analyst?k=40">Test a fixed review budget →</a></p>`;
+    }
+    const best = records.filter(row=>Number.isFinite(row.metrics?.mae)).sort((a,b)=>a.metrics.mae-b.metrics.mae)[0];
+    if (!best) return '';
+    const unit = task === 'forecast' ? 'orders per day' : 'days';
+    return `<p class="finding"><strong>${number(best.metrics.mae,2)} ${unit} · lowest mean absolute error</strong>
+      ${esc(best.name)} had the smallest average miss on this holdout. ${task==='forecast'?'This measures one-day forecasts only.':'A lower error means a closer estimate of delivery duration.'}</p>`;
+  }
   function comparisonCard(task, title, description) {
     const target = results()[task]?.target || (task === 'classification' ? 'delivery_late' : 'delivery_days');
     const browserTraining = state.replay && source().kind === 'public';
     const unavailable = state.replay && !browserTraining;
-    return `<section class="model-card"><div class="eyebrow">${task === 'classification' ? 'BINARY CLASSIFICATION' : 'REGRESSION'}</div><h2>${title}</h2><p>${description}</p>${browserTraining ? '<p class="sample-explainer">Train on 1,600 historical Olist orders and evaluate on 400 later orders, entirely in your browser. The full-data benchmark stays separate below.</p>' : unavailable ? '<p class="sample-explainer">This workspace contains recorded comparisons. Open the Olist example to train a small sample in your browser.</p>' : ''}<form data-form="train-${task}" class="model-controls"><div class="field"><label for="${task}-target">TARGET COLUMN${browserTraining ? ' · FIXED DEMO TARGET' : ''}</label><input id="${task}-target" name="target" value="${esc(target)}" required maxlength="128" ${state.replay ? 'readonly' : ''}></div>${unavailable ? button('view-comparison','View recorded comparison',true,`data-task="${task}"`) : `<button class="button primary" ${state.samplePending ? 'disabled' : ''}>${state.samplePending?.task === task ? 'Training sample…' : browserTraining ? 'Run sample comparison' : 'Run comparison'}</button>`}</form>${sampleResult(task)}</section>`;
+    return `<section class="model-card"><div class="eyebrow">${task === 'classification' ? 'BINARY CLASSIFICATION' : 'REGRESSION'}</div><h2>${title}</h2><p>${description}</p>${benchmarkFinding(task)}${browserTraining ? '<p class="sample-explainer">Train on 1,600 historical Olist orders and evaluate on 400 later orders, entirely in your browser. The full-data benchmark stays separate below.</p>' : unavailable ? '<p class="sample-explainer">This workspace contains recorded comparisons. Open the Olist example to train a small sample in your browser.</p>' : ''}<form data-form="train-${task}" class="model-controls"><div class="field"><label for="${task}-target">TARGET COLUMN${browserTraining ? ' · FIXED DEMO TARGET' : ''}</label><input id="${task}-target" name="target" value="${esc(target)}" required maxlength="128" ${state.replay ? 'readonly' : ''}></div>${unavailable ? button('view-comparison','View recorded comparison',true,`data-task="${task}"`) : `<button class="button primary" ${state.samplePending ? 'disabled' : ''}>${state.samplePending?.task === task ? 'Training sample…' : browserTraining ? 'Run sample comparison' : 'Run comparison'}</button>`}</form>${sampleResult(task)}</section>`;
   }
   function models() {
     return heading('02 / Model evaluation', 'Model comparisons', 'Compare classification and regression against simple baselines. Each result includes its data split and training method.', button('export-results', 'Export results')) + strip() +
-      `<div class="model-intro">${comparisonCard('classification','Predict an outcome','Compare a majority baseline, logistic regression and a random forest on a binary target.')}${comparisonCard('regression','Estimate a quantity','Compare a median baseline, ridge regression and a random forest on a numeric target.')}</div>` +
+      `<div class="model-intro">${comparisonCard('classification',source().kind==='public'?'Will the order be late?':'Predict an outcome','Compare a majority baseline, logistic regression and a random forest on a binary target.')}${comparisonCard('regression',source().kind==='public'?'How long will delivery take?':'Estimate a quantity','Compare a median baseline, ridge regression and a random forest on a numeric target.')}</div>` +
       inferencePanel() + (results().classification || results().regression ? taskResult(results().classification) + taskResult(results().regression) : panel('Your experiment results', '', empty('No comparisons yet', 'Run a comparison above. Metrics and model assumptions will appear here.'))) +
       note('The initial delivery workflow excludes known post-outcome fields. Column-name checks cannot prove that arbitrary uploaded data are free from leakage. Confirm the prediction-time availability of every input.');
   }
@@ -199,9 +395,11 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     const form = state.replay ? `<p class="sample-explainer">This is a saved historical forecast. Full-series retraining runs in the local Python app.</p>${button('view-forecast','View recorded forecast',true)}` : `<form data-form="forecast" class="model-controls"><div class="field"><label for="forecast-date">DATE COLUMN</label><input id="forecast-date" name="date_column" value="${esc(f?.date_column || 'purchase_date')}" maxlength="128" required></div><button class="button primary">Run forecast</button></form>`;
     let html = heading('03 / Time series', 'Daily order forecast', source().kind === 'public' ? 'Historical all-status order counts, January 2017–August 2018. This series differs from the delivered-order modeling cohort.' : 'Forecast daily row counts using only earlier observations. Compare the learned model with a weekly seasonal baseline.') + strip() + panel('Forecast setup', 'At least 84 calendar days are required. Verify that the extract contains complete history.', form, '14-DAY OUTPUT');
     if (!f) return html + panel('Forecast results', '', empty('No forecast recorded', 'Run a forecast above to view the rolling one-day backtest and 14-day recursive projection.'));
-    const joined = [...(f.history || []).slice(-35).map(row => ({date: row.date, observed: row.count})), ...(f.forecast || []).map(row => ({...row, observed: null}))];
-    html += `<div class="space-top" id="recorded-forecast" tabindex="-1">${panel('Observed history and projection', 'Future values are model output, not observed orders.', lineChart(joined, [{key:'observed', label:'Observed', color:'var(--blue)'}, {key:'predicted',label:'Recursive forecast',color:'var(--iris)',dashed:true}, {key:'lower',label:'Exploratory lower band',color:'var(--cyan)',width:1}, {key:'upper',label:'Exploratory upper band',color:'var(--cyan)',width:1}]), '14 DAYS', f.interval?.warning || '')}</div>`;
-    html += `<div class="grid-equal space-top">${panel('Rolling one-day backtest', 'Recorded observations become available one day at a time.', lineChart(f.backtest, [{key:'actual',label:'Actual',color:'var(--blue)'},{key:'predicted',label:'Ridge prediction',color:'var(--iris)'},{key:'seasonal_naive',label:'Weekly naive',color:'var(--amber)',dashed:true}]), '28-DAY HOLDOUT')}${panel('Baseline comparison', 'These metrics evaluate one-day predictions, not the full recursive horizon.', modelTable(f), 'MAE / RMSE')}</div>` + details('Forecast values and bands', f.forecast) + details('Validation and interval method', {split:f.split, interval:f.interval, model_definitions:f.model_definitions}) + limits(f.limitations);
+    const historyWindow = viewChoice('history',['35','14','90']);
+    const windows = options('history','Days of history',[['35','35 days'],['14','14 days'],['90','90 days']]);
+    const joined = [...(f.history || []).slice(-Number(historyWindow)).map(row => ({date: row.date, observed: row.count})), ...(f.forecast || []).map(row => ({...row, observed: null}))];
+    html += `<div class="space-top" id="recorded-forecast" tabindex="-1">${panel('Observed history and projection', 'Compare the last observed orders with the model’s projection. The outer lines mark exploratory uncertainty bands.', windows + lineChart(joined, [{key:'observed', label:'Observed', color:'var(--blue)'}, {key:'predicted',label:'Recursive forecast',color:'var(--iris)',dashed:true}, {key:'lower',label:'Exploratory lower band',color:'var(--cyan)',width:1}, {key:'upper',label:'Exploratory upper band',color:'var(--cyan)',width:1}]), '14 DAYS', f.interval?.warning || '')}</div>`;
+    html += `<div class="grid-equal space-top">${panel('Rolling one-day backtest', 'Compare each forecast with the observed count as one new day becomes available. The closer the lines, the smaller the miss.', lineChart(f.backtest, [{key:'actual',label:'Actual',color:'var(--blue)'},{key:'predicted',label:'Ridge prediction',color:'var(--iris)'},{key:'seasonal_naive',label:'Weekly naive',color:'var(--amber)',dashed:true}]), '28-DAY HOLDOUT')}${panel('Baseline comparison', 'Mean absolute error (MAE) and root mean squared error (RMSE) measure misses in daily order counts. Smaller is better.', benchmarkFinding('forecast') + modelTable(f), 'MAE / RMSE')}</div>` + details('Forecast values and bands', f.forecast) + details('Validation and interval method', {split:f.split, interval:f.interval, model_definitions:f.model_definitions}) + limits(f.limitations);
     return html;
   }
   function segments() {
@@ -209,7 +407,14 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     let html = heading('04 / Unsupervised exploration', 'Clusters and unusual profiles', 'K-means groups similar rows. Isolation Forest highlights unusual combinations of values for review.', button(state.replay ? 'view-segments' : 'run-segments', state.replay ? 'View recorded profiles' : 'Analyze profiles', true)) + strip();
     if (!s) return html + panel('Profile analysis', '', empty('No analysis recorded', 'Analyze profiles to inspect clusters and unusual numeric records.'));
     html += `<div class="metrics" id="recorded-segments" tabindex="-1">${metric('Profiles analyzed', number(s.rows), 'Rows in the active dataset')}${metric('Clusters', number(s.cluster_count), 'Arbitrary K-means identifiers', 'segments')}${metric('Silhouette', number(s.silhouette, 3), 'Descriptive separation score', 'models')}${metric('Unusual profiles', number(s.anomaly_count), 'Isolation Forest flags', 'shield')}</div>`;
-    html += `<div class="grid-equal">${panel('Cluster sizes', 'Cluster labels are identifiers, not business categories.', bars((s.clusters || []).map(row => ({category:`Cluster ${row.cluster}`,count:row.count}))), 'STANDARDIZED INPUTS')}${panel('Analysis inputs', 'Numeric inputs are median-imputed and standardized.', `<div class="stack-list">${(s.features || []).map(feature=>`<span class="stack-chip">${esc(feature)}</span>`).join('')}</div>${details('Cluster mean profiles', s.clusters || [])}${details('Algorithm and exclusions', {algorithm:s.algorithm,excluded_features:s.excluded_features})}`, 'EXPLORATORY')}</div>`;
+    const groups = s.clusters || [];
+    const selected = viewChoice('cluster',groups.map(row=>String(row.cluster)));
+    const cluster = groups.find(row=>String(row.cluster)===selected);
+    const units = source().kind === 'public' ? {order_value:'Order value (BRL)',freight_value:'Freight (BRL)',promised_days:'Promised days',items_count:'Items per order'} : {};
+    const means = cluster ? Object.entries(cluster.means || {}).map(([key,mean])=>({feature:units[key] || key.replaceAll('_',' '),mean})) : [];
+    const picker = options('cluster','Compare cluster means',groups.map(row=>[String(row.cluster),`Group ${row.cluster}`]));
+    html += `<div class="grid-equal" id="cluster-summary">${panel('Cluster sizes', 'Group numbers identify similar records. Larger groups contain more records, regardless of outlier score.', bars(groups.map(row => ({category:`Group ${row.cluster}`,count:row.count}))), 'K-MEANS')}
+      ${panel('Inside a cluster','Choose a group to inspect the average input values in their original units.',picker + table(means) + details('Inputs and exclusions', {features:s.features,algorithm:s.algorithm,excluded_features:s.excluded_features}), cluster ? `${number(cluster.count)} records` : '')}</div>`;
     html += panel('Records to investigate', 'Rows with the highest anomaly scores. Each flag needs human review.', table((s.anomalies || []).map(row => ({row:row.row,score:row.score,flagged:row.flagged,...row.values}))), 'TOP RECORDED SCORES') + limits(s.limitations);
     return html;
   }
@@ -219,9 +424,14 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
       : 'Use Add document to index a file for search.');
     return `<div class="document-list">${documents.map(doc => `<article class="document"><div class="doc-icon">${icon('knowledge')}</div><div><h3>${esc(doc.title || doc.filename)}</h3><p>${esc(doc.description || doc.source || 'Local document')}</p><div class="document-meta"><span>${esc(doc.filename || doc.id)}</span><span>·</span><span>${number(doc.chunks)} passages</span></div>${doc.excerpts ? details('Preview source text', doc.excerpts) : ''}</div></article>`).join('')}</div>`;
   }
+  function queryExamples(inputId, examples) {
+    return `<div class="example-search"><span>Try a search</span>${examples.map(([label,query])=>
+      `<button type="button" class="button small" data-example-input="${inputId}" data-query="${esc(query)}">${esc(label)}</button>`).join('')}</div>`;
+  }
   function knowledge() {
     return heading('06 / Grounded retrieval', 'Document library', state.replay ? 'Search public review excerpts and supplied documentation with ranked keyword retrieval. Sources and passages remain visible.' : 'Search local documents with TF-IDF lexical retrieval. Sources and passages remain visible.', state.replay ? '<a class="button" href="#studies">View research studies →</a>' : button('upload-knowledge', 'Add document', true)) +
       `<form data-form="search" class="knowledge-search"><label class="sr-only" for="document-search">Search documents</label><input class="search-input" id="document-search" name="query" placeholder="Search for validation, source data, policy…" value="${esc(state.searchQuery || '')}" required minlength="2"><button class="button primary">Search documents</button></form>` +
+      queryExamples('document-search',[['Delivery problems','delivery'],['Validation','validation'],['Forecasting','forecast']]) +
       (state.searchDone ? `<div class="section-heading"><h2>Retrieved passages</h2><p>${state.search.length} matches · ${state.replay ? 'ranked lexical matches' : 'TF-IDF lexical similarity'}</p></div><div class="search-results">${state.search.length ? state.search.map(hit => `<article class="search-result"><h3>${esc(hit.title)}</h3><p>${esc(hit.text)}</p><div class="search-result-meta">${esc(hit.section || '')} · ${esc(hit.source)}${hit.score !== undefined ? ` · score ${number(hit.score, 3)}` : ''}</div></article>`).join('') : empty('No supporting passage found', 'Try a more specific term or add a document that contains the information.')}</div>` : '') +
       `<div class="section-heading"><h2>Indexed sources</h2><p>${number(state.workspace.documents?.length || 0)} documents</p></div>` +
       documentCards(state.workspace.documents || []) + note(source().kind === 'public'
@@ -231,11 +441,11 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
   function answerMarkup(response) {
     if (!response) return '';
     const calls = response.tool_calls || [], sources = response.sources || [];
-    return `<div class="answer"><div class="answer-title"><span class="status-dot"></span>${response.mode === 'optional_llm' ? 'OPTIONAL MODEL SYNTHESIS' : 'EVIDENCE REPORT · NO LLM GENERATION'}</div><div class="answer-content">${esc(response.answer || 'No answer was returned.')}</div>${sources.length ? `<div class="evidence-list">${sources.map((item,i)=>`<div class="evidence-item"><strong>[${i+1}] ${esc(item.title || item.source || item.id)}</strong><br>${esc(item.section || '')} · ${item.url && /^https?:\/\//.test(item.url) ? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.source || item.id)} ↗</a>` : esc(item.source || item.id)}</div>`).join('')}</div>` : ''}${details('Numerical and retrieval evidence',response.evidence || [])}${details('Tool trace',calls)}${details('Workflow',response.workflow || {})}${limits(response.limitations)}</div>`;
+    return `<div class="answer" id="report-result" tabindex="-1"><h2>Evidence report</h2><div class="answer-title"><span class="status-dot"></span>${response.mode === 'optional_llm' ? 'OPTIONAL MODEL SYNTHESIS' : 'EVIDENCE REPORT · NO LLM GENERATION'}</div><div class="answer-content">${esc(response.answer || 'No answer was returned.')}</div>${sources.length ? `<div class="evidence-list">${sources.map((item,i)=>`<div class="evidence-item"><strong>[${i+1}] ${esc(item.title || item.source || item.id)}</strong><br>${esc(item.section || '')} · ${item.url && /^https?:\/\//.test(item.url) ? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.source || item.id)} ↗</a>` : esc(item.source || item.id)}</div>`).join('')}</div>` : ''}${calls.length?`<h3>How this report was built</h3><ol class="report-steps">${calls.map(call=>`<li>${esc(String(call.name || call.tool || 'Read evidence').replaceAll('_',' '))}</li>`).join('')}</ol>`:''}${details('Numerical and retrieval evidence',response.evidence || [])}${details('Tool trace',calls)}${details('Workflow',response.workflow || {})}${limits(response.limitations)}</div>`;
   }
   function ask() {
     const suggestions = [source().kind === 'public' ? 'Summarize this Olist workspace' : 'Summarize this workspace', 'Compare the delivery model results', 'What do customer reviews say about delivery problems?', 'Show the historical order forecast'];
-    return heading('07 / Evidence reports', 'Workspace evidence reports', 'Ask about the active dataset, recorded metrics, reviews or supplied documents. The browser builds deterministic reports from actual artifacts.', `${button('combined-report', 'Generate combined report', true)}${button('download-report', 'Download report')}`) +
+    return heading('07 / Evidence reports', 'Build an evidence report', 'Choose a question or combine the workspace results. Inspect each source and download the report with its supporting evidence.', `${button('combined-report', 'Generate combined report', true)}${state.answer?button('download-report', 'Download report'):''}`) +
       `<div class="ask-layout"><section class="panel"><form class="ask-form" data-form="ask"><label class="code-label" for="question">YOUR QUESTION</label><textarea id="question" name="question" maxlength="2000" minlength="2" required placeholder="What do the recorded model results show?">${esc(state.question || '')}</textarea><div class="ask-form-footer"><p>${state.replay ? 'Your browser builds the report from saved results. No API key required.' : 'No API key required. Model generation is optional and off by default.'}</p><button class="button primary">Inspect evidence <span aria-hidden="true">↗</span></button></div><div class="suggestions">${suggestions.map(question=>`<button type="button" class="suggestion" data-suggestion="${esc(question)}">${esc(question)}<span aria-hidden="true">↗</span></button>`).join('')}</div></form>${answerMarkup(state.answer)}</section><aside>${panel('The evidence path','What happens behind an answer.', [['01','Understand the question','Choose a supported read-only analysis route.'],['02','Read tools and sources','Use stored metrics, profile facts and retrieved passages.'],['03','Compose and validate','Keep source references visible and acknowledge missing evidence.']].map(([n,title,text])=>`<div class="method-step"><span class="method-number">${n}</span><div><h3>${title}</h3><p>${text}</p></div></div>`).join(''), 'BOUNDED WORKFLOW')}${note('Check the cited sources and limitations before drawing conclusions. Model associations cannot establish causality.')}</aside></div>`;
   }
   function repoButton(className = 'button') {
@@ -289,15 +499,18 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     if(!a.models?.length)return html+panel('Review analysis','',empty('No review experiment available','Open the public Olist workspace to inspect review text and measured classification results.'), '', '')+button('load-olist','Open Olist example',true);
     const themes=a.complaint_themes||[];
     html+=`<div class="metrics">${metric('Text reviews',number(a.labeled_rows??a.rows),'Nonempty reviews in this experiment','knowledge')}${metric('Rating groups',number(a.labels?.length||3),'Negative 1–2 / neutral 3 / positive 4–5','segments')}${metric('Training reviews',number(a.train_rows??a.split?.train_rows),'Earlier review period','models')}${metric('Holdout reviews',number(a.test_rows??a.split?.test_rows),'Later review period','shield')}</div>`;
-    html+=`<div class="grid-equal">${panel('Rating-group model comparison','Vocabulary and model fit earlier reviews only.',modelTable(a),'HELD-OUT METRICS')}${panel('Recurring complaint keywords','Counts in low-rated reviews. Themes can overlap.',bars(themes.map(row=>({category:row.theme,count:row.count}))),'DESCRIPTIVE THEMES')}</div>`;
+    const labelMetric = a.models.find(item=>item.metrics?.macro_f1 !== undefined && /tf-idf/i.test(item.name));
+    const finding = labelMetric ? `<p class="finding"><strong>${number(labelMetric.metrics.macro_f1,4)} macro-F1</strong> The text model gives each rating group equal weight in this score. Compare the stricter split with repeated wording removed in <a href="#studies?cohort=novel_text_test">Studies →</a></p>` : '';
+    html+=`<div class="grid-equal">${panel('Rating-group model comparison','Vocabulary and model fit earlier reviews only.',finding + modelTable(a),'HELD-OUT METRICS')}${panel('Recurring complaint keywords','Counts in low-rated reviews. Themes can overlap.',bars(themes.map(row=>({category:row.theme,count:row.count})),'category','count','reviews'),'DESCRIPTIVE THEMES')}</div>`;
     const matrix=a.confusion_matrix||[];
     if (matrix.length) html += panel('Confusion matrix', '',
       studyConfusion(matrix, matrix.map((_, i) => a.labels?.[i] ?? String(i))), 'CLASSIFICATION ERRORS');
     html+=`<form data-form="review-search" class="knowledge-search"><label class="sr-only" for="review-search">Search review excerpts</label><input class="search-input" id="review-search" name="query" placeholder="Search entrega, atraso, qualidade…" value="${esc(state.reviewSearch)}"><button class="button primary">Search excerpts</button></form>`;
+    html+=queryExamples('review-search',[['Delivery','entrega'],['Delay','atraso'],['Quality','qualidade']]);
     const query=state.reviewSearch.trim();
     let chunks=query?rankedSearch(query,reviewChunks()):reviewChunks().slice(0,6);
     if(!chunks.length && !query) chunks=(a.examples||[]).slice(0,6).map((row,i)=>({id:i,title:`Rating ${row.rating} / ${row.label||row.group||''}`,text:row.text,source:'Olist review excerpt',section:'Published source sample'}));
-    html+=searchMarkup(chunks)+details('Review experiment design',{split:a.split,labels:a.labels,method:a.method,theme_method:a.theme_method})+limits(a.limitations)+attribution();
+    html+=`<div class="section-heading"><h2>Review excerpts</h2><p>${number(chunks.length)} shown · Portuguese source text</p></div>`+searchMarkup(chunks)+details('Review experiment design',{split:a.split,labels:a.labels,method:a.method,theme_method:a.theme_method})+limits(a.limitations)+attribution();
     return html;
   }
   function normalizedTerms(value) {
@@ -381,7 +594,7 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     if(state.studies.status==='idle'||state.studies.status==='loading')return `<div class="study-loading" role="status"><span class="loader"></span><p>Opening the versioned experiment…</p></div>`;
     return `<div class="study-unavailable" role="alert"><h2>This study could not be opened.</h2><p>${esc(state.studies.errors[kind]||'The experiment artifact is unavailable at this address.')}</p>${button('reload-studies','Retry loading studies',true)}</div>`;
   }
-  function studyNotice(title, text) { return `<aside class="study-notice"><strong>${esc(title)}</strong><p>${esc(text)}</p></aside>`; }
+  function studyNotice(title, text) { return `<div class="study-notice" role="note"><strong>${esc(title)}</strong><p>${esc(text)}</p></div>`; }
   async function loadStudies() {
     if(state.studies.status==='loading')return;
     state.studies.status='loading';state.studies.errors={};
@@ -660,81 +873,96 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     const link=document.createElement('a');link.href=url;link.download='datapilot-live-generation.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
+  // This case study describes the published Olist experiments, even in a local workspace.
+  // Source links beside each result point to the matching protocol, report and test.
+  const pathsByRole = {
+    ai: {
+      title:'AI engineering', question:'Should a fine-tuned model choose the tools?',
+      decision:'Route supported questions through typed rules. Use retrieval for source passages and check every proposed tool call before execution.',
+      finding:'270 vs 185', unit:'exact plans out of 300 synthetic questions',
+      result:'Rules matched 270 expected plans. After LoRA fine-tuning on 1,500 examples, Qwen2.5-0.5B matched 185. The fine-tuned planner stayed out of the public route.',
+      limit:'Synthetic questions underrepresent real phrasing. Evaluate paraphrases and unsupported questions with independent human labels before promotion.',
+      demo:['#evaluations','Compare planner and retrieval runs'], source:['training/evaluate.py','Planner evaluation'],
+      test:'tests/test_planner_training.py', report:'docs/PLANNER_MODEL.md',
+    },
+    ml: {
+      title:'Machine learning', question:'Will the training and serving paths agree?',
+      decision:'Train on past orders whose outcomes were known before the cutoff. Export the same four inputs, coefficients and scaling for the API and browser.',
+      finding:'400 orders', unit:'checked for prediction parity',
+      result:'The parity test compares logistic probabilities and ridge estimates across the full 400-order sample. The original training split retained 75,128 orders after excluding 2,048 pending labels.',
+      limit:'Matching two implementations cannot prove accuracy on later orders. Add a later holdout and check calibration by month.',
+      demo:['#models','Train and score in the browser'], source:['src/datapilot/serving/bundle.py','Serving bundle'],
+      test:'tests/test_serving.py', report:'docs/SERVING.md',
+    },
+    data: {
+      title:'Data science', question:'Which orders should a team review first?',
+      decision:'Compare rankings under the same review budget. Count late deliveries among the first 40 orders in each queue and include a random baseline.',
+      finding:'6 vs 1', unit:'late deliveries found in 40 reviews',
+      result:'The shortest promised delivery window found six of the eleven late orders. Logistic regression found one. Random selection would find 1.1 on average.',
+      limit:'A sample of 400 orders is small. Repeat on later periods and measure whether staff intervention changes outcomes.',
+      demo:['#analyst?k=40','Change the review budget'], source:['src/datapilot/analyst/tools.py','Queue calculation'],
+      test:'tests/test_readme_numbers.py', report:'docs/ANALYST.md',
+    },
+    software: {
+      title:'Software engineering', question:'How does the service bound a request?',
+      decision:'Accept a typed FastAPI request, bind parameters to fixed SQL and check exceptional model proposals with the SQL guard. CI exercises these boundaries before deployment.',
+      finding:'783 ms', unit:'95th percentile latency with one client',
+      result:'The warm HTTPS benchmark recorded no errors across 200 paced requests. Five prompts were tested with one and two clients. Latency includes network time.',
+      limit:'This workload cannot establish sustained capacity or cold-start performance. Test mixed traffic and recovery under load separately.',
+      demo:['#status','Inspect service health'], source:['src/datapilot/agent/sql_guard.py','SQL guard'],
+      test:'tests/test_sql_guard.py', report:'docs/benchmarks/analyst-hosted.json',
+    },
+  };
   function project() {
-    const rows = profile().charts?.daily_orders || [];
-    const capabilities = [
-      ['explore', 'Explore the data', 'Check the source, missing values and sample records for the active workspace.', ['Schema', 'Data quality']],
-      ['models', 'Compare models', 'Check late-delivery predictions and delivery times against simple baselines.', ['Classification', 'Regression']],
-      ['forecast', 'Forecast orders', 'Compare a daily forecast with a seasonal baseline on the same historical period.', ['Ridge', 'Backtesting']],
-      ['segments', 'Inspect profiles', 'Group similar records and examine the most unusual combinations of inputs.', ['K-means', 'Isolation Forest']],
-      ['reviews', 'Read customer reviews', 'Explore rating predictions, recurring complaints and excerpts in Portuguese.', ['TF-IDF', 'Logistic regression']],
-      ['knowledge', 'Search the library', 'Find matching passages and inspect their sources in the active workspace.', ['Keyword search', 'Sources']],
-      ['ask', 'Build a report', 'Combine saved metrics and source excerpts with a record of the tools used.', ['Reports', 'Tool traces']],
-      ['studies', 'Inspect research studies', 'Check how changes in wording, retrieval method or citations affect measured results.', ['Error analysis', 'Generation']],
-      ['evaluations', 'Evaluate the analyst', 'Review the analyst’s decisions, retrieval quality, response times and the rules-versus-hybrid planner comparison on a golden set.', ['Evaluation', 'Golden set']],
-      ['status', 'Check service status', 'See the release the API serves, request outcomes, latency quantiles and the probe history behind the availability figures.', ['SLOs', 'Probes']],
+    const selected = viewChoice('view',Object.keys(pathsByRole));
+    const role = pathsByRole[selected];
+    const architecture = [
+      ['analyst','Question','FastAPI validates the request.','src/datapilot/analyst/api.py'],
+      ['models','Plan','Rules select a typed action.','src/datapilot/analyst/planner.py'],
+      ['database','Evidence','Read a query result or retrieve a passage.','src/datapilot/analyst/tools.py'],
+      ['shield','Answer','Check the evidence, cite it or decline.','src/datapilot/analyst/engine.py'],
     ];
-    const additions = [
-      ['Two-minute tour', 'Five guided steps through the real interface, each linked to the source file behind it.'],
-      ['Why was this refused?', 'Every answer names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.'],
-      ['Follow-up questions', 'Ask “and at 80?” after an answer. The browser sends the previous typed plan, never the earlier question text.'],
-      ['Score an order', 'Enter four inputs to get the exported model’s probability, per-feature contributions and rank in the 400-order queue.'],
-      ['Hybrid planner, gated', 'Questions the rules cannot plan may go to a hosted model as one JSON action, checked by the typed plan or a SQL guard. It stays off until a gate declared before scoring passes.'],
-      ['Operated in public', 'Probes every 15 minutes, a status page, staged deploys with smoke tests and rollback, and a nightly evaluation against the live API.'],
-    ];
-    const docs = [
-      ['docs/SYSTEM_DESIGN.md', 'System design'], ['docs/RUNBOOK.md', 'Runbook'], ['docs/SLO.md', 'Service levels'],
-      ['docs/adr', 'Design decisions'], ['SECURITY.md', 'Security'],
-    ];
-    return `<div class="project-page">
-      <section class="project-hero">
-        <div class="hero-copy">
-          <div class="eyebrow">A project by Jashdeep Singh</div>
-          <h1>About DataPilot</h1>
-          <p>DataPilot uses historical Brazilian marketplace orders to study late deliveries. Ask the analyst which orders to review, then examine the data, model comparisons and sources behind its answer.</p>
-          <div class="hero-actions"><a href="#analyst" class="button primary large">Open delivery analyst <span aria-hidden="true">→</span></a>${repoButton('button large')}</div>
-        </div>
-        <div class="hero-instrument">
-          <div class="instrument-top"><span>${esc(state.workspace.name || 'Active dataset')}</span><span class="tag">Active workspace</span></div>
-          <div class="instrument-number"><strong>${number(profile().rows)}</strong><span>rows</span></div>
-          ${lineChart(rows.slice(-45), [{key: 'count', label: 'Daily activity · last 45 recorded days', color: 'var(--blue)'}], 150)}
-        </div>
+    return heading('Engineering case study','About DataPilot','Which orders deserve a closer look when a team can review only a fraction of them? DataPilot tests that decision with historical Brazilian marketplace orders.',repoButton()) + `
+      <section class="case-architecture" id="architecture">
+        <h2>From question to evidence</h2>
+        <p>Follow a supported request through the public analyst. Each step opens its implementation.</p>
+        <ol>${architecture.map(([glyph,title,text,path])=>`<li><a href="https://github.com/JASHD12/datapilot/blob/main/${path}" target="_blank" rel="noopener noreferrer">
+          <span class="case-icon">${icon(glyph)}</span><strong>${title} <span aria-hidden="true">↗</span></strong><span>${text}</span></a></li>`).join('')}</ol>
+        <p class="case-summary">The public analyst reads historical Olist results. The local workbench can train models on private data. The two workspaces stay separate.</p>
       </section>
-      <div class="section-heading"><h2>Explore the workbench</h2></div>
-      <div class="capability-grid">${capabilities.map(([route,title,text,tags])=>`
-        <a class="capability" href="#${route}">
-          <div class="capability-top"><span class="capability-icon">${icon(route)}</span><span aria-hidden="true">→</span></div>
-          <h3>${title}</h3><p>${text}</p>
-          <div class="stack-list">${tags.map(tag=>`<span class="stack-chip">${tag}</span>`).join('')}</div>
-        </a>`).join('')}
-      </div>
-      <div class="section-heading"><h2>New in version 0.7</h2></div>
-      <div class="capability-grid">${additions.map(([title,text])=>`
-        <div class="capability capability-static"><h3>${title}</h3><p>${text}</p></div>`).join('')}
-      </div>
-      <section class="study-project-callout">
-        <div><h2>How the service is run</h2>
-          <p>The design notes cover requirements, failure modes and what changes at higher traffic. The runbook lists the response to each alert. Decision records explain the trade-offs behind the planner, the guarded SQL and the deploy.</p>
-        </div>
-        <div class="study-actions">${docs.map(([path,title])=>studyDoc(path,title)).join('')}</div>
+      <section class="case-section" id="contribution" tabindex="-1">
+        <div class="eyebrow">My contribution</div>
+        <h2>Design decisions and trade-offs</h2>
+        <p>DataPilot is an independent educational project by Jashdeep Singh. AI tools assisted with implementation, evaluation fixtures, tests and documentation.</p>
+        ${options('view','Choose an engineering perspective',Object.entries(pathsByRole).map(([id,path])=>[id,path.title]))}
+        <article class="case-role" aria-labelledby="case-question">
+          <div class="case-metric"><strong>${esc(role.finding)}</strong><span>${esc(role.unit)}</span>
+            <a href="https://github.com/JASHD12/datapilot/blob/main/${role.report}" target="_blank" rel="noopener noreferrer">Read the evidence ↗</a></div>
+          <div class="case-detail">
+            <h3 id="case-question">${esc(role.question)}</h3>
+            <p>${esc(role.decision)}</p><p>${esc(role.result)}</p>
+            <h4>Limit and next experiment</h4><p>${esc(role.limit)}</p>
+            <div class="page-actions"><a class="button primary" href="${role.demo[0]}">${esc(role.demo[1])} →</a>
+              ${studyDoc(...role.source)}${studyDoc(role.test,'Tests')}</div>
+          </div>
+        </article>
       </section>
-      <section class="study-project-callout">
-        <div><h2>How the experiments run</h2>
-          <p>The public workbench loads saved full-data results. You can train a smaller Olist sample and score orders in your browser. Use the local Python application to upload your own data or retrain on a full dataset.</p>
-        </div>
-        <div class="study-actions">${studyDoc('docs/WALKTHROUGH.md','Technical walkthrough')}</div>
+      <section class="case-footer">
+        <div><h2>Run and verify</h2><p>Inspect the evaluation rules, automated checks and deployment procedure.</p>
+        <div class="page-actions">${studyDoc('docs/WALKTHROUGH.md','Walkthrough')}${studyDoc('.github/workflows/ci.yml','CI checks')}${studyDoc('docs/RUNBOOK.md','Runbook')}</div></div>
+        <div><h2>Contact</h2><p>Jashdeep Singh</p><div class="page-actions"><a class="button" href="mailto:jashdeep188@gmail.com">Email</a><a class="button" href="https://huggingface.co/Jash700" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a></div></div>
       </section>
-      ${attribution()}${note(source().description || 'Results describe only the active dataset. The versioned studies document historical experiments and their limitations.')}
-    </div>`;
+      <p class="source-attribution">Original data · <a href="${datasetUrl}" target="_blank" rel="noopener noreferrer">Olist Brazilian e-commerce ↗</a> · 2016–2018 · CC BY-NC-SA 4.0. Independent of Olist.</p>`;
   }
 
-  let unmountAnalyst, loadingWorkspace = false;
+  let unmountAnalyst, loadingWorkspace = false, jumpToContribution = true;
   function render() {
     unmountAnalyst?.();
     unmountAnalyst = null;
     const candidate = location.hash.slice(1).split('?')[0];
     state.route = Object.hasOwn(labels,candidate) ? candidate : 'analyst';
     $('#breadcrumb-title').textContent = labels[state.route];
+    document.title = `${labels[state.route]} · DataPilot`;
     document.querySelectorAll('[data-route]').forEach(link => { link.classList.toggle('active',link.dataset.route===state.route); link.setAttribute('aria-current',link.dataset.route===state.route?'page':'false'); });
     if (['analyst', 'evaluations', 'status'].includes(state.route)) {
       $('#replay-banner').hidden = true;
@@ -752,8 +980,14 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
       return;
     }
     markConnection();
+    if (state.route === 'studies') readStudyFilters();
     const renderPage = {project, explore, models, forecast, segments, reviews, knowledge, ask, studies}[state.route];
     main.innerHTML = `<div class="workbench">${renderPage()}</div>`;
+    addShortcuts();
+    if (state.route === 'project' && location.hash.includes('?view=') && jumpToContribution) {
+      requestAnimationFrame(() => revealResult('contribution'));
+    }
+    jumpToContribution = false;
     document.querySelectorAll('[data-suggestion]').forEach(element => element.addEventListener('click', () => {
       state.question = element.dataset.suggestion;
       $('#question').value = state.question;
@@ -773,13 +1007,14 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
   function markConnection() {
     const indicator=$('#connection-indicator'); indicator.className=`connection${state.replay?' replay':''}`;
     indicator.innerHTML=`<span class="status-dot"></span>${state.replay ? source().kind === 'public' ? 'Public Olist demo' : 'Synthetic replay' : 'Local API connected'}`;
-    $('#replay-banner').hidden=!state.replay; if(state.replay) $('#replay-banner').innerHTML=`<span class="replay-mark">i</span><span><strong>${source().kind === 'public' ? 'Public Olist workspace' : 'Synthetic demonstration'}</strong> — live sample training, predictions, search and reports. Full-data evaluations are saved. Uploads and full training use the local app.</span><a href="#project">How it works ↗</a>`;
+    $('#replay-banner').hidden=!state.replay || state.route==='project';
+    if(state.replay) $('#replay-banner').innerHTML=`<span class="replay-mark" aria-hidden="true">i</span><span><strong>${source().kind === 'public' ? 'Saved Olist results' : 'Synthetic demonstration'}</strong> · Browser experiments run locally. Uploads and full training require the Python app.</span><a href="#project">How it works ↗</a>`;
   }
   function revealResult(id) {
     const element=document.getElementById(id);
     if(!element)return;
     element.focus({preventScroll:true});
-    element.scrollIntoView({behavior:'smooth',block:'start'});
+    element.scrollIntoView({behavior:'auto',block:'start'});
   }
   function clearSampleExperiments() {
     sampleRequestId+=1;
@@ -848,9 +1083,22 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     finally { state.busy=false; }
   }
   document.addEventListener('click', event => {
+    const example=event.target.closest('[data-example-input]');
+    if (example) {
+      const field=document.getElementById(example.dataset.exampleInput);
+      field.value=example.dataset.query;
+      field.form.requestSubmit();
+      return;
+    }
+    const choice=event.target.closest('[data-choice]');
+    if (choice) {
+      setView(choice.dataset.choice, choice.dataset.value);
+      $('[data-choice][aria-pressed=true]',main)?.focus({preventScroll:true});
+      return;
+    }
     const target=event.target.closest('[data-action]'); if(!target)return;
     const action=target.dataset.action;
-    if(action==='study-tab') { const next=['review','retrieval','generation'].includes(target.dataset.tab)?target.dataset.tab:'review';if(next!=='generation'&&(state.generation.pending||state.generation.status==='loading'))cancelGeneration(false);state.studyTab=next;render();document.querySelector(`[data-action="study-tab"][data-tab="${state.studyTab}"]`)?.focus();return; }
+    if(action==='study-tab') { const next=['review','retrieval','generation'].includes(target.dataset.tab)?target.dataset.tab:'review';if(next!=='generation'&&(state.generation.pending||state.generation.status==='loading'))cancelGeneration(false);state.studyTab=next;setView();document.querySelector(`[data-action="study-tab"][data-tab="${state.studyTab}"]`)?.focus();return; }
     if(action==='reload-studies') { state.studies.status='idle';render();return; }
     if(action==='download-study-markdown'||action==='download-study-json') { downloadStudy(['review','retrieval','generation'].includes(target.dataset.study)?target.dataset.study:'review',action.endsWith('json')?'json':'markdown');return; }
     if(action==='load-generation') { loadGeneration();return; }
@@ -866,7 +1114,7 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     if(action==='view-comparison') { revealResult('recorded-'+target.dataset.task); return; }
     if(action==='view-forecast') { revealResult('recorded-forecast'); return; }
     if(action==='view-segments') { revealResult('recorded-segments'); return; }
-    if(action==='combined-report') { state.answer=browserAnswer('Generate combined report'); state.question='Generate combined report'; render(); return; }
+    if(action==='combined-report') { state.answer=browserAnswer('Generate combined report'); state.question='Generate combined report'; render(); revealResult('report-result'); return; }
     if(action==='download-report') { downloadReport(); return; }
     if(action==='reset-demo') mutate(()=>post('/api/datasets/demo'),'Synthetic demonstration loaded.');
     if(action==='run-segments') mutate(()=>post('/api/segments'),'Profile analysis completed.');
@@ -878,7 +1126,7 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     if(kind==='grounded-generation')return runGeneration(data);
     if(kind==='semantic-search')return runSemanticSearch(data);
     if(kind==='predict-order') { predictOrder(data); render(); return; }
-    if(kind==='review-search') { state.reviewSearch=data.query; render(); return; }
+    if(kind==='review-search') { state.reviewSearch=data.query; render(); $('#review-search')?.focus({preventScroll:true}); $('.example-search',main)?.scrollIntoView({block:'center'}); return; }
     if(kind.startsWith('train-')) {
       const task=kind.slice(6);
       if(state.replay&&source().kind==='public')return runSampleComparison(task,data.target);
@@ -887,13 +1135,13 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     if(kind==='forecast')return mutate(()=>post('/api/forecast',data),'Forecast completed.');
     if(kind==='search') {
       state.searchQuery=data.query; state.searchDone=true;
-      try { if(state.replay) { state.search=rankedSearch(data.query); } else state.search=(await post('/api/knowledge/search',{query:data.query})).results || []; render(); }
+      try { if(state.replay) { state.search=rankedSearch(data.query); } else state.search=(await post('/api/knowledge/search',{query:data.query})).results || []; render(); if(state.route==='knowledge') $('#document-search')?.focus({preventScroll:true}); }
       catch(error){toast(error.message,true);} return;
     }
     if(kind==='ask') {
       state.question=data.question;
       const submit=$('button[type="submit"],button:not([type])',form); if(submit)submit.disabled=true;
-      try { if(state.replay) { state.answer=browserAnswer(data.question); } else state.answer=await post('/api/assistant',{question:data.question}); render(); }
+      try { if(state.replay) { state.answer=browserAnswer(data.question); } else state.answer=await post('/api/assistant',{question:data.question}); render(); revealResult('report-result'); }
       catch(error){toast(error.message,true);if(submit)submit.disabled=false;}
     }
   });
@@ -904,14 +1152,14 @@ import {linearPredict} from './review-queue.js?v=0.7.0';
     state[key]=target.value;
     if(['studyQuestionSplit','studyQuestionLanguage','studyQuestionKind'].includes(key))state.studyCaseId='';
     if(key==='studyGenerationSplit')state.studyGenerationCaseId='';
-    const id=target.id;render();document.getElementById(id)?.focus({preventScroll:true});
+    const id=target.id;setView();document.getElementById(id)?.focus({preventScroll:true});
   });
   for(const [id,path,label] of [['dataset-file','/api/datasets/upload','Dataset uploaded.'],['knowledge-file','/api/knowledge/upload','Document added.']]) $( `#${id}`).addEventListener('change',event=>{
     const file=event.target.files[0]; if(!file)return; const body=new FormData();body.append('file',file);
     mutate(()=>api(path,{method:'POST',body}),label);event.target.value='';
   });
   document.addEventListener('input',event=>{if(event.target.id==='generation-query'&&!state.generation.pending&&state.generation.status!=='loading')state.generation.query=event.target.value;});
-  window.addEventListener('hashchange',()=>{if(location.hash!=='#studies'&&(state.generation.pending||state.generation.status==='loading'))cancelGeneration(false);render();window.scrollTo({top:0,behavior:'auto'});});
+  window.addEventListener('hashchange',()=>{jumpToContribution=true;if(location.hash.split('?')[0]!=='#studies'&&(state.generation.pending||state.generation.status==='loading'))cancelGeneration(false);render();main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});});
   async function initialize() {
     try { const configResponse=await fetch('./site-config.json');if(configResponse.ok)state.config=await configResponse.json(); }catch{}
     render();

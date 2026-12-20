@@ -126,12 +126,13 @@ def test_metrics_expose_requests_and_predictions(client):
     assert 'path="/v1/predict/late-delivery"' in text and "datapilot_http_request_duration_seconds_bucket" in text
 
 
-def test_cors_allows_pages_origin_only(client):
+@pytest.mark.parametrize("origin", ["https://jashdeep-datapilot.pages.dev", "https://datapilot-analyst.pages.dev"])
+def test_cors_allows_pages_origin_only(client, origin):
     ok = client.options(
         "/v1/predict/late-delivery",
-        headers={"Origin": "https://jashdeep-datapilot.pages.dev", "Access-Control-Request-Method": "POST"},
+        headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
     )
-    assert ok.headers.get("access-control-allow-origin") == "https://jashdeep-datapilot.pages.dev"
+    assert ok.headers.get("access-control-allow-origin") == origin
     other = client.options(
         "/v1/predict/late-delivery", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"}
     )

@@ -371,7 +371,7 @@ if (process.argv.includes('--browser')) {
       await page.locator(`[data-route="${route}"][aria-current="page"]`).waitFor({state:'attached'});
       await page.locator('main .workbench h1').first().waitFor();
       assert.equal(await page.locator('#nav-toggle').getAttribute('aria-expanded'), 'false');
-      for (const width of [1366, 1024, 768, 390, 320]) {
+      for (const width of [1440, 1366, 1280, 1024, 768, 390, 320]) {
         await page.setViewportSize({width,height:900});
         const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
         assert.ok(documentWidth <= width, `${route} is ${documentWidth}px at ${width}px`);
@@ -391,6 +391,14 @@ if (process.argv.includes('--browser')) {
     assert.ok(await page.locator('#dp-planner').isVisible());
     await page.locator('[data-policy=promise]').first().waitFor();
     assert.equal(await page.locator('#dp-capacity').inputValue(), '80');
+    for (const width of [320,390,768,1280,1440]) {
+      await page.setViewportSize({width,height:844});
+      const box = await page.locator('#dp-capacity').boundingBox();
+      assert.ok(box && box.y + box.height <= 844, `Simulator below the fold at ${width}px`);
+    }
+    await page.locator('.dp-pair summary').click();
+    assert.match(await page.locator('.dp-pair tbody tr').first().innerText(), /6\s+7\s+\+1/);
+    await page.locator('.dp-pair summary').click();
     // The tour drives the real interface at desktop and phone widths.
     for (const width of [1366, 390]) {
       await page.setViewportSize({width, height:900});
@@ -404,7 +412,10 @@ if (process.argv.includes('--browser')) {
       await page.getByRole('button', {name:'Next'}).click();
       await page.locator('[data-policy=promise] strong').filter({hasText:'7 / 11'}).waitFor();
       await page.getByRole('button', {name:'Next'}).click();
-      await page.locator('#dp-response').filter({hasText:'No saved answer matches'}).waitFor();
+      await page.locator('[data-answer-mode=replay][data-status=refused] .dp-decision').filter({hasText:'no tool ran'}).waitFor();
+      await page.locator('.dp-path [data-stopped][aria-pressed=true]').waitFor();
+      await page.locator('.dp-path [data-step="0"]').click();
+      assert.match(await page.locator('#dp-stage-0').innerText(), /refund policy/i);
       await page.getByRole('button', {name:'Next'}).click();
       await page.locator('.dp-checks').waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Tour overflow at ${width}px`);

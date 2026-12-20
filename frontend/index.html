@@ -17,9 +17,9 @@
     <meta name="twitter:image" content="https://jashdeep-datapilot.pages.dev/og-image.png" />
     <title>DataPilot · Delivery analyst by Jashdeep Singh</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23305ce8'/%3E%3Cpath d='M6 17 30 6 19 30 16 21 24 12 14 19Z' fill='white'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="./styles.css?v=0.7.0" />
-    <link rel="stylesheet" href="./analyst.css?v=0.7.0" />
-    <script type="module" src="./app.js?v=0.7.0"></script>
+    <link rel="stylesheet" href="./styles.css?v=0.7.0-r2" />
+    <link rel="stylesheet" href="./analyst.css?v=0.7.0-r2" />
+    <script type="module" src="./app.js?v=0.7.0-r2"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -52,15 +52,21 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="sidebar-bottom">
-          <a class="author" href="https://github.com/JASHD12" rel="noopener noreferrer" target="_blank">
-            <span class="avatar">JS</span><span>Jashdeep Singh<small>View GitHub profile ↗</small></span>
-          </a>
+          <a class="contribution-link" href="#project?view=ai">My contribution <span aria-hidden="true">→</span></a>
         </div>
       </aside>
       <div class="main-shell">
         <header class="topbar">
           <div class="breadcrumb"><span class="breadcrumb-root">Workspace</span><span class="slash" aria-hidden="true">/</span><span id="breadcrumb-title">Delivery analyst</span></div>
           <div class="topbar-right">
+            <button type="button" class="page-finder" id="open-finder" aria-label="Find a page" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Find a page (Ctrl or Cmd + K)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              <span>Find a page</span><kbd>⌘ K</kbd>
+            </button>
+            <label class="theme-switch" title="Color theme">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+              <select id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+            </label>
             <span id="connection-indicator" class="connection"><span class="status-dot"></span>Connecting</span>
             <a class="topbar-project" href="https://github.com/JASHD12/datapilot" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 1 12l7 7M16 5l7 7-7 7M14 3l-4 18"/></svg>
@@ -68,11 +74,18 @@
             </a>
           </div>
         </header>
-        <div id="replay-banner" class="replay-banner" hidden><span class="replay-mark">i</span><span><strong>Public example</strong> — saved evaluation with live browser predictions, search and reports.</span><a href="#project">How it works <span>↗</span></a></div>
+        <div id="replay-banner" class="replay-banner" role="region" aria-label="Workspace source" hidden><span class="replay-mark">i</span><span><strong>Public example</strong> — saved evaluation with live browser predictions, search and reports.</span><a href="#project">How it works <span>↗</span></a></div>
         <main id="main" tabindex="-1" aria-live="polite"><div class="loading-state"><span class="loader"></span><p>Opening your workspace…</p></div></main>
-        <footer class="footer"><span>DataPilot · Jashdeep Singh</span><a href="#project">About the project ↗</a></footer>
+        <footer class="footer"><span>DataPilot · Historical analysis</span><a href="#project">About this project →</a></footer>
       </div>
     </div>
+    <dialog id="page-search" aria-labelledby="finder-title">
+      <div class="finder-head"><h2 id="finder-title">Find a page</h2><button type="button" id="close-finder" aria-label="Close page search">Close</button></div>
+      <label class="sr-only" for="finder-query">Page or topic</label>
+      <input id="finder-query" type="search" autocomplete="off" placeholder="Search pages, experiments and topics…" autofocus />
+      <p class="sr-only" id="finder-count" role="status"></p>
+      <nav id="finder-results" aria-label="Search results"></nav>
+    </dialog>
     <input type="file" id="dataset-file" accept=".csv,text/csv" hidden />
     <input type="file" id="knowledge-file" accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" hidden />
     <div id="toast" class="toast" role="status" hidden></div>

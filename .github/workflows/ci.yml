@@ -93,6 +93,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Exercise the analyst in Chromium with the production CSP
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/test_analyst_browser.mjs --browser
       - run: python scripts/package_release.py web --out dist && node --check dist/_worker.js
       - run: python scripts/package_release.py web --out dist --verify
 

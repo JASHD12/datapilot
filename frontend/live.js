@@ -14,8 +14,10 @@ export async function waitForReady(base, {signal, onProgress = () => {}, limitMs
     attempt += 1;
     onProgress({attempt, elapsed: now() - started, limit: limitMs});
     try {
+      // Bound the request itself too. A sleeping host can leave the TCP connection open.
+      const timeout = AbortSignal.timeout(Math.max(1, Math.min(10000, Math.ceil(limitMs - (now() - started)))));
       const response = await fetchImpl(base + '/ready', {
-        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal,
+        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
       if (response.ok && (response.headers.get('content-type') || '').includes('application/json')) {
         const body = await response.json();

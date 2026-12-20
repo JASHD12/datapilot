@@ -57,7 +57,7 @@ class Context(BaseModel):
 
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
-    question: str = Field(min_length=2, max_length=512)
+    question: str = Field(min_length=2, max_length=512, examples=[EXAMPLES[0]["question"]])
     language: Literal["en", "pt", "de", "hi"] = "en"
     context: Context | None = None
 
@@ -309,7 +309,24 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
 def create_public_app() -> FastAPI:
     from ..serving.app import install_serving
 
-    app = FastAPI(title="DataPilot operations analyst", version=__version__)
+    app = FastAPI(
+        title="DataPilot operations analyst",
+        version=__version__,
+        description="""[Open the delivery simulator](/#analyst) · [Explore evaluations](/#evaluations) · [Service status](/#status)
+
+### Try a review decision
+
+Open **POST /v1/analyst/ask**, choose **Try it out** and execute this request.
+
+```json
+{"question":"What happens if we review 40 orders?","language":"en"}
+```
+
+Check the decision, tool results and supporting evidence. Change 40 to 80 to compare the extra work.
+Try **What is the refund policy?** to see a refusal outside the historical dataset.
+Use public examples only and keep personal information out of questions.
+""",
+    )
     install_serving(app)
     app.mount("/", StaticFiles(directory=frontend_dir(), html=True), name="frontend")
     return app

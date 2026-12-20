@@ -9,7 +9,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-DEFAULT_ORIGINS = ("https://jashdeep-datapilot.pages.dev", "http://localhost:5173", "http://127.0.0.1:5173")
+DEFAULT_ORIGINS = (
+    "https://datapilot-analyst.pages.dev",
+    "https://jashdeep-datapilot.pages.dev",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+)
 
 
 def _public_snapshot() -> Path:

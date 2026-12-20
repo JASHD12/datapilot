@@ -6,7 +6,8 @@ const fmt = (value, digits = 1) => Number.isFinite(value) ? value.toLocaleString
 const pct = value => Number.isFinite(value) ? fmt(100 * value, 2) + '%' : '—';
 
 async function getJSON(url, signal) {
-  const response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal});
+  const response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])});
   if (!response.ok || !(response.headers.get('content-type') || '').match(/json|text\/plain/)) throw new Error(String(response.status));
   return response.json();
 }
@@ -24,6 +25,7 @@ export function opsMarkup(summary) {
   const latency = summary.latency || {};
   const planner = summary.planner || {};
   return `<section class="dp-card"><div class="dp-row"><h2 class="dp-title">This process</h2><span class="dp-label">Live</span></div>
+    <div class="dp-health"><strong>API responded</strong><span>Process counters reset on restart</span></div>
     <dl class="dp-highlights">
       <div><dt>Version</dt><dd>${escape(summary.version)}</dd></div>
       <div><dt>Up for</dt><dd>${duration(summary.uptime_seconds)}</dd></div>
@@ -31,11 +33,11 @@ export function opsMarkup(summary) {
       <div><dt>p95 ask latency</dt><dd>${Number.isFinite(latency.p95_seconds_at_most) ? '≤ ' + fmt(latency.p95_seconds_at_most * 1000, 0) + ' ms' : '—'}</dd></div>
     </dl>
     <table class="dp-result-table"><tbody>
-      <tr><th scope="row">Release</th><td><code>${escape((summary.release_id || 'unpinned').slice(0, 16))}</code></td></tr>
+      <tr><th scope="row">Release</th><td><code>${escape(summary.release_id || 'unpinned')}</code></td></tr>
       <tr><th scope="row">Planner</th><td>${escape(planner.rules)} · LLM ${escape(planner.llm_mode || 'off')}${planner.llm ? ` · breaker ${escape(planner.llm.breaker)} · budget ${fmt(planner.llm.budget_remaining, 0)} of ${fmt(planner.llm.daily_cap, 0)} left today` : ''}</td></tr>
       <tr><th scope="row">Outcomes</th><td>${outcomes.map(([k, n]) => `${escape(k)} ${fmt(n, 0)}`).join(' · ') || 'None yet'}</td></tr>
       <tr><th scope="row">Admission queue</th><td>${fmt(summary.queue?.depth, 0)} waiting · up to ${fmt(summary.queue?.size, 0)} for ${fmt(summary.queue?.wait_seconds, 1)} s</td></tr>
-      <tr><th scope="row">Distinct visitors (1 h)</th><td>${fmt(summary.rate_limit_keys_last_hour, 0)}</td></tr>
+      <tr><th scope="row">Rate-limit keys (1 h)</th><td>${fmt(summary.rate_limit_keys_last_hour, 0)}</td></tr>
       <tr><th scope="row">Latency sample</th><td>${fmt(latency.count, 0)} requests · p50 ≤ ${fmt((latency.p50_seconds_at_most ?? NaN) * 1000, 0)} ms (histogram bucket bounds)</td></tr>
     </tbody></table>
     <p class="dp-caption">${escape(summary.scope || '')}</p></section>`;
@@ -72,17 +74,36 @@ function windowMarkup(name, w) {
   return `<div><dt>Probes · ${escape(name)}</dt><dd>${counts}</dd><div class="dp-caption">${parts.join(' · ')}</div></div>`;
 }
 
+function recentHistory(recent, history) {
+  if (!recent.length) return '<p class="dp-caption">No recent checks in this record.</p>';
+  const last = recent.at(-1);
+  const failures = recent.filter(row => row.ok === false);
+  return `<div class="dp-health" data-failed="${!last.ok}">
+      <strong>Last probe ${last.ok ? 'passed' : 'failed'}</strong>
+      <span>${escape(last.at)}${Number.isFinite(last.ask_ms) ? ' · ' + fmt(last.ask_ms, 0) + ' ms' : ''}</span>
+    </div>
+    <div class="dp-probes" role="img" aria-label="${failures.length} failures among the last ${recent.length} probes, oldest first">${recent.map(p =>
+      `<i class="${p.ok ? 'ok' : 'fail'}" title="${escape(p.at)} · ${p.ok ? 'ok' : 'failed'}${Number.isFinite(p.ask_ms) ? ' · ' + fmt(p.ask_ms, 0) + ' ms' : ''}"></i>`).join('')}</div>
+    <details class="dp-detail"><summary>Recent incidents · ${failures.length} failed checks in ${recent.length} probes</summary>
+      <p>Each check tests readiness and the answer to one question. A failed check cannot establish a full outage or its duration.</p>
+      ${history.question ? `<p>Probe question · ${escape(history.question)}</p>` : ''}
+      ${failures.length ? `<ol class="dp-incidents">${[...failures].reverse().map(f =>
+        `<li><time>${escape(f.at)}</time> · failed${Number.isFinite(f.ask_ms) ? ' · ' + fmt(f.ask_ms, 0) + ' ms' : ''}</li>`).join('')}</ol>` : ''}
+    </details>
+    ${history.last_release_id ? `<p class="dp-caption">Latest observed API release · <code>${escape(history.last_release_id)}</code></p>` : ''}`;
+}
+
 /** Probe history written by the uptime workflow to the status branch. */
 export function historyMarkup(history) {
   const windows = Object.entries(history.windows || {});
   const recent = Array.isArray(history.recent) ? history.recent.slice(-96) : [];
   return `<section class="dp-card"><div class="dp-row"><h2 class="dp-title">Probe history</h2><span class="dp-label">Recorded</span></div>
     <dl class="dp-highlights">${windows.map(([name, w]) => windowMarkup(name, w)).join('')}</dl>
-    ${recent.length ? `<div class="dp-probes" role="img" aria-label="Last ${recent.length} probes">${recent.map(p =>
-      `<i class="${p.ok ? 'ok' : 'fail'}" title="${escape(p.at)} · ${p.ok ? 'ok' : 'failed'}${Number.isFinite(p.ask_ms) ? ' · ' + fmt(p.ask_ms, 0) + ' ms' : ''}"></i>`).join('')}</div>` : ''}
+    ${recentHistory(recent, history)}
+
     ${siteMarkup(history)}
     ${versionsMarkup(history)}
-    <p class="dp-caption">Counts only probes that ran. A share is shown only from ${fmt(history.share_rule?.min_probes ?? 20, 0)} probes and half of the scheduled ones. GitHub schedules are not exact, so gaps are shown as gaps, not as downtime. Updated ${escape(history.generated_at || '—')}.</p></section>`;
+    <p class="dp-caption">Counts only probes that ran. A share is shown only from ${fmt(history.share_rule?.min_probes ?? 20, 0)} probes and half of the scheduled ones. Gaps in the GitHub schedule count as missing data. Updated ${escape(history.generated_at || '—')}.</p></section>`;
 }
 
 /** The committed wake benchmark (docs/benchmarks/analyst-wake.json): seconds until a restarted process answered. */
@@ -101,15 +122,29 @@ export function wakeMarkup(report) {
 
 export function mountStatus(root, indicator, base, config, signal) {
   root.innerHTML = `<header class="dp-heading"><div><div class="eyebrow">Operations</div><h1>Is the analyst up?</h1>
-    <p>Live counters from the process that answers, and the recorded probe history. Targets are in <a href="${escape((config.github_url || '') + '/blob/main/docs/SLO.md')}" target="_blank" rel="noopener noreferrer">SLO.md</a>.</p></div></header>
+    <p>Live process counters and independent checks of the public API. The 30-day availability target is 99%.</p>
+    <div class="dp-heading-actions"><a class="dp-heading-link" href="https://github.com/JASHD12/datapilot/blob/main/docs/SLO.md" target="_blank" rel="noopener noreferrer">Service targets ↗</a>
+      <a class="dp-heading-link" href="https://github.com/JASHD12/datapilot/blob/main/docs/RUNBOOK.md" target="_blank" rel="noopener noreferrer">Operations runbook ↗</a>
+      <a class="dp-heading-link" href="#analyst">Try the analyst →</a></div></div></header>
     <div class="dp-status-grid"><div class="dp-ops">${base ? 'Loading live counters…' : '<section class="dp-card"><p>No live API is configured for this page.</p></section>'}</div>
     <div class="dp-history">Loading probe history…</div><div class="dp-wake-slot"></div></div>`;
-  indicator.className = 'connection';
-  indicator.innerHTML = '<span class="status-dot"></span>Status';
+  function setIndicator(message, online = false) {
+    indicator.className = online ? 'connection' : 'connection replay';
+    indicator.innerHTML = '<span class="status-dot"></span>' + escape(message);
+  }
+  setIndicator(base ? 'Checking API' : 'Recorded status');
   if (base) {
     getJSON(base + '/v1/ops/summary', signal)
-      .then(summary => { if (!signal.aborted) root.querySelector('.dp-ops').innerHTML = opsMarkup(summary); })
-      .catch(() => { if (!signal.aborted) root.querySelector('.dp-ops').innerHTML = '<section class="dp-card"><p>The live API did not answer. It may be asleep; the probe history below still applies.</p></section>'; });
+      .then(summary => {
+        if (signal.aborted) return;
+        root.querySelector('.dp-ops').innerHTML = opsMarkup(summary);
+        setIndicator('API responded', true);
+      })
+      .catch(() => {
+        if (signal.aborted) return;
+        setIndicator('API unavailable');
+        root.querySelector('.dp-ops').innerHTML = '<section class="dp-card"><h2>This process</h2><p>Live counters are unavailable. The API may be asleep. The recorded checks load independently.</p></section>';
+      });
   }
   getJSON('analyst-wake.json', signal)
     .then(report => { if (!signal.aborted) root.querySelector('.dp-wake-slot').innerHTML = wakeMarkup(report); })
@@ -120,6 +155,9 @@ export function mountStatus(root, indicator, base, config, signal) {
     return;
   }
   getJSON(url, signal)
-    .then(history => { if (!signal.aborted) root.querySelector('.dp-history').innerHTML = historyMarkup(history); })
-    .catch(() => { if (!signal.aborted) root.querySelector('.dp-history').innerHTML = '<section class="dp-card"><p>No probe history has been recorded yet.</p></section>'; });
+    .then(history => {
+      if (!signal.aborted) root.querySelector('.dp-history').innerHTML = historyMarkup(history) +
+        `<a class="dp-heading-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">Open probe history JSON ↗</a>`;
+    })
+    .catch(() => { if (!signal.aborted) root.querySelector('.dp-history').innerHTML = '<section class="dp-card"><p>Probe history could not be loaded. Availability is unknown.</p></section>'; });
 }

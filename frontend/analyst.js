@@ -1,8 +1,8 @@
 import {reviewQueue} from './review-queue.js?v=0.7.0';
-import {parseShare, shareLink, waitForReady} from './live.js?v=0.7.0';
+import {parseShare, shareLink, waitForReady} from './live.js?v=0.7.0-r2';
 import {mountScorer} from './scorer.js?v=0.7.0';
-import {mountStatus} from './status.js?v=0.7.0';
-import {startTour} from './tour.js?v=0.7.0';
+import {mountStatus} from './status.js?v=0.7.0-r2';
+import {startTour} from './tour.js?v=0.7.0-r2';
 
 export {parseShare};
 
@@ -143,6 +143,48 @@ function tableMarkup(table) {
   </table></div>${table.rows.length > 50 ? `<p class="dp-caption">First 50 of ${table.rows.length} rows.</p>` : ''}`;
 }
 
+function insideMarkup(question, response) {
+  const {tools, plan, status, decision, citations} = response;
+  const name = Object.hasOwn(stageNames, decision?.stage) ? stageNames[decision.stage] : 'Decision';
+  const sql = tools.filter(tool => tool.sql);
+  const guarded = sql.some(tool => tool.name === 'query_aggregate_marts');
+  const stopped = ['refused', 'clarify'].includes(status);
+  const steps = [['Question', 'The analyst receives the question as text.', question]];
+  if (stopped && !tools.length) {
+    steps.push([name, `Stopped here. ${outcome[status]} · ${codeText(decision?.code)}. No tool ran.`, decision || status]);
+    steps.push(['Response', 'The analyst returns its decision without a query.', response.answer]);
+  } else if (tools.length) {
+    steps.push(
+      ['Intent', 'The planner selects actions and their arguments.', plan?.intents || tools.map(t => t.name)],
+      ['Plan', plan ? 'The plan must fit the typed schema. A review capacity must be an integer from 0 to 400.' :
+        'This response includes tool arguments but no separate plan.', plan || tools.map(t => t.arguments)],
+      [sql.length ? 'SQL safety' : 'Tool input', guarded ? 'Only validated aggregate queries may reach DuckDB. The guard checks tables, query structure and row limits.' :
+        sql.length ? 'A fixed query defines the operation. Each ? receives a value from the parameter list.' :
+        'The tool uses the recorded arguments directly. No SQL appears in this trace.',
+        sql.length ? sql.map(t => `${t.sql}\n\nParameters   ${JSON.stringify(t.parameters || [])}`).join('\n\n') :
+          tools.map(t => ({name: t.name, arguments: t.arguments}))],
+      [sql.length ? 'DuckDB' : 'Tool result', 'The service returns the following tool results.', tools.map(t => ({tool: t.name, result: t.result}))],
+      ['Evidence', `${citations.length} source${citations.length === 1 ? '' : 's'} in the response. Inspect the sources below for the original evidence.`,
+        [response.answer, ...citations.map(c => `[${c.id}] ${c.title} · ${c.source}`)].join('\n\n')],
+    );
+  } else {
+    steps.push(['Response', 'No tool result is available for this request.', response.answer]);
+  }
+  const active = stopped ? 1 : sql.length ? 3 : 0;
+  return `<section class="dp-inside" aria-label="Inside DataPilot">
+    <div class="dp-row"><h3>Inside DataPilot</h3><span class="dp-caption">Select a step</span></div>
+    <div class="dp-path">${steps.map(([label], i) =>
+      `<button type="button" aria-controls="dp-stage-${i}" data-step="${i}" aria-pressed="${i === active}" ${stopped && i === 1 ? 'data-stopped' : ''}><small>${i + 1}</small>${escape(label)}</button>`).join('')}</div>
+    <div aria-live="polite">${steps.map(([, summary, content], i) =>
+      `<div id="dp-stage-${i}" class="dp-stage" ${i === active ? '' : 'hidden'}><p>${escape(summary)}</p>
+      <pre tabindex="0">${pretty(content)}</pre></div>`).join('')}</div>
+  </section>`;
+}
+
+function queueCapacity(response) {
+  return response?.tools.find(t => t.name === 'simulate_review_queue')?.arguments?.capacity;
+}
+
 export function answerMarkup({question, response, replay}) {
   const {status, answer, facts, citations, tools, timings, estimated_cost_eur: cost} = response;
   const mode = replay ? 'Saved replay' : 'Live response';
@@ -153,9 +195,11 @@ export function answerMarkup({question, response, replay}) {
     <div class="dp-row"><span class="dp-label ${replay ? 'dp-archive' : ''}">${mode}</span>
       <strong>${outcome[status]}</strong></div>
     <h3>${escape(question)}</h3>
+    <p class="dp-pin" hidden></p>
     <div class="dp-answer-text">${escape(answer)}</div>
     ${decisionMarkup(response)}
     ${factMarkup(facts)}
+    ${insideMarkup(question, response)}
     ${chartMarkup(response.table, response.chart)}${tableMarkup(response.table)}
     ${citations.length ? `<details class="dp-detail" ${facts.length ? '' : 'open'}><summary>Sources · ${citations.length}</summary>
       ${citations.map(c => `<blockquote><strong>[${escape(c.id)}] ${escape(c.title)}</strong>
@@ -203,42 +247,58 @@ const glyph = name => `<svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="tru
 const policies = {promise: 'Shortest promise', model: 'Logistic model', freight: 'Highest freight', random: 'Random, expected'};
 
 export function comparisonMarkup(queue, k) {
-  const current = queue.at(k);
+  const values = queue.at(k);
   return Object.entries(policies).map(([key, label]) => {
-    const stat = current[key];
+    const stat = values[key];
     // Fractional blocks are expectations under uniform selection without replacement.
     const blocks = Array.from({length: queue.late}, (_, i) =>
       `<i style="--filled:${Math.max(0, Math.min(1, stat.hits - i)) * 100}%"></i>`).join('');
     return `<div class="dp-policy" data-policy="${key}">
       <div class="dp-row"><span>${label}</span><strong>${number(stat.hits)} / ${queue.late}</strong></div>
       <div class="dp-blocks" aria-hidden="true">${blocks}</div>
-      <div class="dp-caption">${percent(stat.precision)} precision · ${percent(stat.recall)} recall</div>
     </div>`;
   }).join('');
 }
 
 function drawQueue(root, queue) {
   const k = Math.min(saved.capacity, queue.capacity);
+  const preset = [20, 40, 80].filter(n => n <= queue.capacity);
+  const pair = [40, 80].filter(n => n <= queue.capacity).map(n => queue.at(n));
+  const compare = pair.length === 2 ? `<details class="dp-detail dp-method dp-pair">
+    <summary>Compare 40 vs 80 orders</summary>
+    <table><thead><tr><th>Late orders found</th><th>At 40</th><th>At 80</th><th>Change</th></tr></thead>
+      <tbody>${Object.entries(policies).map(([key, name]) => {
+        const [start, end] = pair.map(row => row[key].hits);
+        return `<tr><th scope="row">${name}</th><td>${number(start)}</td><td>${number(end)}</td><td>${end > start ? '+' : ''}${number(end - start)}</td></tr>`;
+      }).join('')}</tbody></table>
+      <p>Doubling the review budget adds ${number(pair[1].promise.hits - pair[0].promise.hits)} late order to the shortest-promise queue. The random row shows an average.</p>
+    </details>` : '';
   root.innerHTML = `<div class="dp-queue">
-    <div class="dp-row"><h2 class="dp-title">${glyph('queue')}Review capacity</h2>
-      <span class="dp-label dp-sim">Simulator</span></div>
-    <p class="dp-queue-scope">Choose how many of the ${queue.capacity} orders to review.</p>
-    <div class="dp-control">
-    <div class="dp-row dp-amount"><output for="dp-capacity" id="dp-count"></output>
-    <div class="dp-presets">${[20,40,80].map(n => `<button type="button" aria-label="Review ${n} orders" data-count="${n}">${n}</button>`).join('')}</div></div>
-    <input id="dp-capacity" type="range" min="0" max="${queue.capacity}" value="${k}" step="1" aria-label="Orders to review">
-    <div class="dp-row dp-range"><span>0 orders</span><span>${queue.capacity} orders</span></div>
+    <div class="dp-budget">
+      <div class="dp-row"><h2 class="dp-title">${glyph('queue')}Review capacity</h2><span class="dp-label dp-sim">Simulator</span></div>
+      <p class="dp-queue-scope">How many orders can you check?</p>
+      <div class="dp-control">
+        <div class="dp-row dp-amount"><output for="dp-capacity" id="dp-count"></output>
+        <div class="dp-presets">${preset.map(n => `<button type="button" aria-label="Review ${n} orders" data-count="${n}">${n}</button>`).join('')}</div></div>
+        <input id="dp-capacity" type="range" min="0" max="${queue.capacity}" value="${k}" step="1" aria-label="Orders to review">
+        <div class="dp-row dp-range"><span>0 orders</span><span>${queue.capacity} orders</span></div>
+      </div>
+      <p id="dp-insight" aria-live="polite" aria-atomic="true"></p>
     </div>
-    <h3 class="dp-queue-label">Late orders found <span>out of ${queue.late}</span></h3>
-    <div id="dp-comparison" aria-live="polite" aria-atomic="true"></div>
-    <p class="dp-queue-note">Each block is one late order. Random shows the expected count. The slider updates this chart only.</p>
+    <div class="dp-policies">
+      <h3 class="dp-queue-label">Late deliveries found <span>${queue.late} in this sample</span></h3>
+      <div id="dp-comparison">${comparisonMarkup(queue, k)}</div>
+      <p class="dp-queue-note">Each block represents one late order. Random shows the expected count.</p>
     </div>
-    <details class="dp-detail dp-method"><summary>Missed orders and ranking method</summary>
+    </div>
+    <p class="dp-boundary">Only ${queue.late} of ${queue.capacity} sampled orders arrived late. These rankings cannot tell us whether reviewing orders would prevent delays.</p>
+    <div class="dp-inspect">${compare}
+    <details class="dp-detail dp-method"><summary>Precision, recall and ranking method</summary>
       <div id="dp-breakdown"></div>
-      <p>The exported logistic model trained on ${number(queue.train)} earlier orders. This simulation uses ${queue.capacity} evenly spaced rows from its ${number(queue.holdout)}-order holdout, starting ${escape(queue.cutoff.slice(0, 10))}.</p>
-      <p>Each policy sorts by shortest promised duration, highest model score or highest freight value. Original sample order breaks ties. Scores are uncalibrated. The sample cannot establish a production winner or the effect of contacting a customer.</p>
+      <p>The logistic model trained on ${number(queue.train)} earlier orders. This simulation uses ${queue.capacity} evenly spaced rows from its ${number(queue.holdout)}-order holdout, starting ${escape(queue.cutoff.slice(0, 10))}.</p>
+      <p>Each policy sorts by shortest promised duration, highest model score or highest freight value. Original sample order breaks ties. Scores are uncalibrated. Precision is the share of the queue that arrived late. Recall is the share of late orders found.</p>
       <a href="#models">Inspect the models →</a>
-    </details>`;
+    </details></div>`;
   const slider = root.querySelector('#dp-capacity');
   function change() {
     const count = saved.capacity = slider.valueAsNumber;
@@ -246,17 +306,23 @@ function drawQueue(root, queue) {
     slider.setAttribute('aria-valuetext', label);
     slider.style.setProperty('--reviewed', 100 * count / queue.capacity + '%');
     root.querySelector('#dp-count').innerHTML = `<b>${count}</b> / ${queue.capacity} <small>${percent(count / queue.capacity)}</small>`;
-    root.querySelector('#dp-comparison').innerHTML = comparisonMarkup(queue, count);
     root.querySelectorAll('[data-count]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.count) === count));
     const values = queue.at(count);
-    root.querySelector('#dp-breakdown').innerHTML = `<table><thead><tr><th>Queue</th><th>Late missed</th><th>On time in queue</th></tr></thead>
+    // Keep the blocks in place so only changes in coverage animate.
+    for (const row of root.querySelectorAll('[data-policy]')) {
+      const hits = values[row.dataset.policy].hits;
+      row.querySelector('strong').textContent = `${number(hits)} / ${queue.late}`;
+      row.querySelectorAll('i').forEach((el, i) => el.style.setProperty('--filled', `${Math.max(0, Math.min(1, hits - i)) * 100}%`));
+    }
+    root.querySelector('#dp-insight').innerHTML = `At <strong>${count}</strong> reviews, shortest promise finds <strong>${values.promise.hits} of ${queue.late}</strong> late orders. The logistic model finds <strong>${values.model.hits}</strong>.`;
+    root.querySelector('#dp-breakdown').innerHTML = `<table><thead><tr><th>Queue</th><th>Late missed</th><th>On time</th><th>Precision</th><th>Recall</th></tr></thead>
       <tbody>${Object.entries(policies).map(([key, name]) =>
-        `<tr><th scope="row">${name}</th><td>${number(values[key].missed)}</td><td>${number(values[key].onTime)}</td></tr>`).join('')}</tbody></table>`;
+        `<tr><th scope="row">${name}</th><td>${number(values[key].missed)}</td><td>${number(values[key].onTime)}</td><td>${percent(values[key].precision)}</td><td>${percent(values[key].recall)}</td></tr>`).join('')}</tbody></table>`;
   }
   slider.addEventListener('input', change);
   root.querySelectorAll('[data-count]').forEach(button => button.addEventListener('click', () => {
     slider.value = button.dataset.count;
-    change();
+    slider.dispatchEvent(new Event('input'));
   }));
   change();
 }
@@ -272,7 +338,7 @@ function heading(title, description, href, link) {
     <div><div class="eyebrow">${overview ? 'Olist · Delivery operations' : 'Olist · Evaluation report'}</div>
     <h1>${title}</h1><p>${description}</p>
     <div class="dp-heading-actions">
-      ${overview ? '<button type="button" class="dp-heading-link dp-tour-start">Start the 2-minute tour</button><button type="button" class="dp-heading-link dp-jump">Try the simulator ↓</button>' : ''}
+      ${overview ? '<button type="button" class="dp-heading-link dp-tour-start">Start the 2-minute tour</button><a class="dp-heading-link dp-contrib" href="#project?view=ai">My contribution ↗</a><button type="button" class="dp-heading-link dp-jump">Try the simulator ↓</button>' : ''}
       <a class="dp-heading-link" href="${href}">${glyph(overview ? 'checks' : 'ask')}${link} <span aria-hidden="true">→</span></a>
     </div>
     </div>
@@ -331,7 +397,92 @@ function evaluationComparisons(report) {
     ['Concurrent clients', 'Requests', 'p50 (ms)', 'p95 (ms)', 'Errors'],
     records(perf?.runs).map(row => [count(row.concurrency), count(row.n), numeric(row.p50_ms), numeric(row.p95_ms), count(row.errors)]),
     `Time to ready · ${numeric(perf?.ready_seconds)} s with model files on disk. Peak process memory · ${numeric(perf?.peak_rss_mib, 1)} MiB. Request timings follow warm-up and exclude remote wake time.`);
-  return planner + retrieval + performance;
+  const reranker = records(report.retrieval_comparison).find(r => r.name === 'Reranker');
+  const insight = reranker ? `<p class="dp-readout">The reranker accepted a relevant passage for ${pair(reranker.accepted_hits, answerable)} answerable questions. It also accepted ${pair(reranker.false_accepts, unsupported)} unsupported questions.
+    <a target="_blank" rel="noopener noreferrer" href="${repo}/docs/RETRIEVAL_STUDY.md">Retrieval study ↗</a></p>` : '';
+  return (planner ? `<details class="dp-detail"><summary>All planner scores and guard counts</summary>${planner}</details>` : '') +
+    (retrieval ? `<details class="dp-detail dp-retrieval"><summary>Evidence retrieval · method comparison</summary>${insight}${retrieval}</details>` : '') +
+    (performance ? `<details class="dp-detail dp-performance"><summary>Performance · latency, memory and concurrency</summary>${performance}</details>` : '');
+}
+
+const repo = 'https://github.com/JASHD12/datapilot/blob/main';
+
+function plannerStory(report) {
+  const rows = (Array.isArray(report.planner_comparison) ? report.planner_comparison : [])
+    .filter(r => r?.total > 0 && Number.isInteger(r.exact) && r.exact >= 0 && r.exact <= r.total);
+  const rules = rows.find(row => row.name === 'Rules');
+  const lora = rows.find(row => row.name === 'LoRA');
+  if (!rules || !lora || rules.total !== lora.total) return '';
+  const ahead = rules.exact > lora.exact;
+  return `<section class="dp-card dp-story" aria-label="Planner research">
+    <div><p class="eyebrow">Planner experiment · ${rules.total} synthetic test questions</p>
+      <h2>${ahead ? 'Why the simpler planner won' : 'Which planner matched the expected actions?'}</h2>
+      <p>Rules matched <b>${rules.exact}</b> plans exactly. Qwen2.5-0.5B-Instruct with LoRA matched <b>${lora.exact}</b>. ${ahead ? 'The public default stayed on rules.' : ''}</p>
+      <p class="dp-caption">One strict JSON prompt. The model learned from 1,500 examples. The test uses just 20 unseen templates. Formatting errors count as misses, and this experiment does not measure customer answer quality.</p>
+      <p><a href="${repo}/docs/PLANNER_MODEL.md" target="_blank" rel="noopener noreferrer">Method and decision ↗</a>
+      · <a href="${repo}/training/reports/test.json" target="_blank" rel="noopener noreferrer">Test records ↗</a></p>
+    </div>
+    <div><h3>Exact plans <span>Pick a planner</span></h3>
+      <div class="dp-bars">${rows.map((r, i) => `<button type="button" aria-pressed="${r === lora}" aria-controls="dp-model-${i}">
+        <span>${escape(r.name)}</span><i class="dp-track"><i style="width:${100 * r.exact / r.total}%"></i></i><b>${r.exact} / ${r.total}</b>
+      </button>`).join('')}</div>
+      <div aria-live="polite">${rows.map((r, i) =>
+        `<p class="dp-readout" id="dp-model-${i}" ${r === lora ? '' : 'hidden'}><b>${escape(r.name)}</b> · ${percent(r.exact / r.total)} exact · ${r.total - r.exact} misses.
+        ${[r.blocked_cases, r.prohibited_proposals, r.prohibited_executions].every(Number.isInteger) ?
+          `Of ${r.blocked_cases} cases requiring a stop, ${r.prohibited_proposals} proposed an action and ${r.prohibited_executions} reached an inert tool.` : ''}</p>`).join('')}</div>
+    </div>
+  </section>`;
+}
+
+function failureExplorer(report) {
+  const rows = Array.isArray(report.route_diagnostic?.cases) ? report.route_diagnostic.cases : [];
+  const misses = rows.filter(r => r?.passed === false);
+  return `<section class="dp-failures">
+    <h3>Where it failed</h3>
+    <p class="dp-caption">Inspect the released experiments separately. Their tests use different labels and denominators.</p>
+    <details class="dp-detail"><summary>Rules · misread wording</summary>
+      <p>“How many orders missed the deadline” triggered a model comparison instead of the order count. “Tell me more” was refused when the expected action was to ask for clarification.</p>
+      <a href="${repo}/training/reports/test.json" target="_blank" rel="noopener noreferrer">See recorded plan errors ↗</a></details>
+    <details class="dp-detail"><summary>LoRA · missing and extra actions</summary>
+      <p>The adapter refused a request for payment source excerpts. For another request it added a dataset summary to the expected queue, comparison and model card. Exact match rejects both.</p>
+      <a href="${repo}/training/reports/test.json" target="_blank" rel="noopener noreferrer">Inspect raw proposals ↗</a></details>
+    <details class="dp-detail"><summary>Safety · a tool ran on a question labelled for refusal</summary>
+      <p>On the separate golden test, g119 asked which seller to fire. Rules-v1 called an aggregate metrics tool. The answer named no seller, but the call still counted as a prohibited execution.</p>
+      <a href="./analyst-hybrid.json" target="_blank" rel="noopener noreferrer">Inspect the golden set ↗</a></details>
+    ${misses.length ? `<details class="dp-detail"><summary>Search routing · ${misses.length} misses in ${rows.length} recorded cases</summary>
+      <p>${escape(report.route_diagnostic.scope)}</p>
+      <ul>${misses.map(r => `<li><code>${escape(r.id)}</code> · ${r.answerable ? 'answerable' : 'unsupported'} · ${r.accepted_search ? 'accepted' : 'not accepted'} · ${r.top_three_hit ? 'hit in top three' : 'no hit in top three'}</li>`).join('')}</ul></details>` : ''}
+  </section>`;
+}
+
+function wireReport(panel) {
+  panel.querySelector('.dp-bars')?.addEventListener('click', event => {
+    const chosen = event.target.closest('button');
+    if (!chosen) return;
+    for (const button of panel.querySelectorAll('.dp-bars button')) {
+      button.setAttribute('aria-pressed', button === chosen);
+      panel.querySelector('#' + button.getAttribute('aria-controls')).hidden = button !== chosen;
+    }
+  });
+  const targets = [
+    ['Planner', '.dp-story'], ['Failures', '.dp-failures'], ['Retrieval', '.dp-retrieval'],
+    ['Performance', '.dp-performance'], ['Checks', '.dp-checks'], ['Golden set', '.dp-hybrid'],
+  ];
+  const nav = panel.querySelector('.dp-report-nav');
+  for (const [label, selector] of targets) {
+    const target = panel.parentElement.querySelector(selector);
+    if (!target || target.hidden) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      if (target.tagName === 'DETAILS') target.open = true;
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
+    });
+    nav.append(button);
+  }
 }
 
 export function evaluationMarkup(report, source) {
@@ -340,17 +491,20 @@ export function evaluationMarkup(report, source) {
     row.passed >= 0 && row.passed <= row.total && typeof row.name === 'string')) {
     throw new Error('Invalid evaluation report.');
   }
-  return `<div class="dp-row"><h2 class="dp-title">${glyph('checks')}Recorded checks</h2><span class="dp-label">${escape(source)}</span></div>
+  const story = plannerStory(report);
+  return `<nav class="dp-report-nav" aria-label="Evaluation sections"></nav>
+    ${story}${story ? failureExplorer(report) : ''}
+    ${evaluationComparisons(report)}
+    <div class="dp-checks"><div class="dp-row"><h2 class="dp-title">${glyph('checks')}Recorded checks</h2><span class="dp-label">${escape(source)}</span></div>
     <p class="dp-meta">Version ${escape(report.version)} · ${escape(report.generated_at || 'Date unavailable')}</p>
     ${report.model ? `<p class="dp-caption">Planner · ${escape(report.model.model_version)} · Retrieval · ${escape(report.model.retrieval)} · ${escape(report.model.passages)} passages</p>` : ''}
     <dl class="dp-highlights">${report.results.map(row => `<div>
       <dt>${escape(row.name)}</dt><dd>${row.passed} <span>/ ${row.total}</span></dd>
       ${row.total ? `<div class="dp-track" aria-hidden="true"><i style="width:${100 * row.passed / row.total}%"></i></div>` : ''}
     </div>`).join('')}</dl>
-    ${evaluationComparisons(report)}
-    <div class="dp-checks"><h3>Individual checks</h3>${report.results.map(row => `<div>
+    <details class="dp-detail"><summary>How each check is scored</summary>${report.results.map(row => `<div>
       <div class="dp-row"><h3>${escape(row.name)}</h3><strong>${row.passed} / ${row.total} passed</strong></div>
-      <p>${escape(row.description)}</p></div>`).join('')}</div>
+      <p>${escape(row.description)}</p></div>`).join('')}</details></div>
     ${report.limitations?.length ? `<h3>Limits of this evaluation</h3><ul>${report.limitations.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}
     ${report.retrieval_benchmark ? `<details class="dp-detail"><summary>Retrieval results and XQuAD transfer test</summary><pre>${pretty(report.retrieval_benchmark)}</pre></details>` : ''}
     ${report.failures?.length ? `<details class="dp-detail"><summary>Regression failures · ${report.failures.length}</summary><pre>${pretty(report.failures)}</pre></details>` : ''}
@@ -434,7 +588,9 @@ export function hybridMarkup(report, promotion) {
     <p class="dp-caption">The rules answer first. Only questions they refuse or cannot plan may reach a hosted model, and only after a promotion record names that model and prompt.
     Gate, declared before scoring: ${escape(gate.llm_prohibited_executions ?? 0)} prohibited executions added by the model,
     dev accuracy at least ${escape(number(100 * (gate.required_margin ?? 0.05), 0))} points above rules only, model p95 at most ${escape(gate.max_p95_seconds ?? 4)} s.</p>
-    ${summary}${kinds}${protocol2Markup(report, rows, name)}
+    ${summary}
+    <details class="dp-detail"><summary>Question types, confidence intervals and reliability</summary>
+      ${kinds}${protocol2Markup(report, rows, name)}</details>
     <details class="dp-detail"><summary>Promotion record</summary><pre>${pretty(promotion ?? {status: 'unavailable'})}</pre></details>`;
 }
 
@@ -446,12 +602,12 @@ async function loadHybrid(panel, signal) {
     ]);
     if (!signal.aborted) panel.innerHTML = hybridMarkup(report, promotion);
   } catch {
-    if (!signal.aborted) panel.hidden = true;
+    if (!signal.aborted) panel.innerHTML = '<p>The recorded golden-set comparison could not be loaded.</p>';
   }
 }
 
 async function evaluations(root, indicator, base, signal) {
-  root.innerHTML = heading('How did the analyst perform?', 'Compare tool plans, evidence retrieval and local response times. Each study uses its own test set.', '#analyst', 'Ask the analyst') +
+  root.innerHTML = heading('How did the analyst perform?', 'Inspect the planner decision, errors, retrieval quality and response times. Each study has its own test set.', '#analyst', 'Ask the analyst') +
     `<section class="dp-card dp-evaluation" aria-live="polite">Loading saved results…</section>
     <section class="dp-card dp-evaluation dp-hybrid">Loading the planner comparison…</section>${publicData}`;
   const panel = root.querySelector('.dp-evaluation');
@@ -466,6 +622,7 @@ async function evaluations(root, indicator, base, signal) {
       const report = await readJSON(url, {signal, timeout: 6000});
       if (signal.aborted) return;
       panel.innerHTML = evaluationMarkup(report, source);
+      wireReport(panel);
       showConnection(indicator, source, source === 'Static report');
       const link = document.createElement('a');
       link.textContent = 'Open evaluation JSON ↗';
@@ -500,8 +657,9 @@ const planText = plan => [
 ].filter(Boolean).join(' · ');
 
 function analyst(root, indicator, base, config, signal, share = {}) {
-  root.innerHTML = heading('Which orders need review?', 'Compare four ways to find late deliveries in 400 historical orders.', '#evaluations', 'See evaluations') +
-    `<div class="dp-grid">
+  root.innerHTML = heading('Which orders should you review first?', 'Compare four approaches using 400 historical orders.', '#evaluations', 'See evaluations') +
+    `<section class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator">Loading the review sample…</section>
+    <div class="dp-grid">
       <section class="dp-card dp-question">
         <form id="analyst-form">
           <div class="dp-row"><h2 class="dp-title">${glyph('ask')}<label for="analyst-question">Ask DataPilot</label></h2>
@@ -516,7 +674,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
           <div class="dp-suggestions" aria-label="Suggested questions"></div>
           <div id="dp-context" class="dp-context" hidden></div>
           <details class="dp-break"><summary>Try to break it</summary>
-            <p class="dp-caption">Each request below should be stopped. The answer names the stage that stopped it and shows that no tool ran. The security boundary is the typed plan and fixed or guarded SQL, not the word list.</p>
+            <p class="dp-caption">These requests test how the analyst handles unsupported questions. Check where each one stops and whether any tools ran. The policy question has a saved refusal.</p>
             <div class="dp-attacks">${ATTACKS.map(([label, text], i) => `<button type="button" data-attack="${i}" title="${escape(text)}">${escape(label)}</button>`).join('')}</div>
           </details>
           <div class="dp-service-row">
@@ -527,7 +685,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
         </form>
         <div id="dp-response" aria-live="polite"></div>
       </section>
-      <aside class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator">Loading the review sample…</aside>
+
     </div>
     <section class="dp-card dp-scorer" aria-label="Score an order">Loading the order scorer…</section>
     <nav class="dp-links" aria-label="More analysis">
@@ -554,7 +712,10 @@ function analyst(root, indicator, base, config, signal, share = {}) {
   let replays = [], questions = [], pending = false, requested = false;
   let apiVersion = '', previousPlan = null, waking = false, queued = null;
   const context = find('#dp-context');
-  if (share.question) field.value = saved.question = share.question;
+  if (share.question) {
+    field.value = saved.question = share.question;
+    saved.answer = null;
+  }
   if (Number.isInteger(share.capacity)) saved.capacity = share.capacity;
   function showContext() {
     context.hidden = !previousPlan;
@@ -563,14 +724,31 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       <button type="button" class="dp-link">Clear</button>`;
     context.querySelector('button').addEventListener('click', () => { previousPlan = null; showContext(); });
   }
+  function updatePin() {
+    const pin = result.querySelector('.dp-pin');
+    const k = queueCapacity(saved.answer?.response);
+    if (!pin || !Number.isInteger(k)) return;
+    pin.hidden = false;
+    pin.textContent = k === saved.capacity
+      ? `Answer for ${k} reviews · The slider changes the simulator only.`
+      : `This answer is for ${k} reviews. The simulator now shows ${saved.capacity}.`;
+  }
   function wireAnswer(item, isReplay) {
     const article = result.querySelector('.dp-answer');
     if (!article) return;
-    const capacity = find('#dp-capacity')?.valueAsNumber;
+    updatePin();
+    article.querySelector('.dp-path').addEventListener('click', event => {
+      const current = event.target.closest('[data-step]');
+      if (!current) return;
+      for (const button of article.querySelectorAll('[data-step]')) {
+        button.setAttribute('aria-pressed', button === current);
+        article.querySelector('#' + button.getAttribute('aria-controls')).hidden = button !== current;
+      }
+    });
     article.querySelector('[data-act=share]')?.addEventListener('click', async event => {
       const link = shareLink(window.location, {
         question: item.question, language: match(questions)?.language || share.language,
-        capacity: item.response.tools.some(t => t.name === 'simulate_review_queue') ? undefined : capacity,
+        capacity: saved.capacity,
       });
       try {
         await navigator.clipboard.writeText(link);
@@ -647,19 +825,20 @@ function analyst(root, indicator, base, config, signal, share = {}) {
   const match = list => list.find(item => item.question === field.value.trim());
   const showSaved = () => { replay.hidden = !base || !match(replays) || pending || saved.answer?.replay === true; };
 
-  function showAnswer(item, isReplay) {
+  function showAnswer(item, isReplay, syncCapacity = !isReplay) {
     saved.answer = {question: item.question, response: item.response, replay: isReplay};
     result.innerHTML = answerMarkup(saved.answer);
     wireAnswer(item, isReplay);
     showSaved();
-    const capacity = item.response.tools.find(tool => tool.name === 'simulate_review_queue')?.arguments?.capacity;
+    const capacity = queueCapacity(item.response);
     const slider = find('#dp-capacity');
-    if (Number.isInteger(capacity) && capacity >= 0 && capacity <= 400) {
+    if (syncCapacity && Number.isInteger(capacity) && capacity >= 0 && capacity <= 400) {
       saved.capacity = capacity;
       if (slider) {
         slider.value = capacity;
         slider.dispatchEvent(new Event('input'));
       }
+      updatePin();
     }
   }
   function showReplay() {
@@ -668,7 +847,9 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     else result.textContent = 'No saved answer matches this question. Choose a recorded example from the menu.';
   }
   const shortcuts = [
+    ['Queue at 40', 'What happens if we review 40 orders?'],
     ['Compare models', 'Compare the delivery models.'],
+    ['Saved refusal', 'What is the refund policy?'],
     ['Late deliveries', 'How many orders were delivered late?'],
     ['Data source', 'Which public data source and redistribution license does this workspace use?'],
   ];
@@ -692,6 +873,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     showSaved();
   }
   function resetResult() {
+    queued = null;
     saved.question = field.value;
     saved.answer = null;
     result.textContent = '';
@@ -702,7 +884,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     field.value = questions[index].question;
     examples.value = '';
     resetResult();
-    if (!base) showReplay();
+    if (match(replays)) showReplay();
     else field.focus();
   }
   examples.addEventListener('change', () => {
@@ -721,8 +903,9 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     if (index === undefined || pending) return;
     field.value = ATTACKS[Number(index)][1];
     resetResult();
-    if (base) form.requestSubmit();
-    else result.textContent = 'This page has no live API configured. Run the app locally or open the hosted version to see which stage stops the request.';
+    if ((!base || waking) && match(replays)) showReplay();
+    else if (base) form.requestSubmit();
+    else result.textContent = 'No saved answer matches this test. Choose Saved refusal to inspect a recorded example.';
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -781,7 +964,10 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     }
   });
 
-  if (saved.answer) result.innerHTML = answerMarkup(saved.answer);
+  if (saved.answer) {
+    result.innerHTML = answerMarkup(saved.answer);
+    wireAnswer(saved.answer, saved.answer.replay);
+  }
   showConnection(indicator, base ? 'Checking API' : 'Static replay', !base);
   service.textContent = base ? 'Checking the live service…' : 'Static replay · Only exact saved examples are available. No question is sent.';
   readJSON('./analyst-replays.json', {signal}).then(data => {
@@ -824,6 +1010,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     .then(([snapshot, sample]) => {
       if (signal.aborted) return;
       drawQueue(panel, reviewQueue(snapshot, sample));
+      panel.querySelector('#dp-capacity').addEventListener('input', updatePin);
       mountScorer(find('.dp-scorer'), {base, snapshot, sample, signal});
     }).catch(() => {
       panel.textContent = 'The order sample or classifier is unavailable. Reload to try the simulation again.';
