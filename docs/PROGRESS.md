@@ -2,6 +2,30 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-20 · State check and records
+
+- **Live addresses.** API: `https://jash700-datapilot-api.hf.space`, v0.7.0. Site: `https://jashdeep-datapilot.pages.dev`, still v0.6.0 (last probe 16:04 UTC), so issue #37 stays open.
+- **Commits.**
+  - `e17584d`, pushed to `main` from the owner's account without a pull request:
+    - front page and analyst pages reworked, with a page finder and a colour theme switch;
+    - `scripts/check_frontend_release.py`, which compares the deployed UI files and versions with the staged release, called from Deploy web and Deploy API;
+    - the CI browser job runs the Playwright suite in Chromium;
+    - the API docs page has a worked example;
+    - the API allows `https://datapilot-analyst.pages.dev` as a second site origin.
+  - CI and CodeQL passed on it. The pull request that carries this report records it in `CHANGELOG.md`, [TASKS.md](TASKS.md) (H1) and [RUNBOOK.md](RUNBOOK.md).
+- **Checks that passed.** `make check` before the commit; CI on the pull request.
+- **Result files.** None new.
+- **Known limits.**
+  - The Deploy web run after `e17584d` (50661133029) ended with success without deploying, because the Cloudflare secrets are still empty. The workflow now skips the upload in that case.
+  - `main` has no ruleset yet; the owner has the import file.
+  - `e17584d` went to `main` without a pull request, so it skipped the pull request checks and the changelog rule. It passed CI on the push.
+- **Running costs.** None.
+- **Owner approvals still open.**
+  - The two Cloudflare repository secrets (H1 step 2), then Deploy web.
+  - Importing the `main` ruleset.
+  - Confirming whether `datapilot-analyst` is the new Pages project (H1 step 1, F0b).
+  - H2 to H13 as listed in [TASKS.md](TASKS.md); PR 36; Dependabot grouping; the workflow lockfile.
+
 ## 2026-12-18 · Owner steps within the agent's reach
 
 - **Live addresses.** API: `https://jash700-datapilot-api.hf.space`, v0.7.0, release `8e5cac19…`. Site: `https://jashdeep-datapilot.pages.dev`, still v0.6.0, so issue #37 stays open. Status page: the site's `#status` route, fed from the `status` branch.

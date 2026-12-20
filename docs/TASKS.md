@@ -226,6 +226,8 @@ Steps 2 to 4 end the version difference on the current Pages project and do not 
 
 **State on 2026-12-18.** The owner set `DEPLOY_WEB` = `true`. The first **Deploy web** run (50286886442) built and checked the site, then failed at the Cloudflare step: wrangler reported that no `CLOUDFLARE_API_TOKEN` was set. The run's step inputs showed neither `apiToken` nor `accountId`, so both repository secrets are missing or empty (step 2). The check after the deploy would also have failed: it fetched the site with Python's default `urllib` User-Agent, which `pages.dev` answers with 403 ([SOURCES.md](SOURCES.md)). It now sends its own User-Agent (`tests/test_deploy_web.py`). Next: add both secrets under Secrets (not Variables), with a token that has Cloudflare Pages edit rights, then run **Deploy web** again.
 
+**State on 2026-12-20.** Since `e17584d`, **Deploy web** checks for the two secrets first. When either is empty, it packages the site, uploads it as the artifact `pages-ready-to-upload`, skips the Cloudflare upload and the check after it, and ends with success and a warning. The push run that day (50661133029) did exactly that: the secrets were still empty, and the site still serves 0.6.0. Success is not a deploy; the wrangler step must have run ([RUNBOOK.md](RUNBOOK.md)).
+
 Until step 4 has run, the status page shows a version notice and the workflow keeps one `version-mismatch` issue open. Neither counts as downtime.
 
 **H2 · Redirect the old Pages project** (after H1; unblocks F0b)
