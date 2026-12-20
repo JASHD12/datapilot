@@ -10,7 +10,19 @@ In a historical Olist sample of 400 orders, checking the shortest delivery promi
 
 [Mobile view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [One-minute walkthrough](docs/WALKTHROUGH.md#the-60-second-demo)
 
-The Hugging Face Space serves the site and the API on free hardware, so it can sleep; the first visit may wait while it starts. A static mirror on Cloudflare Pages, which always loads, shows saved replays while it wakes the API and then sends your question; it goes live at `jashdeep-datapilot.pages.dev` once Pages deployment is switched on. Check the **Saved replay** or **Live response** label above each answer.
+The Hugging Face Space serves the site and the API on free hardware, so it can sleep; the first visit may wait while it starts. While it wakes, the page shows saved replays and then sends your question once the API is ready. Check the **Saved replay** or **Live response** label above each answer.
+
+A static mirror on Cloudflare Pages (`jashdeep-datapilot.pages.dev`) still serves an older release: automatic web deploys are switched off, and the mirror is due to move to a new Pages address. Until then the links here point to the Space, and the [status page](https://jash700-datapilot-api.hf.space/#status) shows the site's and the API's version side by side.
+
+## What's on the site
+
+| Route | What it shows |
+|---|---|
+| [Delivery analyst](https://jash700-datapilot-api.hf.space/#analyst) | Ask about review queues, refusals and evidence; inspect the tool trace and SQL; move the capacity slider; score one order or a CSV. A notice under the question form says whether hosted model planning is off, in shadow mode or on. |
+| [Evaluations](https://jash700-datapilot-api.hf.space/#evaluations) | The analyst's automated checks, retrieval quality, response times, and the rules-versus-hybrid planner comparison on the golden set with its promotion record. |
+| [Status](https://jash700-datapilot-api.hf.space/#status) | The release the API serves, request outcomes, latency quantiles, and probe history over 24 hours, 30 and 90 days, with the longest gap between probes. |
+| Workbench | Explore, Models, Forecast, Segments, Reviews, Knowledge, Evidence reports and Studies: the earlier data and research views, on the same Olist sample. |
+| [About this project](https://jash700-datapilot-api.hf.space/#project) | The 0.7 features, and links to the system design, runbook, service levels, design decisions and security policy. |
 
 ## New in 0.7
 
@@ -18,7 +30,17 @@ The Hugging Face Space serves the site and the API on free hardware, so it can s
 - **Refusals that explain themselves.** Every response names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.
 - **Follow-ups and scoring.** Ask “and at 80?” after an answer; the browser sends the previous typed plan, not the earlier text. Score one order or a 50-row CSV with the exported model.
 - **A hybrid planner behind a gate.** Questions the rules cannot plan may go to a hosted model as one JSON action. It stays off until a recorded candidate passes a gate declared before scoring.
-- **Operated in public.** Probes every 15 minutes feed the [status page](https://jash700-datapilot-api.hf.space/#status). Deploys go to staging first, run smoke tests and roll back on failure. A nightly paced evaluation runs against the live API.
+- **Operated in public.** Scheduled probes feed the [status page](https://jash700-datapilot-api.hf.space/#status). Deploys go to staging first, run smoke tests and roll back on failure. A nightly paced evaluation runs against the live API.
+
+## Since 0.7 (unreleased)
+
+- **Honest status figures.** The probe records the version the site serves and the version the API serves. A difference shows a notice and opens its own `version-mismatch` issue; it no longer counts as downtime. Availability means only that the API answered.
+- **Gaps shown as gaps.** The probe is scheduled every 15 minutes, but GitHub runs it about once every 12 to 24 hours for this repository. The status summary adds a 24-hour window, and every window reports its longest gap between probes, so missing probes are not read as an outage.
+- **Plain planner state.** The analyst page says under the question form which planner answers; today hosted model planning is off and every answer comes from the rules planner and fixed or guarded SQL.
+- **Planner results on the site.** The Evaluations route shows the rules-versus-hybrid comparison on the golden set and the promotion record; `scripts/evaluate_planner_hybrid.py --check` keeps the site copy in step.
+- **Checked documentation.** [`scripts/check_links.py`](scripts/check_links.py) fails CI on a placeholder or a relative link to a missing file. [`tests/test_readme_numbers.py`](tests/test_readme_numbers.py) recomputes this README's figures from the committed study and snapshot.
+- **A sounder experiment design.** The [online test design](docs/EXPERIMENT_DESIGN.md) now takes the intention-to-treat late rate over all eligible orders of randomized seller-week clusters as its primary outcome. The late rate among reviewed orders moved without any prevention in a seeded simulation, so it is no longer used.
+- **Dependencies.** duckdb 2, pypdf 7 and mypy 2, newer GitHub Actions; the image stays on Python 3.12 and the training pins stay as recorded for the published planner run. See the [changelog](CHANGELOG.md).
 
 ## Try it in a minute
 
@@ -40,7 +62,7 @@ The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) 
 
 - **When the rules say no.** A [hybrid planner](docs/PLANNER_MODEL.md#hybrid-planner-rules-first-guarded-model-second-v07) can ask a hosted model for one JSON action: a typed plan, or one `SELECT` that [`sql_guard`](src/datapilot/agent/sql_guard.py) accepts over seven aggregate tables. It is off until a gate declared before scoring passes; every response says which stage decided it.
 
-[Architecture diagrams](docs/ARCHITECTURE.md) · [Serving and monitoring](docs/SERVING.md) · [Deployment and rollback](docs/DEPLOYMENT.md) · [System design](docs/SYSTEM_DESIGN.md) · [Runbook](docs/RUNBOOK.md) · [Security](SECURITY.md)
+[Architecture diagrams](docs/ARCHITECTURE.md) · [Serving and monitoring](docs/SERVING.md) · [Deployment and rollback](docs/DEPLOYMENT.md) · [System design](docs/SYSTEM_DESIGN.md) · [Service levels](docs/SLO.md) · [Runbook](docs/RUNBOOK.md) · [Threat model](docs/THREAT_MODEL.md) · [Design decisions](docs/adr/0001-rules-first-hybrid-planner.md) · [Security](SECURITY.md)
 
 ## Measured results
 
@@ -54,6 +76,14 @@ The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) 
 | [Hosted API](docs/benchmarks/analyst-hosted.json) | Five prompts repeated across 200 paced, warm HTTPS requests produced zero recorded errors. End-to-end p95 was 783 ms with one client and 755 ms with two. |
 
 [Automated checks](frontend/analyst-evaluation.json) cover every capacity from 0 to 400, historical metrics, refusals and requests for clarification. The retrieval and golden-set labels are AI-assisted. After a restart the Space answered again in a median of 11.2 s (maximum 17.2 s; 3 trials on 2026-12-18, [report](docs/benchmarks/analyst-wake.json)); waking from sleep after inactivity was not measured. Human-rated answer quality, the hybrid planner with a hosted model and sustained traffic capacity remain unmeasured.
+
+## Declared, not yet run
+
+- **Full-holdout queue comparison.** The [v2 protocol](docs/EXPERIMENT_PROTOCOL.md) was committed before any result. Point-in-time features, aggregate marts, the training script and a weekly monitoring replay are built and ran end to end on another copy of the data; their results wait for the pinned Olist archive. The recommendation changes only if a model beats shortest promise at 5 % review capacity, and the result will be published either way.
+- **`rules-v2`.** A rule planner that hands broad aggregate questions to the guarded SQL stage and refuses the known gap, checked on held-out questions its author has not seen.
+- **Planner comparison.** Rules only against guarded model planning with recorded hosted models, scored on the golden test split against the declared gate.
+
+Open work, its order and what each item waits for are in [TASKS.md](docs/TASKS.md); the decisions behind them are in [DECISIONS.md](docs/DECISIONS.md) and the [roadmap](docs/ROADMAP.md).
 
 ## Run locally
 
@@ -79,7 +109,7 @@ For the full multilingual service, stop the local server and run `docker compose
 
 ## Reproduce the checks
 
-With the virtual environment active and Node 22 installed, run the Python and browser suites, validate the saved studies and verify the planner reports.
+With the virtual environment active and Node 22 installed, run the Python and browser suites, check Markdown links, validate the saved studies and verify the planner reports. If you change a figure in this README, `make check` recomputes it from the committed data.
 
 ```bash
 python -m pip install -c requirements.lock -e '.[dev]'
