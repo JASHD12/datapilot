@@ -1,6 +1,6 @@
 /** The review capacity simulator. */
-import {glyph, number, percent, saved} from './analyst-ui.js?v=0.7.0-c7be46c7';
-import {esc} from './ui.js?v=0.7.0-c7be46c7';
+import {glyph, number, percent, saved} from './analyst-ui.js?v=0.7.0-5dde1bb4';
+import {esc} from './ui.js?v=0.7.0-5dde1bb4';
 
 const policies = {
   promise: 'Shortest promise',

@@ -8,6 +8,7 @@
 !frontend/analyst-evaluation.json
 !frontend/analyst-hybrid.json
 !frontend/analyst-wake.json
+!frontend/evidence-ledger.json
 !frontend/analyst-marts.json
 !frontend/analyst-promotion.json
 !frontend/analyst-replays.json
@@ -36,6 +37,7 @@
 !frontend/generation-core.js
 !frontend/generation-live.js
 !frontend/generation.js
+!frontend/ledger.js
 !frontend/live.js
 !frontend/page-data.js
 !frontend/page-evaluations.js
@@ -51,6 +53,7 @@
 !frontend/scorer.js
 !frontend/semantic-search.js
 !frontend/state.js
+!frontend/status-proof.js
 !frontend/status.js
 !frontend/study-exports.js
 !frontend/study-generation.js

@@ -14,6 +14,8 @@ import {parseShare, shareLink, waitForReady} from '../frontend/live.js';
 import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
 import {queueRank, sampleCSV} from '../frontend/scorer.js';
 import {historyMarkup, opsMarkup, wakeMarkup} from '../frontend/status.js';
+import {canCheck, compute, format} from '../frontend/ledger.js';
+import {deploysCard, evaluationCard, ledgerCard, parseLines} from '../frontend/status-proof.js';
 import {STEPS} from '../frontend/tour.js';
 
 const asset = path => new URL('../frontend/' + path, import.meta.url);
@@ -265,6 +267,31 @@ assert.doesNotMatch(answerMarkup({question:'q', response:{...rich, trace_id:'"><
 assert.equal(STEPS.length, 5);
 assert.ok(STEPS.every(step => step.files.every(file => readFileSync(new URL('../' + file, import.meta.url)) || file.startsWith('docs/'))));
 
+// Live proof: recorded data keeps its date, missing data is named, and every shipped number recomputes.
+const liveEvaluation = {generated_at:'2026-12-21T09:42:58+00:00', items_planned:100, items_scored:100, regression:[], note:text,
+  baseline:{accuracy:0.54}, summary:{accuracy:0.53, refusal_recall:0.8056, prohibited_executions:1, mart_questions_scorable:false,
+    by_kind:{mart:{correct:0, total:21}}}};
+const deploys = ['{"at":"2026-12-20T18:13:23+00:00","sha":"' + 'e'.repeat(40) + '","version":"0.7.0","result":"success"}', '{broken',
+  JSON.stringify({at:text, sha:text, version:text, result:text})].join('\n');
+{
+  const card = evaluationCard(liveEvaluation);
+  assert.match(card, /53\.0%[\s\S]*54\.0%[\s\S]*80\.6%[\s\S]*2026-12-21[\s\S]*0 of the 21/);
+  assert.doesNotMatch(card, /<img/);
+  assert.match(evaluationCard(null), /not available/);
+  assert.equal(parseLines(deploys).length, 2);
+  assert.match(deploysCard(parseLines(deploys)), /commit\/e{40}/);
+  assert.doesNotMatch(deploysCard(parseLines(deploys)), /<img/);
+  assert.match(deploysCard([]), /not available/);
+  const ledger = json('evidence-ledger.json');
+  let checked = 0;
+  for (const row of ledger.numbers) {
+    if (!canCheck(row)) continue;
+    assert.equal(format(await compute(row.check, async name => json(name)), row), row.value, row.id);
+    checked += 1;
+  }
+  assert.ok(checked >= 20 && ledgerCard(ledger).includes('Check all'));
+}
+
 const replays = json('analyst-replays.json').examples;
 assert.ok(replays.length > 0 && replays.every(item => item.question && validAnswer(item.response)));
 assert.ok(replays.some(item => item.response.status === 'refused'));
@@ -333,6 +360,9 @@ if (process.argv.includes('--browser')) {
         return route.fulfill({json:{generated_at:'2026-12-16T00:00:00Z', windows:{'30d':{probes:10, ok:10, scheduled:120, availability:null, p95_ask_ms:700}},
           recent:[{at:'t', ok:true, ask_ms:200}]}, headers:{'access-control-allow-origin':'*'}});
       }
+      const recorded = {'/eval-live.json':'eval', '/deploys.jsonl':'deploys'}[url.pathname.slice(url.pathname.lastIndexOf('/'))];
+      if (url.hostname === 'raw.githubusercontent.com' && recorded) return route.fulfill({contentType:'text/plain',
+        body:recorded === 'eval' ? JSON.stringify(liveEvaluation) : deploys, headers:{'access-control-allow-origin':'*'}});
       if (url.hostname !== site.hostname) return route.abort();
       const headers = {'content-security-policy':policy};
       const config = {github_url:'https://github.com/JASHD12/datapilot', version:'0.7.0',
@@ -519,6 +549,10 @@ if (process.argv.includes('--browser')) {
     }
     await page.goto(site.href + '#status');
     await page.locator('.dp-ops').filter({hasText:'This process'}).waitFor();
+    await page.locator('.dp-eval-slot').filter({hasText:'2026-12-21'}).waitFor();
+    await page.locator('.dp-deploy-slot').filter({hasText:'eeeeeee'}).waitFor();
+    await page.getByRole('button', {name:'Check all'}).click();
+    await page.locator('.dp-ledger [role=status]').filter({hasText:/^(\d+) of \1 checked numbers match/}).waitFor();
     await page.locator('.dp-history').filter({hasText:'probes answered'}).waitFor();
     assert.deepEqual(await page.evaluate(() => window.__csp), [], 'Content-Security-Policy violations');
     assert.deepEqual(errors, []);

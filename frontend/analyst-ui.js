@@ -1,5 +1,5 @@
 /** Helpers for the analyst, evaluations and status pages. */
-import {esc} from './ui.js?v=0.7.0-c7be46c7';
+import {esc} from './ui.js?v=0.7.0-5dde1bb4';
 
 export const number = (value, digits = 2) => value.toLocaleString('en-US', {maximumFractionDigits: digits});
 

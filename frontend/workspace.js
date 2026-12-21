@@ -1,8 +1,8 @@
 /** Load the workspace, show its source and run the actions several pages share. */
-import {api, post} from './api-client.js?v=0.7.0-c7be46c7';
-import {clearSampleExperiments} from './sample-training.js?v=0.7.0-c7be46c7';
-import {main, render, results, source, state} from './state.js?v=0.7.0-c7be46c7';
-import {$, download, toast} from './ui.js?v=0.7.0-c7be46c7';
+import {api, post} from './api-client.js?v=0.7.0-5dde1bb4';
+import {clearSampleExperiments} from './sample-training.js?v=0.7.0-5dde1bb4';
+import {main, render, results, source, state} from './state.js?v=0.7.0-5dde1bb4';
+import {$, download, toast} from './ui.js?v=0.7.0-5dde1bb4';
 
 async function loadOlist() {
   try {

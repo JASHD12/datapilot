@@ -46,6 +46,7 @@ jobs:
       - run: python scripts/build_public.py --check
       - run: python scripts/build_browser_sample.py --check
       - run: python scripts/build_front_page.py --check
+      - run: python scripts/build_ledger.py --check
       - run: python scripts/stamp_assets.py --check
       - run: python scripts/check_research.py
       - run: python scripts/evaluate_analyst.py --check

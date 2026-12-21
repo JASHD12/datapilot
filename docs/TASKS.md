@@ -28,8 +28,8 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G1 | SQL guard as an allow-list | Done | – |
 | G2 | Page speed and stability, one asset stamp, quality check in CI | Done | – |
 | G3 | Frontend split into modules, with lint and type check (B9) | Done | – |
-| G4 | First screen with four role paths | Open (contact row waits) | H14 for the contact row |
-| G5 | Nightly evaluation, deploys and a "verify this number" list on the site | Open | – |
+| G4 | First screen with four role paths | Done; the contact row shows GitHub, Hugging Face and e-mail | H14 for résumé, LinkedIn and the role line |
+| G5 | Nightly evaluation, deploys and a "verify this number" list on the site | Done | – |
 | G6 | Break-it run | Open | – |
 | G7 | Simulator with uncertainty | Open | – |
 | G8 | SQL sandbox | Open | – |

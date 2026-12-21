@@ -1,11 +1,12 @@
 /** Service status: this process (ops summary) and probe history (status branch). Shows only measured values. */
-import {esc} from './ui.js?v=0.7.0-c7be46c7';
+import {proofCards} from './status-proof.js?v=0.7.0-5dde1bb4';
+import {$, esc} from './ui.js?v=0.7.0-5dde1bb4';
 
 const fmt = (value, digits = 1) =>
   Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';
 const pct = value => (Number.isFinite(value) ? fmt(100 * value, 2) + '%' : '—');
 
-async function getJSON(url, signal) {
+async function getText(url, signal) {
   const response = await fetch(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
@@ -14,8 +15,10 @@ async function getJSON(url, signal) {
   });
   if (!response.ok || !(response.headers.get('content-type') || '').match(/json|text\/plain/))
     throw new Error(String(response.status));
-  return response.json();
+  return response.text();
 }
+
+const getJSON = async (url, signal) => JSON.parse(await getText(url, signal));
 
 function duration(seconds) {
   if (!Number.isFinite(seconds)) return '—';
@@ -180,7 +183,8 @@ export function wakeMarkup(report) {
  */
 export function mount(root, {indicator, base, config, signal}) {
   root.innerHTML = `<header class="dp-heading"><div><div class="eyebrow">Operations</div><h1>Is the analyst up?</h1>
-    <p>Live process counters and independent checks of the public API. The 30-day availability target is 99%.</p>
+    <p>Live counters, independent probes, the nightly evaluation and every published number with its report. The 30-day
+      availability target is 99%.</p>
     <div class="dp-heading-actions"><a class="dp-heading-link"
       href="https://github.com/JASHD12/datapilot/blob/main/docs/SLO.md" target="_blank" rel="noopener noreferrer">Service targets ↗</a>
       <a class="dp-heading-link" href="https://github.com/JASHD12/datapilot/blob/main/docs/RUNBOOK.md" target="_blank"
@@ -188,51 +192,62 @@ export function mount(root, {indicator, base, config, signal}) {
       <a class="dp-heading-link" href="#analyst">Try the analyst →</a></div></div></header>
     <div class="dp-status-grid"><div class="dp-ops">${
       base
-        ? 'Loading live counters…'
+        ? '<section class="dp-card"><h2>This process</h2><p>Loading live counters…</p></section>'
         : '<section class="dp-card"><p>No live API is configured for this page.</p></section>'
     }</div>
-    <div class="dp-history">Loading probe history…</div><div class="dp-wake-slot"></div></div>`;
+    <div class="dp-history"><p class="dp-caption">Loading the recorded checks…</p></div><div class="dp-eval-slot"></div>
+    <div class="dp-deploy-slot"></div><div class="dp-wake-slot"></div><div class="dp-ledger-slot"></div></div>`;
   function setIndicator(message, online = false) {
     indicator.className = online ? 'connection' : 'connection replay';
     indicator.innerHTML = '<span class="status-dot"></span>' + esc(message);
   }
   setIndicator(base ? 'Checking API' : 'Recorded status');
-  if (base) {
-    getJSON(base + '/v1/ops/summary', signal)
-      .then(summary => {
-        if (signal.aborted) return;
-        root.querySelector('.dp-ops').innerHTML = opsMarkup(summary);
-        setIndicator('API responded', true);
-      })
-      .catch(() => {
-        if (signal.aborted) return;
-        setIndicator('API unavailable');
-        root.querySelector('.dp-ops').innerHTML =
-          '<section class="dp-card"><h2>This process</h2><p>Live counters are unavailable. The API may be asleep. The ' +
-          'recorded checks load independently.</p></section>';
-      });
-  }
-  getJSON('analyst-wake.json', signal)
-    .then(report => {
-      if (!signal.aborted) root.querySelector('.dp-wake-slot').innerHTML = wakeMarkup(report);
-    })
-    .catch(() => {});
   const url = config.status_summary_url;
-  if (!url || !/^https:\/\/raw\.githubusercontent\.com\//.test(url)) {
-    root.querySelector('.dp-history').innerHTML =
-      '<section class="dp-card"><p>No probe history is configured.</p></section>';
-    return;
-  }
-  getJSON(url, signal)
-    .then(history => {
-      if (!signal.aborted)
-        root.querySelector('.dp-history').innerHTML =
-          historyMarkup(history) +
-          `<a class="dp-heading-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open probe history JSON ↗</a>`;
-    })
-    .catch(() => {
-      if (!signal.aborted)
-        root.querySelector('.dp-history').innerHTML =
-          '<section class="dp-card"><p>Probe history could not be loaded. Availability is unknown.</p></section>';
+  const known = Boolean(url) && /^https:\/\/raw\.githubusercontent\.com\//.test(url);
+  const cards = proofCards({statusUrl: known ? url : null, getText: name => getText(name, signal)});
+  cards.push({
+    slot: '.dp-wake-slot',
+    html: getJSON('analyst-wake.json', signal).then(wakeMarkup, () => ''),
+  });
+  cards.push({
+    slot: '.dp-history',
+    html: known
+      ? getJSON(url, signal).then(
+          history =>
+            historyMarkup(history) +
+            `<a class="dp-heading-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open probe history JSON ↗</a>`,
+          () => '<section class="dp-card"><p>Probe history could not be loaded. Availability is unknown.</p></section>',
+        )
+      : Promise.resolve('<section class="dp-card"><p>No probe history is configured.</p></section>'),
+  });
+  if (base)
+    cards.push({
+      slot: '.dp-ops',
+      html: getJSON(base + '/v1/ops/summary', signal).then(
+        summary => {
+          if (!signal.aborted) setIndicator('API responded', true);
+          return opsMarkup(summary);
+        },
+        () => {
+          if (!signal.aborted) setIndicator('API unavailable');
+          return (
+            '<section class="dp-card"><h2>This process</h2><p>Live counters are unavailable. The API may be asleep. The ' +
+            'recorded checks load independently.</p></section>'
+          );
+        },
+      ),
     });
+  // Draw the cards together, so that none pushes another down. A slow source holds the others up for 2.5 s at most.
+  const together = Promise.race([
+    Promise.all(cards.map(card => card.html)),
+    new Promise(resolve => setTimeout(resolve, 2500)),
+  ]);
+  cards.forEach(async ({slot, html, wire}) => {
+    await together;
+    const markup = await html;
+    if (signal.aborted) return;
+    const element = $(slot, root);
+    element.innerHTML = markup;
+    wire?.(element);
+  });
 }

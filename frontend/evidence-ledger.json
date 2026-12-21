@@ -1,0 +1,414 @@
+{
+ "note": "Written by scripts/build_ledger.py. Do not edit.",
+ "numbers": [
+  {
+   "id": "queue-promise",
+   "label": "Late orders found in 40 of 400 reviews, shortest promise first",
+   "value": "6",
+   "date": "2026-11-11",
+   "report": "frontend/olist-training-sample.json",
+   "check": {
+    "kind": "queue",
+    "file": "olist-training-sample.json",
+    "policy": "promise",
+    "capacity": 40
+   }
+  },
+  {
+   "id": "queue-model",
+   "label": "Late orders found in 40 of 400 reviews, logistic model first",
+   "value": "1",
+   "date": "2026-11-11",
+   "report": "frontend/olist-training-sample.json",
+   "check": {
+    "kind": "queue",
+    "file": "olist-training-sample.json",
+    "policy": "model",
+    "capacity": 40
+   }
+  },
+  {
+   "id": "queue-late",
+   "label": "Late orders in the 400-order sample",
+   "value": "11",
+   "date": "2026-11-11",
+   "report": "frontend/olist-training-sample.json",
+   "check": {
+    "kind": "queue",
+    "file": "olist-training-sample.json",
+    "policy": "late",
+    "capacity": 40
+   }
+  },
+  {
+   "id": "holdout-flagged",
+   "label": "Holdout orders the model flags at its fixed threshold",
+   "value": "11,775",
+   "date": "2026-11-11",
+   "report": "frontend/olist-snapshot.json",
+   "check": {
+    "kind": "holdout",
+    "file": "olist-snapshot.json",
+    "field": "flagged"
+   }
+  },
+  {
+   "id": "holdout-hits",
+   "label": "Late holdout orders among those flagged",
+   "value": "587",
+   "date": "2026-11-11",
+   "report": "frontend/olist-snapshot.json",
+   "check": {
+    "kind": "holdout",
+    "file": "olist-snapshot.json",
+    "field": "hits"
+   }
+  },
+  {
+   "id": "holdout-late",
+   "label": "Late orders in the holdout",
+   "value": "674",
+   "date": "2026-11-11",
+   "report": "frontend/olist-snapshot.json",
+   "check": {
+    "kind": "holdout",
+    "file": "olist-snapshot.json",
+    "field": "late"
+   }
+  },
+  {
+   "id": "holdout-recall",
+   "label": "Recall of the model on the holdout",
+   "value": "87.09%",
+   "date": "2026-11-11",
+   "report": "frontend/olist-snapshot.json",
+   "check": {
+    "kind": "path",
+    "file": "olist-snapshot.json",
+    "path": [
+     "results",
+     "classification",
+     "models",
+     {
+      "name": "Logistic regression"
+     },
+     "metrics",
+     "recall"
+    ]
+   },
+   "digits": 2,
+   "percent": true
+  },
+  {
+   "id": "holdout-precision",
+   "label": "Precision of the model on the holdout",
+   "value": "4.99%",
+   "date": "2026-11-11",
+   "report": "frontend/olist-snapshot.json",
+   "check": {
+    "kind": "path",
+    "file": "olist-snapshot.json",
+    "path": [
+     "results",
+     "classification",
+     "models",
+     {
+      "name": "Logistic regression"
+     },
+     "metrics",
+     "precision"
+    ]
+   },
+   "digits": 2,
+   "percent": true
+  },
+  {
+   "id": "train-rows",
+   "label": "Training orders after the purge of unknown outcomes",
+   "value": "75,128",
+   "date": "2026-11-11",
+   "report": "frontend/olist-snapshot.json",
+   "check": {
+    "kind": "path",
+    "file": "olist-snapshot.json",
+    "path": [
+     "browser_models",
+     "classification",
+     "train_rows"
+    ]
+   }
+  },
+  {
+   "id": "purged-rows",
+   "label": "Training orders excluded because the outcome was not known yet",
+   "value": "2,048",
+   "date": "2026-11-11",
+   "report": "frontend/olist-snapshot.json",
+   "check": {
+    "kind": "path",
+    "file": "olist-snapshot.json",
+    "path": [
+     "results",
+     "classification",
+     "split",
+     "purged_pending_labels"
+    ]
+   }
+  },
+  {
+   "id": "planner-rules",
+   "label": "Exact plans of the rules planner, of 300 synthetic questions",
+   "value": "270",
+   "date": "2026-12-16",
+   "report": "frontend/analyst-evaluation.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-evaluation.json",
+    "path": [
+     "planner_comparison",
+     {
+      "name": "Rules"
+     },
+     "exact"
+    ]
+   }
+  },
+  {
+   "id": "planner-lora",
+   "label": "Exact plans of the fine-tuned model, of the same 300",
+   "value": "185",
+   "date": "2026-12-16",
+   "report": "frontend/analyst-evaluation.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-evaluation.json",
+    "path": [
+     "planner_comparison",
+     {
+      "name": "LoRA"
+     },
+     "exact"
+    ]
+   }
+  },
+  {
+   "id": "rerank-accepted",
+   "label": "Answerable test questions (of 14) accepted with relevant evidence in the top three",
+   "value": "8",
+   "date": "2026-12-15",
+   "report": "frontend/analyst-retrieval.json",
+   "check": {
+    "kind": "rerank",
+    "file": "analyst-retrieval.json",
+    "field": "accepted"
+   }
+  },
+  {
+   "id": "rerank-rejected",
+   "label": "Unsupported test questions (of 10) rejected",
+   "value": "9",
+   "date": "2026-12-15",
+   "report": "frontend/analyst-retrieval.json",
+   "check": {
+    "kind": "rerank",
+    "file": "analyst-retrieval.json",
+    "field": "rejected"
+   }
+  },
+  {
+   "id": "xquad-en",
+   "label": "E5 Recall@3 on 1,190 English XQuAD questions",
+   "value": "98.8%",
+   "date": "2026-12-15",
+   "report": "frontend/analyst-retrieval.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-retrieval.json",
+    "path": [
+     "xquad",
+     "results",
+     "en",
+     "e5",
+     "all",
+     "recall_at_3"
+    ]
+   },
+   "digits": 1,
+   "percent": true
+  },
+  {
+   "id": "xquad-de",
+   "label": "E5 Recall@3 on 1,190 German XQuAD questions",
+   "value": "97.9%",
+   "date": "2026-12-15",
+   "report": "frontend/analyst-retrieval.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-retrieval.json",
+    "path": [
+     "xquad",
+     "results",
+     "de",
+     "e5",
+     "all",
+     "recall_at_3"
+    ]
+   },
+   "digits": 1,
+   "percent": true
+  },
+  {
+   "id": "xquad-hi",
+   "label": "E5 Recall@3 on 1,190 Hindi XQuAD questions",
+   "value": "97.2%",
+   "date": "2026-12-15",
+   "report": "frontend/analyst-retrieval.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-retrieval.json",
+    "path": [
+     "xquad",
+     "results",
+     "hi",
+     "e5",
+     "all",
+     "recall_at_3"
+    ]
+   },
+   "digits": 1,
+   "percent": true
+  },
+  {
+   "id": "review-f1",
+   "label": "Macro-F1 of the review classifier on 6,548 reviews with new wording",
+   "value": "0.6475",
+   "date": "2026-11-11",
+   "report": "frontend/review-study.json",
+   "check": {
+    "kind": "path",
+    "file": "review-study.json",
+    "path": [
+     "evaluations",
+     "novel_text_test",
+     "metrics",
+     "macro_f1"
+    ]
+   },
+   "digits": 4
+  },
+  {
+   "id": "review-baseline",
+   "label": "Macro-F1 of the majority baseline on the same reviews",
+   "value": "0.2605",
+   "date": "2026-11-11",
+   "report": "frontend/review-study.json",
+   "check": {
+    "kind": "path",
+    "file": "review-study.json",
+    "path": [
+     "evaluations",
+     "novel_text_test",
+     "baseline_metrics",
+     "macro_f1"
+    ]
+   },
+   "digits": 4
+  },
+  {
+   "id": "golden-dev",
+   "label": "Rules planner on the golden set, dev split (67 questions)",
+   "value": "56.7%",
+   "date": "2026-12-17",
+   "report": "frontend/analyst-hybrid.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-hybrid.json",
+    "path": [
+     "rows",
+     {
+      "planner": "rules",
+      "split": "dev"
+     },
+     "accuracy"
+    ]
+   },
+   "digits": 1,
+   "percent": true
+  },
+  {
+   "id": "golden-test",
+   "label": "Rules planner on the golden set, test split (100 questions)",
+   "value": "54.0%",
+   "date": "2026-12-17",
+   "report": "frontend/analyst-hybrid.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-hybrid.json",
+    "path": [
+     "rows",
+     {
+      "planner": "rules",
+      "split": "test"
+     },
+     "accuracy"
+    ]
+   },
+   "digits": 1,
+   "percent": true
+  },
+  {
+   "id": "golden-refusals",
+   "label": "Questions to refuse or clarify that it stopped, test split",
+   "value": "80.6%",
+   "date": "2026-12-17",
+   "report": "frontend/analyst-hybrid.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-hybrid.json",
+    "path": [
+     "rows",
+     {
+      "planner": "rules",
+      "split": "test"
+     },
+     "refusal_recall"
+    ]
+   },
+   "digits": 1,
+   "percent": true
+  },
+  {
+   "id": "hosted-p95",
+   "label": "95th percentile latency in ms, one client, warm HTTPS",
+   "value": "783",
+   "date": "2026-12-15",
+   "report": "docs/benchmarks/analyst-hosted.json",
+   "check": {
+    "kind": "path",
+    "file": "docs/benchmarks/analyst-hosted.json",
+    "path": [
+     "runs",
+     {
+      "concurrency": 1
+     },
+     "p95_ms"
+    ]
+   }
+  },
+  {
+   "id": "wake-median",
+   "label": "Median seconds until a restarted service answers, 3 trials",
+   "value": "11.2",
+   "date": "2026-12-18",
+   "report": "frontend/analyst-wake.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-wake.json",
+    "path": [
+     "median_seconds"
+    ]
+   },
+   "digits": 1
+  }
+ ]
+}
