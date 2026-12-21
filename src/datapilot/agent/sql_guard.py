@@ -93,6 +93,9 @@ def guard_sql(
         )
         return GuardedQuery(sql=bounded.sql(dialect="duckdb"), tables=tuple(sorted(tables)), limit=limit)
     except SqlglotError as exc:
+        # Since 30.41 sqlglot reports its own recursion limit as a parse error.
+        if "recursion depth" in str(exc):
+            raise SqlRejected(_TOO_COMPLEX) from exc
         raise SqlRejected(f"SQL could not be parsed: {str(exc).splitlines()[0][:160]}") from exc
     except RecursionError as exc:
         raise SqlRejected(_TOO_COMPLEX) from exc

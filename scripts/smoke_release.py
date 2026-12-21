@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 from urllib.error import URLError
@@ -108,7 +109,9 @@ def main() -> None:
 
     def fetch(path, body=None):
         data = json.dumps(body).encode() if body is not None else None
-        req = Request(args.url.rstrip("/") + path, data=data, headers={"Content-Type": "application/json"})
+        # MCP answers 406 unless the client accepts both types.
+        headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+        req = Request(args.url.rstrip("/") + path, data=data, headers=headers)
         with urlopen(req, timeout=30) as response:
             return json.load(response)
 
@@ -126,6 +129,8 @@ def main() -> None:
         except (URLError, OSError, ValueError, KeyError) as error:
             if time.monotonic() >= deadline:
                 raise SystemExit(f"Release check failed: {error}") from error
+            # Show each try: a later one can fail for another reason, such as the rate limit.
+            print(f"Not yet: {error}", file=sys.stderr)
             time.sleep(min(10, max(0, deadline - time.monotonic())))
 
 

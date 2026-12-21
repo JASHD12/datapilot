@@ -159,3 +159,8 @@ def test_recorded_gold_queries_stay_accepted():
 def test_order_by_stays_at_the_top_level():
     guarded = guard_sql("SELECT order_id FROM fct_orders ORDER BY order_id", TABLES, 5)
     assert guarded.sql.endswith("ORDER BY order_id LIMIT 5")
+
+
+def test_deep_nesting_gives_one_reason_in_every_sqlglot_version():
+    with pytest.raises(SqlRejected, match="too large or nested too deeply"):
+        guard_sql("SELECT " + "(" * 300 + "1" + ")" * 300 + " FROM fct_orders", {"fct_orders"})
