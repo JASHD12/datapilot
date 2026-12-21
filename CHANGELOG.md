@@ -4,7 +4,11 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Security
+- The SQL guard is now an allow-list of syntax and functions instead of a deny-list. It resolves each table name in its own scope, so a CTE can no longer open a table outside the allow-list by sharing its name. It refuses deep nesting, functions that build long strings or lists, recursive CTEs and results that are not finite numbers; before, these could raise an uncaught error or use several hundred MB. SQL from a model may name at most three tables. No visitor could reach the guard before this change: the model route is off and no marts are present.
+
 ### Added
+- `docs/HANDOVER_PLAN-2026-12.md`, the approved plan for a first screen by role, live demos and access for a visitor's own tools; tasks G0 to G15 and owner items H14 to H16 in `docs/TASKS.md`.
 - Front page and analyst pages reworked with a page finder (Ctrl or Cmd + K) and a colour theme switch. `scripts/check_frontend_release.py` checks that the deployed UI files match the staged release and that the site and the API report its version; Deploy web and Deploy API run it. The CI browser job runs the Playwright suite in Chromium. The API's docs page has a worked example. The API allows `https://datapilot-analyst.pages.dev` as a second site origin (`e17584d`).
 - Deploy web checks for the Cloudflare secrets first. Without them it packages the site as an artifact and skips the upload, so a green run is not a deploy (`e17584d`; `docs/RUNBOOK.md`).
 - Measured wake time (A2): after a restart, the Space answered again in a median of 11.2 s (maximum 17.2 s; 3 trials, run 50280773750). It is recorded in `docs/benchmarks/analyst-wake.json`, quoted in the README and shown on the status page. Waking from sleep after inactivity was not measured.
@@ -23,6 +27,8 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - `tests/test_readme_numbers.py` recomputes the README's figures from the committed study and snapshot, and turns on a check of the full-holdout lead once `training/reports/delivery-v2.json` exists.
 
 ### Fixed
+- README: the tour and status links use the site's address, and the text no longer says that deploys go through staging or that probes run every 15 minutes.
+- CodeQL's `init` and `analyze` move to v4.39.7 together, and Dependabot groups them; updating one alone fails the check.
 - The check after a Pages deploy fetched the site with Python's default `urllib` User-Agent, which `pages.dev` answers with 403 (Cloudflare's Browser Integrity Check). It now sends its own User-Agent, so a successful deploy can no longer fail its own check.
 - The wake benchmark counted an answer from the process it had just asked to restart, so its first run timed the script's own 5 s pause (5.1 s in all three trials). It now waits for a process with a new start time (`/v1/ops/summary`) and records both start times. The first run's figure is not used.
 - The nightly live evaluation compared the Space's reranker with a local keyword search, so a search question the reranker refused was reported as a regression (issue #38). The local side now installs the image's ONNX dependencies and uses the same pinned, hash-checked retrieval models (cached by their pins); an item whose live search used another method is listed as not comparable.

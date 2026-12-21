@@ -14,11 +14,11 @@ The Cloudflare Pages demo opens with the review simulator and recorded examples.
 
 ## New in 0.7
 
-- **A guided start.** A [two-minute tour](https://jash700-datapilot-api.hf.space/?tour=1) drives the real interface in five steps and links each one to its source file. Answers can be shared as links.
+- **A guided start.** A [two-minute tour](https://datapilot-analyst.pages.dev/?tour=1) drives the real interface in five steps and links each one to its source file. Answers can be shared as links.
 - **Refusals that explain themselves.** Every response names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.
 - **Follow-ups and scoring.** Ask “and at 80?” after an answer; the browser sends the previous typed plan, not the earlier text. Score one order or a 50-row CSV with the exported model.
 - **A hybrid planner behind a gate.** Questions the rules cannot plan may go to a hosted model as one JSON action. It stays off until a recorded candidate passes a gate declared before scoring.
-- **Operated in public.** Probes every 15 minutes feed the [status page](https://jash700-datapilot-api.hf.space/#status). Deploys go to staging first, run smoke tests and roll back on failure. A nightly paced evaluation runs against the live API.
+- **Operated in public.** Probes feed the [status page](https://datapilot-analyst.pages.dev/#status). They are scheduled every 15 minutes, but GitHub runs far fewer (6 of 96 in the 24 hours before 2026-12-21 19:32 UTC). Deploys run smoke tests and roll back on failure; the staging step is built but [skipped until a staging Space exists](docs/TASKS.md#owner-items). A nightly paced evaluation runs against the live API.
 
 ## Try it in a minute
 

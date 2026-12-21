@@ -4,7 +4,7 @@
 
 The [v0.6 analyst](ANALYST.md) ships a constrained planning graph, six study tools, a review simulator, cited retrieval, prediction endpoints, reproducible benchmarks and release checks. The [training study](PLANNER_MODEL.md) documents a real LoRA run and its limits. The public planner remains deterministic.
 
-Open work and its order are in [TASKS.md](TASKS.md); the owner's decisions behind them are in [DECISIONS.md](DECISIONS.md).
+The current plan is [HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md): a first screen by role, live demos, and access for a visitor's own tools. Open work and its order are in [TASKS.md](TASKS.md); the owner's decisions behind them are in [DECISIONS.md](DECISIONS.md).
 
 ## Release verification
 

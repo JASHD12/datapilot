@@ -74,7 +74,7 @@ def parse_action(text: str, tables: list[str]) -> Proposal:
         if not action.sql or action.intents:
             return Proposal("invalid", detail="sql_missing")
         try:
-            guard_sql(action.sql, tables, 200)
+            guard_sql(action.sql, tables, 200, max_tables=3, require_table=True)
         except SqlRejected:
             return Proposal("invalid", detail="sql_guard")
         return Proposal("sql", sql=action.sql)

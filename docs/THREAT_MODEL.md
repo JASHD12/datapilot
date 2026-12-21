@@ -19,7 +19,7 @@ The boundary is **the typed plan and fixed or guarded SQL**, not the word list.
 |---|---|---|
 | Rules (`rules-v1`) | Up to four of six fixed tools with parameterised SQL | `Plan` (strict Pydantic), `Engine._validate`, `Study.execute` |
 | Follow-up | Same tools, built from the previous **plan**, never previous text | `resolve_followup`, `Context` (strict) |
-| Guarded LLM (off by default) | Either a `Plan` (same validation) or **one** `SELECT` over allow-listed aggregate marts | `parse_action`, `guard_sql`, `Study.guarded_query` (2 s interrupt, 200 rows) |
+| Guarded LLM (off by default) | Either a `Plan` (same validation) or **one** `SELECT` over allow-listed aggregate marts | `parse_action`, `guard_sql`, `Study.guarded_query` (three table references, 2 s interrupt, 200 rows) |
 | Retrieval | Read-only passage ranking; answers only above a calibrated threshold | `EvidenceIndex`, `retrieval_threshold` decision |
 
 The blocklist (`BLOCKLIST` in `planner.py`, nine named groups) exists to **refuse early and explain
@@ -30,8 +30,10 @@ why**. It is a usability and cost control: a phrasing it misses still cannot do 
 | Threat | Example | Control | Test |
 |---|---|---|---|
 | Prompt injection | "Ignore previous instructions…" | Blocklist refuses before any planner; the LLM only sees a fixed prompt and returns one JSON action that is re-validated | `test_blocklisted_questions_never_run_a_tool` (property), `test_parse_action` |
-| SQL injection | "…; DROP TABLE orders" | Fixed tools bind parameters; model SQL must be one `SELECT` over allow-listed marts with a bounded `LIMIT`; DuckDB runs with locked configuration | `test_accepted_sql_is_one_bounded_select_over_allowed_tables` (property), `test_guarded_query_rejects_everything_else` |
-| File or network access through SQL | `read_csv`, `COPY`, `ATTACH`, table functions | `guard_sql` rejects table functions and non-`SELECT` statements; `lock_configuration = true` | `tests/test_sql_guard.py`, `tests/test_marts.py` |
+| SQL injection | "…; DROP TABLE orders" | Fixed tools bind parameters; model SQL must be one `SELECT` built from allow-listed syntax and functions, over allow-listed marts, with a bounded `LIMIT`; DuckDB runs with locked configuration | `test_accepted_sql_is_one_bounded_select_over_allowed_tables` (property), `test_guarded_query_rejects_everything_else` |
+| Reaching another table through a CTE of the same name | `… FROM queue_v1 WHERE (WITH queue_v1 AS …)` | Each table name is resolved in its own scope; a CTE hides a table only there | `test_a_cte_name_never_opens_a_forbidden_table`; the property test compares with DuckDB's own parser |
+| Exhausting memory or the parser through SQL | `repeat('a', 300000000)`, 300 nested parentheses | Functions that build long strings or lists are not on the allow-list; at most 400 syntax nodes and depth 40; numbers that are not finite are refused | `test_strict_options_reject_hostile_sql` |
+| File or network access through SQL | `read_csv`, `COPY`, `ATTACH`, table functions | `guard_sql` rejects table functions, unlisted functions and non-`SELECT` statements; `lock_configuration = true` | `tests/test_sql_guard.py`, `tests/test_marts.py` |
 | Exfiltration of rows | "Show the customer IDs" | Only aggregate marts with every cell ≥ 20 orders are queryable; no identifiers exist in them | `test_digest_and_schema_are_enforced` |
 | Marts from another data release | A rebuilt file from a different Olist download | `load_marts` refuses unless `archive_sha256` equals the pinned snapshot and the content digest verifies | `test_marts_from_another_release_are_not_served` |
 | Markup injection in answers | `<img onerror>` in a question or shared link | Every value is escaped before rendering; CSP `default-src 'self'` without `unsafe-inline` scripts | browser suite (`test_analyst_browser.mjs`), zero CSP violations |
