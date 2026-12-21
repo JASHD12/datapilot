@@ -7,16 +7,16 @@ Open the [delivery analyst](https://datapilot-analyst.pages.dev/) to try the rev
 | Time | Show | Explain |
 |---|---|---|
 | 0–10 s | Choose “What happens if we review 40 orders?” | “We can check only 40 of these 400 historical orders. Which queue finds the most late deliveries?” |
-| 10–25 s | Set **Review capacity** to 40. | “Eleven arrived late. Shortest promise found six. The logistic model and highest freight each found one. Random selection would average 1.1.” |
+| 10–25 s | Scroll to **Review capacity**, set to 40. | “Eleven arrived late. Shortest promise found six. The logistic model and highest freight each found one. Random selection would average 1.1.” |
 | 25–40 s | Expand **Tool trace and SQL** and **Sources**. | “The service binds the capacity to a fixed query. The rankings use purchase-time inputs. We look up the outcomes afterward to count hits.” |
 | 40–50 s | Choose “What is the refund policy?” | “The study has no policy data. The analyst refuses this question and shows that no tools ran.” |
-| 50–60 s | Open **See evaluations**. | “All 401 capacities are checked against recorded ranks. Evidence search still missed or declined six of fourteen answerable test questions.” |
+| 50–60 s | Open **Evaluations**. | “All 401 capacities are checked against recorded ranks. Evidence search still missed or declined six of fourteen answerable test questions.” |
 
 Use **Ask live** for a running API or **Replay answer** for an exact saved example. The slider always runs in the browser. Changing it leaves the previous answer intact until the next question.
 
 ## The two-minute tour (v0.7)
 
-Press **Start the 2-minute tour** on the overview page, or open the site with `?tour=1`. Five steps drive the real interface: the 40-order question, the tool trace and SQL, capacity 80, a prohibited request, then Evaluations and Status. Each step links to the source file it demonstrates.
+Press **Take the 2-minute tour** on the first screen, or open the site with `?tour=1`. Five steps drive the real interface: the 40-order question, the tool trace and SQL, capacity 80, a prohibited request, then Evaluations and Status. Each step links to the source file it demonstrates.
 
 Things a reviewer can try next:
 

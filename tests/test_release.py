@@ -58,7 +58,7 @@ def test_space_is_reproducible_across_build_and_rollback(staged_inputs, tmp_path
     first = tmp_path / "first"
     manifest = release.package(staged_inputs, first, "space")
     assert manifest["release_id"] == verify_release(first / release.MANIFEST)
-    assert manifest["target"] == "space" and manifest["version"] == "0.7.0"
+    assert manifest["target"] == "space" and manifest["version"] == "0.8.0"
     assert (first / "README.md").read_text().startswith("---\ntitle: DataPilot")
     assert all(b"KEEP_LOCAL" not in (first / name).read_bytes() for name in manifest["files"])
     assert "src/datapilot/api.py" not in manifest["files"]

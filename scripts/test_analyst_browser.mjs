@@ -600,8 +600,8 @@ if (process.argv.includes('--browser')) {
       await livePage.locator('[data-answer-mode=live][data-status=refused]').waitFor();
       await livePage.locator('[data-route=evaluations]').click();
       await livePage.locator('.dp-checks').waitFor();
-      assert.match(await livePage.locator('.dp-evaluation').textContent(), /API report/);
-      assert.equal(await livePage.locator('.dp-highlights dt').count(), report.results.length);
+      assert.match(await livePage.locator('.dp-evaluation').first().textContent(), /API report/);
+      assert.equal(await livePage.locator('.dp-evaluation').first().locator('.dp-highlights dt').count(), report.results.length);
       await capture('evaluations-mobile');
       assert.deepEqual(errors, []);
       console.log('Real local API passed the answer, SQL trace, mobile queue, refusal and evaluation checks.');

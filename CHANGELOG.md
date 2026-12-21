@@ -4,6 +4,8 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.0] · First screen by field and live proof
+
 ### Security
 - The SQL guard is now an allow-list of syntax and functions instead of a deny-list. It resolves each table name in its own scope, so a CTE can no longer open a table outside the allow-list by sharing its name. It refuses deep nesting, functions that build long strings or lists, recursive CTEs and results that are not finite numbers; before, these could raise an uncaught error or use several hundred MB. SQL from a model may name at most three tables. No visitor could reach the guard before this change: the model route is off and no marts are present.
 

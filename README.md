@@ -6,19 +6,20 @@ In a historical Olist sample of 400 orders, checking the shortest delivery promi
 
 [**Try the delivery analyst →**](https://datapilot-analyst.pages.dev/#analyst) · [Guided tour](https://datapilot-analyst.pages.dev/?tour=1) · [Evaluations](https://datapilot-analyst.pages.dev/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
 
-[![DataPilot compares the four review queues at a capacity of 40 orders](docs/images/analyst-desktop.png)](https://datapilot-analyst.pages.dev/)
+[![DataPilot shows the result, its limit and four paths by field; the ML card is open](docs/images/analyst-desktop.png)](https://datapilot-analyst.pages.dev/)
 
 [Mobile view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [One-minute walkthrough](docs/WALKTHROUGH.md#the-60-second-demo)
 
-The Cloudflare Pages demo opens with the review simulator and recorded examples. Live questions go to the Hugging Face API. If it is warming up, choose a saved example and check the **Saved replay** or **Live response** label above the answer. [Open the Hugging Face app](https://jash700-datapilot-api.hf.space/) · [API status](https://datapilot-analyst.pages.dev/#status)
+The Cloudflare Pages demo opens with the result, four role paths and recorded examples. Live questions go to the Hugging Face API. If it is warming up, choose a saved example and check the **Saved replay** or **Live response** label above the answer. [Open the Hugging Face app](https://jash700-datapilot-api.hf.space/) · [API status](https://datapilot-analyst.pages.dev/#status)
 
-## New in 0.7
+## New in 0.8
 
-- **A guided start.** A [two-minute tour](https://datapilot-analyst.pages.dev/?tour=1) drives the real interface in five steps and links each one to its source file. Answers can be shared as links.
-- **Refusals that explain themselves.** Every response names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.
-- **Follow-ups and scoring.** Ask “and at 80?” after an answer; the browser sends the previous typed plan, not the earlier text. Score one order or a 50-row CSV with the exported model.
-- **A hybrid planner behind a gate.** Questions the rules cannot plan may go to a hosted model as one JSON action. It stays off until a recorded candidate passes a gate declared before scoring.
-- **Operated in public.** Probes feed the [status page](https://datapilot-analyst.pages.dev/#status). They are scheduled every 15 minutes, but GitHub runs far fewer (6 of 96 in the 24 hours before 2026-12-21 19:32 UTC). Deploys run smoke tests and roll back on failure; the staging step is built but [skipped until a staging Space exists](docs/TASKS.md#owner-items). A nightly paced evaluation runs against the live API.
+- **A first screen for your field.** The result and its limit come first, then four paths: AI, ML, data and software. Each opens a demo, its code, a recorded number and two questions to ask the author.
+- **Numbers you can check.** The [status page](https://datapilot-analyst.pages.dev/#status) lists each published number with its report and date. **Check** computes it again in your browser.
+- **Operated in public.** The same page shows the last nightly evaluation next to its recorded baseline, the last API deploys and the probe history. Probes are scheduled every 15 minutes, but GitHub runs far fewer (6 of 96 in the 24 hours before 2026-12-21 19:32 UTC). Deploys run smoke tests and roll back on failure; the staging step is built but [skipped until a staging Space exists](docs/TASKS.md#owner-items).
+- **A stricter SQL guard.** An allow-list of syntax and functions replaces the deny-list ([tests](tests/test_sql_guard.py)).
+
+Earlier releases are in the [changelog](CHANGELOG.md).
 
 ## Try it in a minute
 

@@ -1,7 +1,7 @@
 /** Markup for one answer: facts, tables, charts, evidence and the decision path. */
-import {number, pretty} from './analyst-ui.js?v=0.7.0-5dde1bb4';
-import {outcome} from './api-client.js?v=0.7.0-5dde1bb4';
-import {esc} from './ui.js?v=0.7.0-5dde1bb4';
+import {number, pretty} from './analyst-ui.js?v=0.8.0-5dde1bb4';
+import {outcome} from './api-client.js?v=0.8.0-5dde1bb4';
+import {esc} from './ui.js?v=0.8.0-5dde1bb4';
 
 function factMarkup(facts) {
   if (!facts.length) return '';

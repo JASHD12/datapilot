@@ -1,5 +1,7 @@
 # Release status and next experiments
 
+**v0.8** adds a first screen with four role paths, live proof on the status page, a stricter SQL guard and browser code in small, checked modules.
+
 **v0.7** adds the guarded hybrid planner (off until a recorded gate passes), aggregate marts with guarded SQL, refusal reasons, follow-ups, a tour, share links, an order scorer, opt-in feedback, a status page, per-visitor rate limits, security headers, staged deploys with automatic rollback and supply-chain checks. The declared v2 delivery experiment and its tooling are in place; its results wait for a run on the pinned archive. The React rebuild that was started on a side branch is retired ([ADR 4](adr/0004-keep-the-plain-javascript-frontend.md)).
 
 The [v0.6 analyst](ANALYST.md) ships a constrained planning graph, six study tools, a review simulator, cited retrieval, prediction endpoints, reproducible benchmarks and release checks. The [training study](PLANNER_MODEL.md) documents a real LoRA run and its limits. The public planner remains deterministic.
