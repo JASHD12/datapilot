@@ -22,6 +22,7 @@ from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 
 from .. import __version__
+from ..analyst.responses import Ready
 from .body_limit import ServingBodyLimit
 from .bundle import TASKS, ModelBundle, load_or_train
 from .models import BatchIn, BatchOut, BatchRow, DeliveryDaysOut, LateDeliveryOut, ModelRef, OrderIn
@@ -36,6 +37,10 @@ if not logger.handlers:
     logger.addHandler(_handler)
     logger.setLevel(logging.INFO)
     logger.propagate = False
+
+
+# What an MCP client in a browser sends besides the content type.
+MCP_HEADERS = ("Mcp-Protocol-Version", "Mcp-Session-Id", "Mcp-Method", "Mcp-Name")
 
 
 def risk_band(probability: float) -> Literal["low", "medium", "high"]:
@@ -140,7 +145,7 @@ def build_router(settings: ServingSettings, limiter: Limiter) -> APIRouter:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @router.get("/ready", tags=["ops"])
+    @router.get("/ready", tags=["ops"], response_model=Ready, responses={503: {"model": Ready}})
     def ready(request: Request) -> JSONResponse:
         state = state_of(request)
         analyst_ready = bool(request.app.state.analyst.ready)
@@ -318,7 +323,8 @@ def install_serving(
             CORSMiddleware,
             allow_origins=list(settings.cors_origins),
             allow_methods=["GET", "POST"],
-            allow_headers=["Content-Type", "X-API-Key", "X-Request-ID"],
+            allow_headers=["Content-Type", "X-API-Key", "X-Request-ID", *(MCP_HEADERS if settings.mcp else ())],
+            expose_headers=["Mcp-Session-Id"] if settings.mcp else [],
         )
 
     @app.middleware("http")

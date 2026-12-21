@@ -79,6 +79,11 @@ def check_release(fetch, manifest: dict) -> dict:
         bad = fetch("/v1/analyst/sql", {"sql": "SELECT * FROM read_csv('/etc/passwd')"})
         if good.get("rows") != [{"late": 11}] or bad.get("status") != "rejected":
             raise ValueError("The SQL sandbox did not run a valid query or refuse an invalid one.")
+    if "src/datapilot/analyst/mcp_server.py" in manifest.get("files", {}) and version["mcp"]:
+        listed = fetch("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        names = {tool["name"] for tool in listed.get("result", {}).get("tools", [])}
+        if not {"simulate_review_queue", "score_order"} <= names or ("query_tables" in names) != version["sql_sandbox"]:
+            raise ValueError("The MCP endpoint did not list its tools.")
     if not fetch("/v1/evaluations/latest").get("results"):
         raise ValueError("The public evaluation is missing.")
     return {

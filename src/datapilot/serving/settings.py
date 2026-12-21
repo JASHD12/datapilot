@@ -40,6 +40,8 @@ class ServingSettings:
     # Visitor-written SQL over the published study tables. The public image turns it on.
     sql_sandbox: bool = False
     sql_rate_limit: str = "10/minute"
+    # The read-only MCP endpoint at /mcp. The public image turns it on.
+    mcp: bool = False
 
     @classmethod
     def from_env(cls, state_dir: Path | None = None) -> ServingSettings:
@@ -64,6 +66,7 @@ class ServingSettings:
             proxy_hops=_bounded_int(env.get("DATAPILOT_PROXY_HOPS", "0"), "DATAPILOT_PROXY_HOPS", 0, 5),
             analyst_rate_limit=env.get("DATAPILOT_ANALYST_RATE_LIMIT") or env.get("DATAPILOT_RATE_LIMIT", "60/minute"),
             sql_sandbox=env.get("DATAPILOT_SQL_SANDBOX", "0") == "1",
+            mcp=env.get("DATAPILOT_MCP", "0") == "1",
             sql_rate_limit=env.get("DATAPILOT_SQL_RATE_LIMIT") or "10/minute",
         )
 

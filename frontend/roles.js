@@ -117,11 +117,11 @@ export const pathsByRole = {
     title: 'Software engineering',
     front: {
       name: 'Software',
-      action: 'check the live service',
+      action: 'call the API',
       demo: {
-        text: 'Open the status page',
-        note: 'Uptime, wake times and what the running process reports.',
-        href: '#status',
+        text: 'Call a tool over MCP',
+        note: 'See the messages, then copy the server address or a curl, Python or JavaScript call.',
+        run: 'connect',
       },
       read: [
         ['src/datapilot/analyst/api.py', 'API and admission queue'],

@@ -56,3 +56,4 @@ check: lint typecheck test
 	npm run lint
 	npm run typecheck
 	npm run test:browser
+	node scripts/check_snippets.mjs

@@ -20,6 +20,7 @@ The boundary is **the typed plan and fixed or guarded SQL**, not the word list.
 | Rules (`rules-v1`) | Up to four of six fixed tools with parameterised SQL | `Plan` (strict Pydantic), `Engine._validate`, `Study.execute` |
 | Follow-up | Same tools, built from the previous **plan**, never previous text | `resolve_followup`, `Context` (strict) |
 | Guarded LLM (off by default) | Either a `Plan` (same validation) or **one** `SELECT` over allow-listed aggregate marts | `parse_action`, `guard_sql`, `Study.guarded_query` (three table references, 2 s interrupt, 200 rows) |
+| MCP client (`DATAPILOT_MCP`) | Typed arguments of eight read-only tools | `Plan`, the analyst's slots, `SqlSandbox`, one limit for each visitor, allowed browser origins ([ADR 6](adr/0006-read-only-mcp-endpoint.md)) |
 | Visitor SQL (`DATAPILOT_SQL_SANDBOX`) | **One** `SELECT` over six tables whose content already ships with the site | `guard_sql`, then a separate locked DuckDB: `SqlSandbox` (three table references, 1 s interrupt, 200 rows, 64 MB, one slot, 10 a minute) |
 | Retrieval | Read-only passage ranking; answers only above a calibrated threshold | `EvidenceIndex`, `retrieval_threshold` decision |
 
@@ -36,6 +37,7 @@ why**. It is a usability and cost control: a phrasing it misses still cannot do 
 | Exhausting memory or the parser through SQL | `repeat('a', 300000000)`, 300 nested parentheses | Functions that build long strings or lists are not on the allow-list; at most 400 syntax nodes and depth 40; numbers that are not finite are refused | `test_strict_options_reject_hostile_sql` |
 | File or network access through SQL | `read_csv`, `COPY`, `ATTACH`, table functions | `guard_sql` rejects table functions, unlisted functions and non-`SELECT` statements; `lock_configuration = true` | `tests/test_sql_guard.py`, `tests/test_marts.py` |
 | The inspector returns more than an answer would | A search for private text | The index holds only the committed passages; the route uses the analyst's slots and visitor limit, and the question is not logged | `tests/test_explain.py`, `test_public_routes_and_privacy` |
+| A foreign website uses a visitor's browser to call `/mcp` | A request with an unknown `Origin`, or a rebound host name on a local copy | 403 for other origins, 421 for other host names without a trusted proxy | `test_only_allowed_pages_may_call` |
 | A gap in the SQL guard | An accepted query that names a file or setting | The sandbox database has no external access, no Python variables, a locked configuration and only published tables | `test_the_database_refuses_too_when_the_guard_is_bypassed` |
 | Slow visitor SQL blocks questions | A three-way cross join | A slot and a thread of its own, interrupt after 1 s | `test_a_busy_sandbox_never_takes_an_analyst_slot`, `test_slow_and_unusual_results_are_stopped` |
 | Exfiltration of rows | "Show the customer IDs" | Model SQL reads only aggregate marts with every cell ≥ 20 orders. Visitor SQL reads only the published 400-order sample and summary tables. No identifiers exist in either | `test_digest_and_schema_are_enforced` |

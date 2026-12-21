@@ -1,11 +1,11 @@
 /** Write SQL over the published tables, and see what the guard decides about it. */
-import {chartMarkup, tableMarkup} from './analyst-answer.js?v=0.9.0-867e0c18';
-import {copyLink, number} from './analyst-ui.js?v=0.9.0-867e0c18';
-import {readJSON} from './api-client.js?v=0.9.0-867e0c18';
-import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.9.0-867e0c18';
-import {shareLink} from './live.js?v=0.9.0-867e0c18';
-import {HOSTILE, QUERIES} from './sql-examples.js?v=0.9.0-867e0c18';
-import {$, esc, nearest} from './ui.js?v=0.9.0-867e0c18';
+import {chartMarkup, tableMarkup} from './analyst-answer.js?v=0.9.0-bc6d6619';
+import {copyLink, number} from './analyst-ui.js?v=0.9.0-bc6d6619';
+import {readJSON} from './api-client.js?v=0.9.0-bc6d6619';
+import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.9.0-bc6d6619';
+import {shareLink} from './live.js?v=0.9.0-bc6d6619';
+import {HOSTILE, QUERIES} from './sql-examples.js?v=0.9.0-bc6d6619';
+import {$, esc, nearest} from './ui.js?v=0.9.0-bc6d6619';
 
 const decisions = {
   guard: 'Refused by the guard, before the database',

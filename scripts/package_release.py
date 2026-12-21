@@ -26,11 +26,11 @@ WEB_FILES = frozenset(
     review-study.json analyst-evaluation.json analyst-replays.json analyst-retrieval.json analyst-marts.json
     analyst-promotion.json analyst-hybrid.json analyst-wake.json analyst-suggestions.json evidence-ledger.json demo-records.json
     analyst-answer.js analyst-examples.js analyst-ui.js analyst.js api-client.js app.js browser-training.js
-    boot.js charts.js demo-break.js demo-parts.js demo-search.js demo-tables.js demos.js evidence-report.js finder.js front.js generation-core.js generation-live.js generation.js
+    boot.js charts.js demo-break.js demo-connect.js demo-parts.js demo-search.js demo-tables.js demos.js evidence-report.js finder.js front.js generation-core.js generation-live.js generation.js
     ledger.js live.js queue-chart.js
     page-data.js page-evaluations.js page-evidence.js page-models.js page-project.js page-studies.js
     planner-comparison.js queue-panel.js review-queue.js roles.js sample-training.js scorer.js
-    semantic-search.js state.js sql-examples.js status-proof.js status.js study-exports.js study-generation.js study-parts.js
+    semantic-search.js state.js snippets.js sql-examples.js status-proof.js status.js study-exports.js study-generation.js study-parts.js
     study-retrieval.js tour.js ui.js views.js workspace.js
 """.split()
 )
@@ -109,7 +109,7 @@ def _source(root: Path, name: str) -> Path:
 MODULES = {
     "": "__init__ data ml olist public_demo retrieval_study store",
     "agent/": "__init__ executor sql_guard",
-    "analyst/": "__init__ api engine feedback llm marts observability planner prompts retrieval router sandbox suggestions tools",
+    "analyst/": "__init__ api engine feedback llm marts mcp_server observability planner prompts responses retrieval router sandbox suggestions tools",
     "serving/": "__init__ app body_limit bundle models monitoring security settings",
 }
 PYTHON_FILES = {f"src/datapilot/{folder}{name}.py" for folder, names in MODULES.items() for name in names.split()}

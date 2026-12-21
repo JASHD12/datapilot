@@ -1,7 +1,8 @@
 /** Markup for one answer: facts, tables, charts, evidence and the decision path. */
-import {number, pretty} from './analyst-ui.js?v=0.9.0-867e0c18';
-import {outcome} from './api-client.js?v=0.9.0-867e0c18';
-import {esc} from './ui.js?v=0.9.0-867e0c18';
+import {number, pretty} from './analyst-ui.js?v=0.9.0-bc6d6619';
+import {outcome} from './api-client.js?v=0.9.0-bc6d6619';
+import {PUBLIC_API, snippetMarkup} from './snippets.js?v=0.9.0-bc6d6619';
+import {esc} from './ui.js?v=0.9.0-bc6d6619';
 
 function factMarkup(facts) {
   if (!facts.length) return '';
@@ -203,7 +204,8 @@ export function queueCapacity(response) {
   return response?.tools.find(t => t.name === 'simulate_review_queue')?.arguments?.capacity;
 }
 
-export function answerMarkup({question, response, replay}) {
+/** @param {{question: string, response: import('./types.d.ts').Answer, replay?: boolean, request?: object, url?: string}} item */
+export function answerMarkup({question, response, replay, request = {question}, url = PUBLIC_API + '/v1/analyst/ask'}) {
   const {status, answer, facts, citations, tools, timings, estimated_cost_eur: cost} = response;
   const mode = replay ? 'Saved replay' : 'Live response';
   const timing = Number.isFinite(timings?.total_ms) ? `${number(timings.total_ms)} ms` : '';
@@ -273,6 +275,10 @@ export function answerMarkup({question, response, replay}) {
         </form></details>`
           : ''
       }
+      <details class="dp-code"><summary>Use this from your code</summary>
+        <p class="dp-caption">The same request against the public API. A sleeping service needs a moment to start.</p>
+        ${snippetMarkup(url, request)}
+        <p><a href="#demos?demo=connect">Connect an AI client over MCP →</a></p></details>
     </div>
     <p class="dp-meta">${replay ? 'Recorded run' : 'Current run'} · ${esc(response.model_version || 'Version unavailable')}
     ${timing ? ' · ' + timing : ''} · ${price} per request</p>

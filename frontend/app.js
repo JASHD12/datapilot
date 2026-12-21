@@ -1,39 +1,39 @@
 /** Start-up, navigation, theme and routing. Each page is a module that loads when it is opened. */
-import {analystOrigin} from './api-client.js?v=0.9.0-867e0c18';
-import {setupFinder} from './finder.js?v=0.9.0-867e0c18';
-import {setupFront, showRole} from './front.js?v=0.9.0-867e0c18';
-import {parseShare} from './live.js?v=0.9.0-867e0c18';
-import {labels, main, onRender, render, state} from './state.js?v=0.9.0-867e0c18';
-import {$, $$, icon, nearest} from './ui.js?v=0.9.0-867e0c18';
-import {addShortcuts, readStudyFilters, setView} from './views.js?v=0.9.0-867e0c18';
+import {analystOrigin} from './api-client.js?v=0.9.0-bc6d6619';
+import {setupFinder} from './finder.js?v=0.9.0-bc6d6619';
+import {setupFront, showRole} from './front.js?v=0.9.0-bc6d6619';
+import {parseShare} from './live.js?v=0.9.0-bc6d6619';
+import {labels, main, onRender, render, state} from './state.js?v=0.9.0-bc6d6619';
+import {$, $$, icon, nearest} from './ui.js?v=0.9.0-bc6d6619';
+import {addShortcuts, readStudyFilters, setView} from './views.js?v=0.9.0-bc6d6619';
 import {
   actions,
   loadWorkspace,
   markConnection,
   setupUploads,
   showProjectConnection,
-} from './workspace.js?v=0.9.0-867e0c18';
+} from './workspace.js?v=0.9.0-bc6d6619';
 
-const data = () => import('./page-data.js?v=0.9.0-867e0c18');
-const evidence = () => import('./page-evidence.js?v=0.9.0-867e0c18');
+const data = () => import('./page-data.js?v=0.9.0-bc6d6619');
+const evidence = () => import('./page-evidence.js?v=0.9.0-bc6d6619');
 /**
  * A page module exports `mount` to fill an element itself, or `views` with one HTML function per route.
  * With `views` it may add `actions`, `forms` and `opened`, which runs after each draw.
  */
 const loaders = {
-  analyst: () => import('./analyst.js?v=0.9.0-867e0c18'),
-  evaluations: () => import('./page-evaluations.js?v=0.9.0-867e0c18'),
-  demos: () => import('./demos.js?v=0.9.0-867e0c18'),
-  status: () => import('./status.js?v=0.9.0-867e0c18'),
-  project: () => import('./page-project.js?v=0.9.0-867e0c18'),
+  analyst: () => import('./analyst.js?v=0.9.0-bc6d6619'),
+  evaluations: () => import('./page-evaluations.js?v=0.9.0-bc6d6619'),
+  demos: () => import('./demos.js?v=0.9.0-bc6d6619'),
+  status: () => import('./status.js?v=0.9.0-bc6d6619'),
+  project: () => import('./page-project.js?v=0.9.0-bc6d6619'),
   explore: data,
   forecast: data,
   segments: data,
-  models: () => import('./page-models.js?v=0.9.0-867e0c18'),
+  models: () => import('./page-models.js?v=0.9.0-bc6d6619'),
   reviews: evidence,
   knowledge: evidence,
   ask: evidence,
-  studies: () => import('./page-studies.js?v=0.9.0-867e0c18'),
+  studies: () => import('./page-studies.js?v=0.9.0-bc6d6619'),
 };
 /** @type {Record<string, import('./types.d.ts').Page>} */
 const pages = {};

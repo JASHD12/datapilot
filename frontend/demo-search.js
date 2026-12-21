@@ -1,9 +1,9 @@
 /** Show every stage of the evidence search for one question: ranks, scores and the threshold decision. */
-import {copyLink, number} from './analyst-ui.js?v=0.9.0-867e0c18';
-import {readJSON} from './api-client.js?v=0.9.0-867e0c18';
-import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.9.0-867e0c18';
-import {shareLink} from './live.js?v=0.9.0-867e0c18';
-import {$, esc, nearest} from './ui.js?v=0.9.0-867e0c18';
+import {copyLink, number} from './analyst-ui.js?v=0.9.0-bc6d6619';
+import {readJSON} from './api-client.js?v=0.9.0-bc6d6619';
+import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.9.0-bc6d6619';
+import {shareLink} from './live.js?v=0.9.0-bc6d6619';
+import {$, esc, nearest} from './ui.js?v=0.9.0-bc6d6619';
 
 /** The prepared questions come from the recorded study. The label says what the study expects. */
 const labels = ['Found', 'Rightly rejected', 'Missed: the reviews hold an answer', 'Wrongly accepted'];

@@ -4,6 +4,14 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Typed API (G11): `/v1/analyst/ask`, `/ready`, `/v1/evaluations/latest`, `/v1/traces/{trace_id}` and `POST /v1/feedback` describe every field of their responses in the API documentation. The bytes on the wire do not change; a test checks that the saved and live answers contain nothing the schema leaves out.
+- "Use this from your code" under each answer: the same request as curl, Python and JavaScript, with nothing to install. `scripts/check_snippets.mjs` runs them, also with quotes, `$` and backslashes in the question; CI repeats it against the container.
+- MCP endpoint (G12): `/mcp` offers the six study tools, order scoring and SQL over the study tables to AI clients, read-only, with the slots and limits of the API. `DATAPILOT_MCP` is off in the code and on in the image ([ADR 6](docs/adr/0006-read-only-mcp-endpoint.md)). The page "Connect your tools" shows one real exchange. New dependency: `mcp`, which adds 12 packages to the lock file and changes no other.
+
+### Changed
+- The software path of the first screen starts with a tool call over MCP instead of the status page.
+
 ## [0.9.0] · Live demos
 
 ### Added

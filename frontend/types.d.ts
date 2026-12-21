@@ -57,7 +57,7 @@ export interface Answer {
   answer: string;
   reason?: string;
   facts: Fact[];
-  citations: {source?: string; text?: string}[];
+  citations: {id?: string; title?: string; source?: string; text?: string}[];
   tools: ToolTrace[];
   plan?: Plan;
   decision?: {stage: string; code: string};

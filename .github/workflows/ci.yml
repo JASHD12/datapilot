@@ -97,6 +97,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:browser
+      - run: node scripts/check_snippets.mjs
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -129,5 +130,6 @@ jobs:
         run: |
           docker run -d --name analyst -p 127.0.0.1:7860:7860 datapilot:ci
           python scripts/smoke_release.py --url http://127.0.0.1:7860 --manifest artifacts/space/release-manifest.json --wait 180
+          node scripts/check_snippets.mjs --url http://127.0.0.1:7860
       - if: failure()
         run: docker logs analyst || true

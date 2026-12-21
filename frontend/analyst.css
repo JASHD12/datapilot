@@ -758,3 +758,10 @@ main {padding:28px var(--gutter) 40px;max-width:1512px}
     word-break: normal;
   }
 }
+.dp-code {flex-basis:100%;min-width:0}
+.dp-code>summary {cursor:pointer;color:var(--blue-dark);font-weight:600}
+.dp-snippet {margin:12px 0;min-width:0}
+.dp-snippet pre {margin:6px 0 0;padding:14px;background:#142244;color:#e3edff;border-radius:9px;font:12px/1.6 var(--mono);overflow:auto;max-height:340px}
+.dp-snippet .dp-row {align-items:baseline}
+.dp-demo h3 {font-size:15px;margin:20px 0 8px}
+.dp-tools :is(th,td) {white-space:normal}

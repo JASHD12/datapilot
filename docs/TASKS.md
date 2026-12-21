@@ -35,8 +35,8 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G8 | SQL sandbox | Done | – |
 | G9 | Retrieval inspector | Done | – |
 | G10 | Closest supported questions after a refusal | Done | – |
-| G11 | Typed API and snippets (B10) | Open | – |
-| G12 | MCP endpoint (B10) | Open | – |
+| G11 | Typed API and snippets (B10) | Done | – |
+| G12 | MCP endpoint (B10) | Done | – |
 | G13 | Live model answers | Blocked | H9 |
 | G14 | Planner error explorer | Open | – |
 | G15 | Capacity test (E3) | Open | – |

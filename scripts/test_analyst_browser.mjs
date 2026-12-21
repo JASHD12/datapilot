@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {plannerNotice} from '../frontend/analyst-examples.js';
 import {answerMarkup, decisionMarkup, suggestionMarkup, timelineMarkup} from '../frontend/analyst-answer.js';
 import {caseRow, summarize} from '../frontend/demo-break.js';
+import {exchangeMarkup} from '../frontend/demo-connect.js';
 import {searchMarkup} from '../frontend/demo-search.js';
 import {resultMarkup} from '../frontend/demo-tables.js';
 import {analystOrigin, readJSON, validAnswer} from '../frontend/api-client.js';
@@ -322,6 +323,14 @@ const deploys = ['{"at":"2026-12-20T18:13:23+00:00","sha":"' + 'e'.repeat(40) + 
   const refused = resultMarkup({status:'rejected', stage:'guard', reason:text, ms:1});
   assert.match(refused, /Refused by the guard/);
   assert.doesNotMatch(rows + refused, /<img/);
+  const exchanges = json('demo-records.json').connect.exchanges;
+  assert.match(exchangeMarkup(exchanges), /query_tables[\s\S]*6 with shortest promise/);
+  const altered = structuredClone(exchanges);
+  altered[0].response.result.tools[0].description = altered[1].response.result.structuredContent.answer = text;
+  assert.doesNotMatch(exchangeMarkup(altered), /<img/);
+  const code = answerMarkup({question:text, response:{...sampleAnswer, status:'refused'}});
+  assert.match(code, /Use this from your code[\s\S]*hf\.space\/v1\/analyst\/ask/);
+  assert.doesNotMatch(code, /<img/);
   const search = json('demo-records.json').search.results;
   assert.deepEqual(search.map(item => item.result.accepted), [true, false, false, true]);
   assert.match(searchMarkup(search[0].result), /Accepted[\s\S]*from fused/);
@@ -360,6 +369,7 @@ if (process.argv.includes('--browser')) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    const mcp = [];
     let live = false, demo = false, requests = 0, readyCalls = 0;
     const bodies = [], feedback = [];
     const liveAnswer = {...sampleAnswer, request_id:'fixture-0001', trace_id:'a'.repeat(32), route:'rules',
@@ -394,6 +404,11 @@ if (process.argv.includes('--browser')) {
         if (url.pathname === '/v1/analyst/sql') {
           bodies.push(JSON.parse(route.request().postData()));
           return respond({json:{status:'ok', sql:'SELECT 7 AS n', tables:['sample_v1'], columns:['n'], rows:[{n:7}], chart:null, ms:2}});
+        }
+        if (url.pathname === '/mcp') {
+          const sent = JSON.parse(route.request().postData());
+          mcp.push(sent.method);
+          return respond({json:json('demo-records.json').connect.exchanges.find(({request}) => request.id === sent.id).response});
         }
         if (url.pathname === '/v1/analyst/ask') {
           requests++;
@@ -435,7 +450,7 @@ if (process.argv.includes('--browser')) {
     await page.setViewportSize({width:1366,height:900});
     // Each role path reaches a result in two clicks. The address keeps the open card.
     const results = {ai:'#dp-attacks [data-status=refused]', ml:'[data-policy=promise] strong:text-is("7 / 11")',
-      data:'#dp-sql-result td:text-is("6")', software:'.dp-status-grid'};
+      data:'#dp-sql-result td:text-is("6")', software:'.dp-tools'};
     for (const [role, result] of Object.entries(results)) {
       await page.goto(site.href + '#analyst');
       await page.locator(`[data-role=${role}]`).click();
@@ -619,6 +634,13 @@ if (process.argv.includes('--browser')) {
     assert.match(await page.locator('#dp-miss').innerText(), /Answered/);
     assert.equal(await page.evaluate(() => window.__xss), undefined);
     demo = false;
+    // The MCP demo sends exactly two messages, and only after a click.
+    await page.goto(site.href + '#demos?demo=connect');
+    await page.locator('.dp-tools').waitFor();
+    assert.deepEqual(mcp, []);
+    await page.locator('[data-run]').click();
+    await page.locator('.dp-demo-state').filter({hasText:/Two requests answered in \d+ ms\.\s*Live/}).waitFor();
+    assert.deepEqual(mcp, ['tools/list', 'tools/call']);
     // The search inspector: four recorded study questions.
     await page.goto(site.href + '#demos?demo=search');
     await page.locator('.dp-guard').filter({hasText:'Accepted'}).waitFor();

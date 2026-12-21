@@ -26,6 +26,8 @@ flowchart LR
     Graph -.->|only if rules stop and budget allows| LLM[Model API, JSON action]
     Graph --> Tools[6 fixed tools, DuckDB]
     Graph --> Guard[sql_guard → 7 aggregate marts]
+    Limit --> Mcp[MCP endpoint: 8 read-only tools, same slots]
+    Mcp --> Sandbox
     Limit --> Sandbox[Visitor SQL: sql_guard → own DuckDB, 6 published tables, 1 slot, 1 s]
     Space --> Ops[/metrics, /v1/ops/summary, /v1/traces/id/]
     Actions[GitHub Actions] -->|15 min| Space
@@ -49,6 +51,7 @@ Two worker slots, each request CPU-bound for roughly 50–200 ms on the rules pa
 | Space asleep or restarting | Saved replay, "waking" progress, question sent once when ready | `waitForReady` backoff in `frontend/live.js` |
 | Burst beyond two workers | Request waits up to 5 s, then 503 | Admission queue in `analyst/api.py` |
 | Visitor over the limit | 429 | slowapi with per-visitor key |
+| An AI client calls many tools | The analyst queue, then a "busy" tool error; 429 above the visitor limit | `analyst/mcp_server.py`, [ADR 6](adr/0006-read-only-mcp-endpoint.md) |
 | Slow or hostile visitor SQL | A refusal with its reason, or 503 when another query holds the slot; questions are not affected | `analyst/sandbox.py`, [ADR 5](adr/0005-visitor-sql-over-published-tables.md) |
 | Model API slow or down | Rule outcome (refuse or clarify), `decision = {stage: budget, code: provider_unavailable}` | Timeout, one retry, breaker opens after 5 failures |
 | Daily model budget spent | Rule outcome, `decision = {stage: budget, code: daily_cap}` | Process-local daily caps |

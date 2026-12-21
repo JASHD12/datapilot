@@ -35,7 +35,9 @@
 !frontend/demo-break.js
 !frontend/demo-parts.js
 !frontend/demo-records.json
+!frontend/demo-connect.js
 !frontend/demo-search.js
+!frontend/snippets.js
 !frontend/demo-tables.js
 !frontend/demos.js
 !frontend/evidence-report.js
@@ -103,6 +105,8 @@
 !src/datapilot/analyst/retrieval.py
 !src/datapilot/analyst/router.py
 !src/datapilot/analyst/sandbox.py
+!src/datapilot/analyst/mcp_server.py
+!src/datapilot/analyst/responses.py
 !src/datapilot/analyst/suggestions.py
 !src/datapilot/analyst/tools.py
 !src/datapilot/data.py

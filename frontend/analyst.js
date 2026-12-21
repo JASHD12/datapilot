@@ -1,14 +1,15 @@
 /** The analyst page. */
-import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.9.0-867e0c18';
-import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.9.0-867e0c18';
-import {copyLink, glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.9.0-867e0c18';
-import {outcome, readJSON, validAnswer} from './api-client.js?v=0.9.0-867e0c18';
-import {shareLink, waitForReady} from './live.js?v=0.9.0-867e0c18';
-import {drawQueue, emptyQueue} from './queue-panel.js?v=0.9.0-867e0c18';
-import {reviewQueue} from './review-queue.js?v=0.9.0-867e0c18';
-import {mountScorer} from './scorer.js?v=0.9.0-867e0c18';
-import {startTour} from './tour.js?v=0.9.0-867e0c18';
-import {esc, nearest} from './ui.js?v=0.9.0-867e0c18';
+import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.9.0-bc6d6619';
+import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.9.0-bc6d6619';
+import {copyLink, glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.9.0-bc6d6619';
+import {outcome, readJSON, validAnswer} from './api-client.js?v=0.9.0-bc6d6619';
+import {shareLink, waitForReady} from './live.js?v=0.9.0-bc6d6619';
+import {copyCode, PUBLIC_API} from './snippets.js?v=0.9.0-bc6d6619';
+import {drawQueue, emptyQueue} from './queue-panel.js?v=0.9.0-bc6d6619';
+import {reviewQueue} from './review-queue.js?v=0.9.0-bc6d6619';
+import {mountScorer} from './scorer.js?v=0.9.0-bc6d6619';
+import {startTour} from './tour.js?v=0.9.0-bc6d6619';
+import {esc, nearest} from './ui.js?v=0.9.0-bc6d6619';
 
 /**
  * Draw the question form, the answer, the review simulator and the order scorer.
@@ -118,6 +119,7 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
     const article = result.querySelector('.dp-answer');
     if (!article) return;
     updatePin();
+    article.addEventListener('click', copyCode);
     article.querySelector('.dp-path').addEventListener('click', event => {
       const current = nearest(event, '[data-step]');
       if (!current) return;
@@ -249,7 +251,9 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
   };
 
   function showAnswer(item, isReplay, syncCapacity = !isReplay) {
-    saved.answer = {question: item.question, response: item.response, replay: isReplay};
+    const request = item.request || {question: item.question, ...(item.language && {language: item.language})};
+    const url = (base || PUBLIC_API) + '/v1/analyst/ask';
+    saved.answer = {question: item.question, response: item.response, replay: isReplay, request, url};
     result.innerHTML = answerMarkup(saved.answer);
     result.removeAttribute('aria-busy');
     wireAnswer(item, isReplay);
@@ -353,12 +357,13 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
     const slowNotice = setTimeout(() => {
       if (!signal.aborted) service.textContent = 'Waiting for the API. A sleeping service can take a moment to start.';
     }, 3500);
+    const request = {
+      question,
+      ...(language && {language}),
+      ...(previousPlan && {context: {previous_plan: previousPlan}}),
+    };
     try {
-      const response = await readJSON(base + '/v1/analyst/ask', {
-        signal,
-        timeout: 30000,
-        body: {question, ...(language && {language}), ...(previousPlan && {context: {previous_plan: previousPlan}})},
-      });
+      const response = await readJSON(base + '/v1/analyst/ask', {signal, timeout: 30000, body: request});
       if (signal.aborted) return;
       if (!validAnswer(response)) throw new Error('The API returned an incomplete answer.');
       const unavailable = response.status === 'unavailable';
@@ -367,7 +372,7 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
         ? (response.reason === 'timeout' ? 'The live analysis timed out.' : 'Live analysis unavailable.') +
           ' Retry or select a saved answer.'
         : 'Live API · ' + response.model_version;
-      showAnswer({question, response}, false);
+      showAnswer({question, response, request}, false);
       announce(`${outcome[response.status]}. ${response.answer}`);
     } catch (error) {
       if (signal.aborted) return;

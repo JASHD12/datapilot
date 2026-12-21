@@ -27,6 +27,7 @@ from .llm import LLMSettings
 from .observability import RecentRequests, TraceStore, counter_values, histogram_quantiles, trace_record
 from .planner import RULES_VERSION, Plan
 from .prompts import PROMPT_VERSION, prompt_digest
+from .responses import Answer, Evaluation, FeedbackOut, Message, Trace
 from .router import HybridRouter
 from .sandbox import MAX_CHARS, TABLES, SqlSandbox
 from .suggestions import Suggester, may_suggest
@@ -214,7 +215,7 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
 
     @app.get("/v1/analyst/version", tags=["analyst"])
     def version() -> dict:
-        return {**analyst.version(), "sql_sandbox": settings.sql_sandbox}
+        return {**analyst.version(), "sql_sandbox": settings.sql_sandbox, "mcp": settings.mcp}
 
     install_sandbox(app, settings, limiter)
 
@@ -223,14 +224,16 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
         """Aggregate tables that guarded SQL may read, with definitions and build provenance."""
         return analyst.study.marts.schema_card()
 
-    @app.get("/v1/evaluations/latest", tags=["analyst"])
+    @app.get("/v1/evaluations/latest", tags=["analyst"], response_model=Evaluation)
     def evaluation() -> JSONResponse:
         report = frontend / "analyst-evaluation.json"
         if not report.is_file():
             return JSONResponse({"detail": "No evaluation published."}, status_code=503)
         return JSONResponse(json.loads(report.read_text()))
 
-    @app.get("/v1/traces/{trace_id}", tags=["operations"])
+    @app.get(
+        "/v1/traces/{trace_id}", tags=["operations"], response_model=Trace, responses={404: {"model": Message}}
+    )
     def trace(trace_id: str) -> JSONResponse:
         record = traces.get(trace_id) if len(trace_id) == 32 and trace_id.isalnum() else None
         if record is None:
@@ -241,7 +244,7 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
     def feedback_notice() -> dict:
         return store.describe()
 
-    @app.post("/v1/feedback", tags=["analyst"])
+    @app.post("/v1/feedback", tags=["analyst"], response_model=FeedbackOut, responses={404: {"model": Message}})
     @limiter.limit(settings.analyst_rate_limit)
     def feedback(request: Request, body: FeedbackIn) -> JSONResponse:
         meta = recent.claim(body.request_id)
@@ -289,7 +292,16 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
         except Exception:
             return JSONResponse({"detail": "The search failed."}, status_code=503, headers={"Retry-After": "5"})
 
-    @app.post("/v1/analyst/ask", tags=["analyst"])
+    @app.post(
+        "/v1/analyst/ask",
+        tags=["analyst"],
+        response_model=Answer,
+        responses={
+            429: {"model": Message, "description": "Too many requests from this visitor"},
+            503: {"model": Answer, "description": "No free slot. Retry after the time in Retry-After"},
+            504: {"model": Answer, "description": "The question took longer than 30 seconds"},
+        },
+    )
     @limiter.limit(settings.analyst_rate_limit)
     async def ask(request: Request, body: Question) -> JSONResponse:
         request_id = request.state.request_id
@@ -394,10 +406,12 @@ def install_sandbox(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
 
 def create_public_app() -> FastAPI:
     from ..serving.app import install_serving
+    from .mcp_server import install_mcp, mcp_lifespan
 
     app = FastAPI(
         title="DataPilot operations analyst",
         version=__version__,
+        lifespan=mcp_lifespan,
         description="""[Open the delivery simulator](/#analyst) · [Explore evaluations](/#evaluations) · [Service status](/#status)
 
 ### Try a review decision
@@ -413,7 +427,9 @@ Try **What is the refund policy?** to see a refusal outside the historical datas
 Use public examples only and keep personal information out of questions.
 """,
     )
-    install_serving(app)
+    settings = install_serving(app).settings
+    if settings.mcp:
+        install_mcp(app, settings)
     # Outermost. Starlette leaves fonts, images and event streams as they are.
     app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
     app.mount("/", StaticFiles(directory=frontend_dir(), html=True), name="frontend")

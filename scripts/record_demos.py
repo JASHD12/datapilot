@@ -25,7 +25,7 @@ VOLATILE = {"ms", "recorded_at"}
 
 
 def javascript(module: str, name: str) -> Any:
-    """Read exported data from a frontend module without imports."""
+    """Read exported data from a frontend module."""
     code = "import(process.argv[1]).then(m => console.log(JSON.stringify(m[process.argv[2]])))"
     command = ["node", "-e", code, (FRONTEND / module).as_uri(), name]
     return json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
@@ -60,6 +60,24 @@ def record_tables() -> dict:
     sandbox = SqlSandbox(Study(FRONTEND).frames(TABLES))
     queries = [sql for name in ("QUERIES", "HOSTILE") for _, sql in javascript("sql-examples.js", name)]
     return {"tables": sandbox.schema(), "results": [{"query": sql, "result": sandbox.run(sql)} for sql in queries]}
+
+
+def record_connect() -> dict:
+    """The two MCP messages the page sends, answered by the public app with both switches on."""
+    import tempfile
+    from unittest.mock import patch
+
+    from fastapi.testclient import TestClient
+
+    from datapilot.analyst.api import create_public_app
+
+    requests = javascript("demo-connect.js", "REQUESTS")
+    env = {"DATAPILOT_MCP": "1", "DATAPILOT_SQL_SANDBOX": "1", "DATAPILOT_LOG_PREDICTIONS": "0"}
+    with tempfile.TemporaryDirectory() as state, patch.dict(os.environ, {**env, "DATAPILOT_STATE_DIR": state}):
+        os.environ.pop("DATAPILOT_RETRIEVAL_DIR", None)  # Neither message uses the search.
+        os.environ.pop("DATAPILOT_PROXY_HOPS", None)
+        with TestClient(create_public_app(), base_url="http://127.0.0.1") as client:
+            return {"exchanges": [{"request": r, "response": client.post("/mcp", json=r).json()} for r in requests]}
 
 
 SEARCHES = [
@@ -107,6 +125,7 @@ def search_sources() -> dict:
 RECORDERS: dict[str, Callable[[], dict | None]] = {
     "break": record_break,
     "tables": record_tables,
+    "connect": record_connect,
     "search": record_search,
 }
 
