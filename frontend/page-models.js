@@ -1,10 +1,10 @@
 /** Workbench page: recorded model comparisons, sample training and one prediction. */
-import {runSampleComparison} from './sample-training.js?v=0.8.0-f70b733e';
-import {mutate} from './workspace.js?v=0.8.0-f70b733e';
-import {post} from './api-client.js?v=0.8.0-f70b733e';
-import {bars, benchmarkFinding, modelTable} from './charts.js?v=0.8.0-f70b733e';
-import {linearPredict} from './review-queue.js?v=0.8.0-f70b733e';
-import {render, results, source, state, strip} from './state.js?v=0.8.0-f70b733e';
+import {runSampleComparison} from './sample-training.js?v=0.8.0-22389b92';
+import {mutate} from './workspace.js?v=0.8.0-22389b92';
+import {post} from './api-client.js?v=0.8.0-22389b92';
+import {bars, benchmarkFinding, modelTable} from './charts.js?v=0.8.0-22389b92';
+import {linearPredict} from './review-queue.js?v=0.8.0-22389b92';
+import {render, results, source, state, strip} from './state.js?v=0.8.0-22389b92';
 import {
   button,
   details,
@@ -17,7 +17,7 @@ import {
   panel,
   revealResult,
   toast,
-} from './ui.js?v=0.8.0-f70b733e';
+} from './ui.js?v=0.8.0-22389b92';
 
 function taskResult(result) {
   if (!result) return '';

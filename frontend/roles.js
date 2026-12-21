@@ -82,8 +82,12 @@ export const pathsByRole = {
     title: 'Data science',
     front: {
       name: 'Data',
-      action: 'change the budget',
-      demo: {text: 'Review 20 orders', note: 'See how few late orders each comparison rests on.', run: 'budget'},
+      action: 'query the tables',
+      demo: {
+        text: 'Run a query',
+        note: 'Count the late orders in each list yourself, then write your own SQL.',
+        run: 'tables',
+      },
       read: [
         ['docs/EXPERIMENT_DESIGN.md', 'Experiment design'],
         ['scripts/power_analysis.py', 'Power analysis'],

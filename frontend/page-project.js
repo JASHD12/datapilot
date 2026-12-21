@@ -1,8 +1,8 @@
 /** About this project. */
-import {pathsByRole} from './roles.js?v=0.8.0-f70b733e';
-import {datasetUrl, repoButton} from './state.js?v=0.8.0-f70b733e';
-import {esc, heading, icon, revealResult, studyDoc} from './ui.js?v=0.8.0-f70b733e';
-import {options, viewChoice} from './views.js?v=0.8.0-f70b733e';
+import {pathsByRole} from './roles.js?v=0.8.0-22389b92';
+import {datasetUrl, repoButton} from './state.js?v=0.8.0-22389b92';
+import {esc, heading, icon, revealResult, studyDoc} from './ui.js?v=0.8.0-22389b92';
+import {options, viewChoice} from './views.js?v=0.8.0-22389b92';
 
 function project() {
   const selected = viewChoice('view', Object.keys(pathsByRole));

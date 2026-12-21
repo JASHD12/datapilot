@@ -23,3 +23,11 @@ def test_only_times_and_dates_may_differ():
     assert demos.stable({"recorded_at": "x", "rows": [{"ms": 1, "status": "refused"}]}) == {
         "rows": [{"status": "refused"}]
     }
+
+
+def test_prepared_queries_run_and_hostile_ones_do_not():
+    record = json.loads(demos.RECORDS.read_text())["tables"]
+    outcomes = [item["result"]["status"] for item in record["results"]]
+    assert outcomes == ["ok"] * 6 + ["rejected"] * 10
+    first = record["results"][0]["result"]["rows"]
+    assert first == [{"shortest_promise": 6, "logistic_model": 1, "highest_freight": 1}]

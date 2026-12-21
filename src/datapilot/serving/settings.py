@@ -37,6 +37,9 @@ class ServingSettings:
     # Trusted reverse proxies in front of the app. 0 keys rate limits by socket peer.
     proxy_hops: int = 0
     analyst_rate_limit: str = "60/minute"
+    # Visitor-written SQL over the published study tables. The public image turns it on.
+    sql_sandbox: bool = False
+    sql_rate_limit: str = "10/minute"
 
     @classmethod
     def from_env(cls, state_dir: Path | None = None) -> ServingSettings:
@@ -60,6 +63,8 @@ class ServingSettings:
             else None,
             proxy_hops=_bounded_int(env.get("DATAPILOT_PROXY_HOPS", "0"), "DATAPILOT_PROXY_HOPS", 0, 5),
             analyst_rate_limit=env.get("DATAPILOT_ANALYST_RATE_LIMIT") or env.get("DATAPILOT_RATE_LIMIT", "60/minute"),
+            sql_sandbox=env.get("DATAPILOT_SQL_SANDBOX", "0") == "1",
+            sql_rate_limit=env.get("DATAPILOT_SQL_RATE_LIMIT") or "10/minute",
         )
 
 

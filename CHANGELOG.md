@@ -9,6 +9,8 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - Break-it run (G6): eight hostile or unclear requests, and the visitor's own, sent one after another, with the outcome, the deciding stage, the tools that ran and the time. It also shows a request that still gets an answer although the test set expects a refusal.
 - Simulator with uncertainty (G7): the three rankings at every budget next to the exact 95 % range of a random list, the chance that a random list finds as many late orders, reviews per late order, and the exact paired test between two chosen lists. The chart has a table, and a link opens the same view.
 
+- SQL sandbox (G8): `POST /v1/analyst/sql` runs one visitor-written `SELECT` over the six study tables that already ship with the site, in a locked database and a slot of its own, with 10 requests a minute for each visitor. The page has six example queries, ten that must be refused, and shows what the guard decided. The switch `DATAPILOT_SQL_SANDBOX` is off in the code and on in the image ([ADR 5](docs/adr/0005-visitor-sql-over-published-tables.md)). The release smoke test runs one accepted and one refused query.
+
 ### Changed
 - The three rankings have colours that stay apart with a colour vision deficiency, in both themes.
 

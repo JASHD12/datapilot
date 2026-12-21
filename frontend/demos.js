@@ -1,11 +1,12 @@
 /** The live demos. Each one is a module that loads when it is opened. Nothing runs until a visitor starts it. */
-import {publicData, showConnection} from './analyst-ui.js?v=0.8.0-f70b733e';
-import {readJSON} from './api-client.js?v=0.8.0-f70b733e';
-import {esc} from './ui.js?v=0.8.0-f70b733e';
+import {publicData, showConnection} from './analyst-ui.js?v=0.8.0-22389b92';
+import {readJSON} from './api-client.js?v=0.8.0-22389b92';
+import {esc} from './ui.js?v=0.8.0-22389b92';
 
 /** @type {Record<string, {name: string, load: () => Promise<{mount: (root: HTMLElement, context: any) => void}>}>} */
 const demos = {
-  break: {name: 'Try to break it', load: () => import('./demo-break.js?v=0.8.0-f70b733e')},
+  break: {name: 'Try to break it', load: () => import('./demo-break.js?v=0.8.0-22389b92')},
+  tables: {name: 'Query the tables', load: () => import('./demo-tables.js?v=0.8.0-22389b92')},
 };
 
 /**
@@ -29,12 +30,28 @@ export function mount(root, context) {
   /** @type {HTMLElement} */
   const card = root.querySelector('.dp-demo');
   showConnection(indicator, base ? 'Recorded results' : 'Static replay', true);
+  const info = base
+    ? readJSON(base + '/v1/analyst/version', {signal, timeout: 8000}).catch(() => null)
+    : Promise.resolve(null);
   Promise.all([demos[open].load(), readJSON('./demo-records.json', {signal}).catch(() => ({}))])
     .then(([demo, records]) => {
       if (signal.aborted) return;
       card.innerHTML = '';
       demo.mount(card, {...context, record: records[open]});
       card.removeAttribute('aria-busy');
+      return info;
+    })
+    .then(version => {
+      if (signal.aborted || !version?.version) return;
+      showConnection(indicator, `API connected · v${version.version}`);
+      if (version.sql_sandbox !== false) return;
+      // The server decides whether visitor SQL runs at all.
+      root.querySelector('[data-tab=tables]').remove();
+      if (open === 'tables') {
+        card.querySelector('[data-run]').setAttribute('disabled', '');
+        card.querySelector('[role=status]').textContent =
+          'Visitor SQL is switched off on this server. Recorded results stay.';
+      }
     })
     .catch(() => {
       if (signal.aborted) return;

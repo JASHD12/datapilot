@@ -1,8 +1,8 @@
 /** The curves of the review simulator: each list at every budget, next to what a random list finds. */
-import {copyLink, number} from './analyst-ui.js?v=0.8.0-f70b733e';
-import {shareLink} from './live.js?v=0.8.0-f70b733e';
-import {chanceAtLeast, randomBand, randomChances} from './review-queue.js?v=0.8.0-f70b733e';
-import {$, $$, esc} from './ui.js?v=0.8.0-f70b733e';
+import {copyLink, number} from './analyst-ui.js?v=0.8.0-22389b92';
+import {shareLink} from './live.js?v=0.8.0-22389b92';
+import {chanceAtLeast, randomBand, randomChances} from './review-queue.js?v=0.8.0-22389b92';
+import {$, $$, esc} from './ui.js?v=0.8.0-22389b92';
 
 const names = {promise: 'Shortest promise', model: 'Logistic model', freight: 'Highest freight'};
 const lists = Object.keys(names);

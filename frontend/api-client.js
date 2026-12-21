@@ -62,7 +62,7 @@ export async function readJSON(url, {signal, timeout = 10000, body} = {}) {
     });
     if (response.status === 429) throw new Error('The request limit was reached. Please try again later.');
     if (response.status === 422 || response.status === 400)
-      throw new Error('Check the question and its length, then try again.');
+      throw new Error('Check the text and its length, then try again.');
     if ([503, 504].includes(response.status) && response.headers.get('content-type')?.includes('application/json')) {
       const problem = await response.json();
       if (problem?.status === 'unavailable' && validAnswer(problem)) return problem;

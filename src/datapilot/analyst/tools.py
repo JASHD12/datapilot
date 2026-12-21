@@ -6,6 +6,7 @@ import hashlib
 import json
 import threading
 import time
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -162,6 +163,10 @@ class Study:
             result = con.execute(sql, params)
             columns = [c[0] for c in result.description]
             return [dict(zip(columns, row, strict=True)) for row in result.fetchall()]
+
+    def frames(self, names: Iterable[str]) -> dict[str, pd.DataFrame]:
+        with self.db.cursor() as con:
+            return {name: con.execute(f"SELECT * FROM {name}").df() for name in names}
 
     def guarded_query(self, sql: str, timeout: float = 2.0, max_rows: int = 200) -> dict:
         """Run model-written SQL only after static validation, on mart tables only."""

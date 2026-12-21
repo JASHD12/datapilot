@@ -73,6 +73,12 @@ def check_release(fetch, manifest: dict) -> dict:
         or tools[0].get("arguments", {}).get("method") != manifest["retrieval"]
     ):
         raise ValueError("The live evidence search did not return a citation using the expected retriever.")
+    # A manifest without the module belongs to a release from before the sandbox, for example in a rollback.
+    if "src/datapilot/analyst/sandbox.py" in manifest.get("files", {}) and version["sql_sandbox"]:
+        good = fetch("/v1/analyst/sql", {"sql": "SELECT sum(late) AS late FROM sample_v1"})
+        bad = fetch("/v1/analyst/sql", {"sql": "SELECT * FROM read_csv('/etc/passwd')"})
+        if good.get("rows") != [{"late": 11}] or bad.get("status") != "rejected":
+            raise ValueError("The SQL sandbox did not run a valid query or refuse an invalid one.")
     if not fetch("/v1/evaluations/latest").get("results"):
         raise ValueError("The public evaluation is missing.")
     return {
@@ -104,7 +110,13 @@ def main() -> None:
     deadline = time.monotonic() + args.wait
     while True:
         try:
-            print(json.dumps(check_release(fetch, manifest)))
+            result = check_release(fetch, manifest)
+            if args.url.startswith("http://127.0.0.1"):  # A public host may change the encoding on the way.
+                script = Request(args.url.rstrip("/") + "/app.js", headers={"Accept-Encoding": "gzip"})
+                with urlopen(script, timeout=30) as response:
+                    if response.headers.get("Content-Encoding") != "gzip":
+                        raise ValueError("Scripts are not compressed.")
+            print(json.dumps(result))
             return
         except (URLError, OSError, ValueError, KeyError) as error:
             if time.monotonic() >= deadline:

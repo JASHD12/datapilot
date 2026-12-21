@@ -28,6 +28,7 @@ from .observability import RecentRequests, TraceStore, counter_values, histogram
 from .planner import RULES_VERSION, Plan
 from .prompts import PROMPT_VERSION, prompt_digest
 from .router import HybridRouter
+from .sandbox import MAX_CHARS, TABLES, SqlSandbox
 from .tools import Study
 
 EXAMPLES = [
@@ -61,6 +62,11 @@ class Question(BaseModel):
     question: str = Field(min_length=2, max_length=512, examples=[EXAMPLES[0]["question"]])
     language: Literal["en", "pt", "de", "hi"] = "en"
     context: Context | None = None
+
+
+class Sql(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    sql: str = Field(min_length=1, max_length=MAX_CHARS, examples=["SELECT late, count(*) AS orders FROM sample_v1 GROUP BY late"])
 
 
 def frontend_dir() -> Path:
@@ -189,7 +195,9 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
 
     @app.get("/v1/analyst/version", tags=["analyst"])
     def version() -> dict:
-        return analyst.version()
+        return {**analyst.version(), "sql_sandbox": settings.sql_sandbox}
+
+    install_sandbox(app, settings, limiter)
 
     @app.get("/v1/analyst/schema", tags=["analyst"])
     def schema() -> dict:
@@ -304,6 +312,46 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
                 "model_version": result.get("model_version"),
             },
         )
+        return JSONResponse(result)
+
+
+def install_sandbox(app: FastAPI, settings: ServingSettings, limiter: Limiter) -> None:
+    """Add POST /v1/analyst/sql. Without the switch the route answers 404 and is not documented."""
+    sandbox = SqlSandbox(app.state.analyst.study.frames(TABLES)) if settings.sql_sandbox else None
+    app.state.sandbox = sandbox
+    outcomes = Counter(
+        "datapilot_sql_sandbox",
+        "Visitor SQL by outcome. Counts only, never text.",
+        ["outcome"],
+        registry=app.state.serving.metrics.registry,
+    )
+
+    @app.post("/v1/analyst/sql", tags=["analyst"], include_in_schema=settings.sql_sandbox)
+    @limiter.limit(settings.sql_rate_limit)
+    async def sql(request: Request, body: Sql) -> JSONResponse:
+        """Run one SELECT over the six published study tables. Allowed: 3 table references, 200 rows, 1 second."""
+        if sandbox is None:
+            return JSONResponse({"detail": "The SQL sandbox is off."}, status_code=404)
+
+        def unavailable(reason: str) -> JSONResponse:
+            outcomes.labels(reason).inc()
+            detail = "Another query is running. Try again in a moment."
+            return JSONResponse({"detail": detail}, status_code=503, headers={"Retry-After": "2"})
+
+        if not await sandbox.admit():
+            return unavailable("busy")
+        try:
+            future = sandbox.pool.submit(sandbox.run, body.sql)
+        except RuntimeError:
+            sandbox.slot.release()
+            return unavailable("offline")
+        # The worker owns the slot until it ends, even after a disconnect.
+        future.add_done_callback(lambda _: sandbox.slot.release())
+        try:
+            result = await asyncio.wait_for(asyncio.wrap_future(future), timeout=10)
+        except Exception:
+            return unavailable("error")
+        outcomes.labels(result["status"]).inc()
         return JSONResponse(result)
 
 

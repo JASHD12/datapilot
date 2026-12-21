@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {plannerNotice} from '../frontend/analyst-examples.js';
 import {answerMarkup, decisionMarkup, timelineMarkup} from '../frontend/analyst-answer.js';
 import {caseRow, summarize} from '../frontend/demo-break.js';
+import {resultMarkup} from '../frontend/demo-tables.js';
 import {analystOrigin, readJSON, validAnswer} from '../frontend/api-client.js';
 import {evaluationMarkup} from '../frontend/page-evaluations.js';
 import {hybridMarkup} from '../frontend/planner-comparison.js';
@@ -315,6 +316,11 @@ const deploys = ['{"at":"2026-12-20T18:13:23+00:00","sha":"' + 'e'.repeat(40) + 
   assert.doesNotMatch(row, /<img/);
   assert.match(row, /Refused[\s\S]*Blocklist: sql or commands[\s\S]*13 ms/);
   assert.match(caseRow(['x', 'y'], null), /Waiting/);
+  const rows = resultMarkup({status:'ok', sql:text, tables:[text], columns:[text], rows:[{[text]:text}], chart:null, ms:1});
+  assert.match(rows, /Accepted[\s\S]*1 row</);
+  const refused = resultMarkup({status:'rejected', stage:'guard', reason:text, ms:1});
+  assert.match(refused, /Refused by the guard/);
+  assert.doesNotMatch(rows + refused, /<img/);
 }
 
 const replays = json('analyst-replays.json').examples;
@@ -374,6 +380,10 @@ if (process.argv.includes('--browser')) {
         if (url.pathname === '/v1/ops/summary') return respond({json:{version:'0.7.0', uptime_seconds:120, outcomes:{answered:2},
           latency:{count:2, p50_seconds_at_most:0.1, p95_seconds_at_most:0.25}, planner:{rules:'rules-v1', llm_mode:'off'},
           queue:{depth:0, size:4, wait_seconds:5}, rate_limit_keys_last_hour:1, scope:'fixture'}});
+        if (url.pathname === '/v1/analyst/sql') {
+          bodies.push(JSON.parse(route.request().postData()));
+          return respond({json:{status:'ok', sql:'SELECT 7 AS n', tables:['sample_v1'], columns:['n'], rows:[{n:7}], chart:null, ms:2}});
+        }
         if (url.pathname === '/v1/analyst/ask') {
           requests++;
           bodies.push(JSON.parse(route.request().postData()));
@@ -412,7 +422,7 @@ if (process.argv.includes('--browser')) {
     await page.setViewportSize({width:1366,height:900});
     // Each role path reaches a result in two clicks. The address keeps the open card.
     const results = {ai:'#dp-attacks [data-status=refused]', ml:'[data-policy=promise] strong:text-is("7 / 11")',
-      data:'[data-policy=promise] strong:text-is("2 / 11")', software:'.dp-status-grid'};
+      data:'#dp-sql-result td:text-is("6")', software:'.dp-status-grid'};
     for (const [role, result] of Object.entries(results)) {
       await page.goto(site.href + '#analyst');
       await page.locator(`[data-role=${role}]`).click();
@@ -596,6 +606,16 @@ if (process.argv.includes('--browser')) {
     assert.match(await page.locator('#dp-miss').innerText(), /Answered/);
     assert.equal(await page.evaluate(() => window.__xss), undefined);
     demo = false;
+    // The SQL demo: recorded results for prepared queries, a live run on request, and the query in the link only.
+    await page.goto(site.href + '#demos?demo=tables&sql=' + encodeURIComponent('SELECT 7 AS n FROM sample_v1'));
+    await page.locator('#dp-sql-result').filter({hasText:'no recorded result'}).waitFor();
+    await page.locator('.dp-hostile summary').click();
+    await page.getByRole('button', {name:'Delete a table'}).click();
+    assert.match(await page.locator('.dp-guard').innerText(), /Refused by the guard[\s\S]*Only read-only SELECT/);
+    await page.locator('#dp-sql').fill('SELECT 7 AS n FROM sample_v1');
+    await page.keyboard.press('Control+Enter');
+    await page.locator('.dp-demo-state').filter({hasText:/Accepted\. Rows: 1\.\s*Live/}).waitFor();
+    assert.deepEqual(bodies.at(-1), {sql:'SELECT 7 AS n FROM sample_v1'});
     for (const width of [1440,390,320]) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Demo overflow at ${width}px`);

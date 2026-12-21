@@ -50,7 +50,17 @@ def record_break() -> dict:
     return {"rows": rows}
 
 
-RECORDERS: dict[str, Callable[[], dict]] = {"break": record_break}
+def record_tables() -> dict:
+    """The table list and the result of each prepared query, allowed or not."""
+    from datapilot.analyst.sandbox import TABLES, SqlSandbox
+    from datapilot.analyst.tools import Study
+
+    sandbox = SqlSandbox(Study(FRONTEND).frames(TABLES))
+    queries = [sql for name in ("QUERIES", "HOSTILE") for _, sql in javascript("sql-examples.js", name)]
+    return {"tables": sandbox.schema(), "results": [{"query": sql, "result": sandbox.run(sql)} for sql in queries]}
+
+
+RECORDERS: dict[str, Callable[[], dict]] = {"break": record_break, "tables": record_tables}
 
 
 def stable(value: Any) -> Any:

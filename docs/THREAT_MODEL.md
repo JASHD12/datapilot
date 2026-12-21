@@ -20,6 +20,7 @@ The boundary is **the typed plan and fixed or guarded SQL**, not the word list.
 | Rules (`rules-v1`) | Up to four of six fixed tools with parameterised SQL | `Plan` (strict Pydantic), `Engine._validate`, `Study.execute` |
 | Follow-up | Same tools, built from the previous **plan**, never previous text | `resolve_followup`, `Context` (strict) |
 | Guarded LLM (off by default) | Either a `Plan` (same validation) or **one** `SELECT` over allow-listed aggregate marts | `parse_action`, `guard_sql`, `Study.guarded_query` (three table references, 2 s interrupt, 200 rows) |
+| Visitor SQL (`DATAPILOT_SQL_SANDBOX`) | **One** `SELECT` over six tables whose content already ships with the site | `guard_sql`, then a separate locked DuckDB: `SqlSandbox` (three table references, 1 s interrupt, 200 rows, 64 MB, one slot, 10 a minute) |
 | Retrieval | Read-only passage ranking; answers only above a calibrated threshold | `EvidenceIndex`, `retrieval_threshold` decision |
 
 The blocklist (`BLOCKLIST` in `planner.py`, nine named groups) exists to **refuse early and explain
@@ -34,7 +35,9 @@ why**. It is a usability and cost control: a phrasing it misses still cannot do 
 | Reaching another table through a CTE of the same name | `… FROM queue_v1 WHERE (WITH queue_v1 AS …)` | Each table name is resolved in its own scope; a CTE hides a table only there | `test_a_cte_name_never_opens_a_forbidden_table`; the property test compares with DuckDB's own parser |
 | Exhausting memory or the parser through SQL | `repeat('a', 300000000)`, 300 nested parentheses | Functions that build long strings or lists are not on the allow-list; at most 400 syntax nodes and depth 40; numbers that are not finite are refused | `test_strict_options_reject_hostile_sql` |
 | File or network access through SQL | `read_csv`, `COPY`, `ATTACH`, table functions | `guard_sql` rejects table functions, unlisted functions and non-`SELECT` statements; `lock_configuration = true` | `tests/test_sql_guard.py`, `tests/test_marts.py` |
-| Exfiltration of rows | "Show the customer IDs" | Only aggregate marts with every cell ≥ 20 orders are queryable; no identifiers exist in them | `test_digest_and_schema_are_enforced` |
+| A gap in the SQL guard | An accepted query that names a file or setting | The sandbox database has no external access, no Python variables, a locked configuration and only published tables | `test_the_database_refuses_too_when_the_guard_is_bypassed` |
+| Slow visitor SQL blocks questions | A three-way cross join | A slot and a thread of its own, interrupt after 1 s | `test_a_busy_sandbox_never_takes_an_analyst_slot`, `test_slow_and_unusual_results_are_stopped` |
+| Exfiltration of rows | "Show the customer IDs" | Model SQL reads only aggregate marts with every cell ≥ 20 orders. Visitor SQL reads only the published 400-order sample and summary tables. No identifiers exist in either | `test_digest_and_schema_are_enforced` |
 | Marts from another data release | A rebuilt file from a different Olist download | `load_marts` refuses unless `archive_sha256` equals the pinned snapshot and the content digest verifies | `test_marts_from_another_release_are_not_served` |
 | Markup injection in answers | `<img onerror>` in a question or shared link | Every value is escaped before rendering; CSP `default-src 'self'` without `unsafe-inline` scripts | browser suite (`test_analyst_browser.mjs`), zero CSP violations |
 | Rate-limit evasion by forged headers | Extra `X-Forwarded-For` entries | Key = right-most trusted hop, salted per process | `test_forged_left_entries_never_change_the_key` (property), `tests/test_security.py` |

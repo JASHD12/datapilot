@@ -34,6 +34,7 @@
 !frontend/demo-break.js
 !frontend/demo-parts.js
 !frontend/demo-records.json
+!frontend/demo-tables.js
 !frontend/demos.js
 !frontend/evidence-report.js
 !frontend/finder.js
@@ -57,6 +58,7 @@
 !frontend/sample-training.js
 !frontend/scorer.js
 !frontend/semantic-search.js
+!frontend/sql-examples.js
 !frontend/state.js
 !frontend/status-proof.js
 !frontend/status.js
@@ -98,6 +100,7 @@
 !src/datapilot/analyst/prompts.py
 !src/datapilot/analyst/retrieval.py
 !src/datapilot/analyst/router.py
+!src/datapilot/analyst/sandbox.py
 !src/datapilot/analyst/tools.py
 !src/datapilot/data.py
 !src/datapilot/ml.py

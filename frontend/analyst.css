@@ -724,3 +724,20 @@ main {padding:28px var(--gutter) 40px;max-width:1512px}
 }
 .dp-demo .dp-result-table {margin:12px 0}
 .dp-demo .dp-proof {margin-top:18px}
+#dp-sql {flex-basis:100%;font:500 13px/1.55 var(--mono);resize:vertical}
+.dp-demo .dp-detail {margin-top:14px}
+.dp-guard {margin-top:14px;padding:4px 18px 12px;border:1px solid var(--outline);border-left:4px solid var(--good);border-radius:10px;background:var(--soft-surface)}
+.dp-guard[data-status=rejected] {border-left-color:var(--caution)}
+.dp-guard h2 {margin-top:12px}
+.dp-guard dl>div {display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 14px;padding:4px 0;font-size:14px}
+.dp-guard dt {color:var(--caption)}
+.dp-guard dd {margin:0;overflow-wrap:anywhere}
+.dp-guard code {font-size:12.5px;white-space:pre-wrap}
+.dp-tables ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 26px;padding:0 20px 14px;list-style:none;
+  font-size:13.5px;line-height:1.6}
+.dp-tables code {overflow-wrap:anywhere;font-size:12px}
+.dp-hostile .dp-attacks {padding:0 20px 14px}
+.role-card button[hidden] {display:none}
+@media(max-width:500px) {.dp-guard dl>div {grid-template-columns:1fr}}
+#dp-sql-result .dp-scroll {max-height:440px;overflow:auto}
+.dp-demo-form {margin-top:14px}

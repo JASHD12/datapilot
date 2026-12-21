@@ -1,7 +1,7 @@
 /** Markup for one answer: facts, tables, charts, evidence and the decision path. */
-import {number, pretty} from './analyst-ui.js?v=0.8.0-f70b733e';
-import {outcome} from './api-client.js?v=0.8.0-f70b733e';
-import {esc} from './ui.js?v=0.8.0-f70b733e';
+import {number, pretty} from './analyst-ui.js?v=0.8.0-22389b92';
+import {outcome} from './api-client.js?v=0.8.0-22389b92';
+import {esc} from './ui.js?v=0.8.0-22389b92';
 
 function factMarkup(facts) {
   if (!facts.length) return '';
@@ -70,12 +70,12 @@ export function timelineMarkup(timings) {
     <p class="dp-caption">Server-side wall time per graph node and tool. Network and wake time are excluded.</p></details>`;
 }
 
-function chartMarkup(table, chart) {
+export function chartMarkup(table, chart) {
   if (!chart || !table || !Array.isArray(table.rows) || table.rows.length < 2) return '';
   const points = table.rows
     .map(row => [String(row[chart.x]), Number(row[chart.y])])
     .filter(([, y]) => Number.isFinite(y))
-    .slice(0, 40);
+    .slice(0, chart.type === 'line' ? 200 : 40);
   if (points.length < 2) return '';
   const max = Math.max(...points.map(([, y]) => y), 0) || 1;
   const min = Math.min(0, ...points.map(([, y]) => y));
@@ -100,10 +100,11 @@ function chartMarkup(table, chart) {
           )
           .join('');
   return `<figure class="dp-chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${marks}</svg>
-    <figcaption>${label} · ${points.length} rows · ${esc(points[0][0])} … ${esc(points.at(-1)[0])}</figcaption></figure>`;
+    <figcaption>${label} · ${points.length} rows · ${esc(points[0][0])} … ${esc(points.at(-1)[0])}
+      · axis from ${number(min)} to ${number(max)}</figcaption></figure>`;
 }
 
-function tableMarkup(table) {
+export function tableMarkup(table) {
   if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return '';
   const cell = value => (typeof value === 'number' ? number(value, 4) : esc(value));
   return `<div class="dp-table-wrap"><table class="dp-result-table">

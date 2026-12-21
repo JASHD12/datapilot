@@ -1,6 +1,6 @@
 /** Live proof on the status page: the nightly evaluation, the deploys and the published numbers. */
-import {canCheck, compute, format} from './ledger.js?v=0.8.0-f70b733e';
-import {$, $$, esc, nearest} from './ui.js?v=0.8.0-f70b733e';
+import {canCheck, compute, format} from './ledger.js?v=0.8.0-22389b92';
+import {$, $$, esc, nearest} from './ui.js?v=0.8.0-22389b92';
 
 const REPO = 'https://github.com/JASHD12/datapilot';
 const day = value => esc(String(value || '—').slice(0, 10));
