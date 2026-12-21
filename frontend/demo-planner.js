@@ -1,9 +1,9 @@
 /** Browse the 300 recorded test questions of the planner study: what the rules and the fine-tuned model planned. */
-import {copyLink, number} from './analyst-ui.js?v=0.9.0-5c61732c';
-import {readJSON} from './api-client.js?v=0.9.0-5c61732c';
-import {proofLinks, setSource} from './demo-parts.js?v=0.9.0-5c61732c';
-import {shareLink} from './live.js?v=0.9.0-5c61732c';
-import {$, esc, nearest} from './ui.js?v=0.9.0-5c61732c';
+import {copyLink, number} from './analyst-ui.js?v=0.10.0-5c61732c';
+import {readJSON} from './api-client.js?v=0.10.0-5c61732c';
+import {proofLinks, setSource} from './demo-parts.js?v=0.10.0-5c61732c';
+import {shareLink} from './live.js?v=0.10.0-5c61732c';
+import {$, esc, nearest} from './ui.js?v=0.10.0-5c61732c';
 
 const groups = {
   model: 'Only the fine-tuned model right',

@@ -7,8 +7,16 @@ import json
 import sys
 import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+
+def answers(fetch, path) -> bool:
+    try:
+        fetch(path, {"sql": "SELECT 1"})
+    except HTTPError as error:
+        return error.code not in (404, 405)  # 405 comes from the static files behind the routes.
+    return True
 
 
 def check_release(fetch, manifest: dict) -> dict:
@@ -85,6 +93,9 @@ def check_release(fetch, manifest: dict) -> dict:
         names = {tool["name"] for tool in listed.get("result", {}).get("tools", [])}
         if not {"simulate_review_queue", "score_order"} <= names or ("query_tables" in names) != version["sql_sandbox"]:
             raise ValueError("The MCP endpoint did not list its tools.")
+    for switch, path in (("sql_sandbox", "/v1/analyst/sql"), ("mcp", "/mcp")):
+        if version.get(switch) is False and answers(fetch, path):
+            raise ValueError(f"{path} answers although its switch is off.")
     if not fetch("/v1/evaluations/latest").get("results"):
         raise ValueError("The public evaluation is missing.")
     return {

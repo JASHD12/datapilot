@@ -1,6 +1,6 @@
 /** Search the supplied excerpts and compose a report from stored results. */
-import {datasetUrl, profile, results, source, state} from './state.js?v=0.9.0-5c61732c';
-import {download, number} from './ui.js?v=0.9.0-5c61732c';
+import {datasetUrl, profile, results, source, state} from './state.js?v=0.10.0-5c61732c';
+import {download, number} from './ui.js?v=0.10.0-5c61732c';
 
 export function reviewAnalysis() {
   return state.workspace.review_analysis?.analysis || state.workspace.review_analysis || {};

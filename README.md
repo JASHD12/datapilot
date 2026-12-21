@@ -12,7 +12,14 @@ In a historical Olist sample of 400 orders, checking the shortest delivery promi
 
 The Cloudflare Pages demo opens with the result, four role paths and recorded examples. Live questions go to the Hugging Face API. If it is warming up, choose a saved example and check the **Saved replay** or **Live response** label above the answer. [Open the Hugging Face app](https://jash700-datapilot-api.hf.space/) · [API status](https://datapilot-analyst.pages.dev/#status)
 
-## New in 0.9
+## New in 0.10
+
+- **Call it from your code.** Each answer offers the same request as curl, Python and JavaScript, and the [API docs](https://jash700-datapilot-api.hf.space/docs) describe every field of the response.
+- **Connect an AI client.** [`/mcp`](docs/adr/0006-read-only-mcp-endpoint.md) offers eight read-only tools over the Model Context Protocol, with the same limits as the API. [See one real exchange](https://datapilot-analyst.pages.dev/#demos?demo=connect).
+- **[Read the planners' errors](https://datapilot-analyst.pages.dev/#demos?demo=planner).** All 300 test questions with the expected plan and what the rules and the fine-tuned model chose. Only the rules were right on 112, only the fine-tuned model on 27.
+- **[A model with and without evidence](https://datapilot-analyst.pages.dev/#demos?demo=model).** Saved answers of one language model, with the automatic citation checks. No person has reviewed them.
+
+## Live demos
 
 The site has a page of [live demos](https://datapilot-analyst.pages.dev/#demos). Nothing runs until you press a button, and each demo links its code, its test and its report.
 
@@ -59,7 +66,7 @@ The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) 
 | [Hybrid planner golden set](training/reports/hybrid-planner.json) | On 167 new questions, the unchanged rules answered 56.7% correctly on the dev split (67) and 54.0% on test (100). Refusal recall was 95.8% and 80.6%. One test question that should be refused ran a tool, a known gap in the recorded rules baseline. No hosted model has been recorded, so the model stage stays off. Labels are AI-assisted and pending review. |
 | [Hosted API](docs/benchmarks/analyst-hosted.json) | Five prompts repeated across 200 paced, warm HTTPS requests produced zero recorded errors. End-to-end p95 was 783 ms with one client and 755 ms with two. |
 
-[Automated checks](frontend/analyst-evaluation.json) cover every capacity from 0 to 400, historical metrics, refusals and requests for clarification. The retrieval and golden-set labels are AI-assisted. After a restart the Space answered again in a median of 11.2 s (maximum 17.2 s; 3 trials on 2026-12-18, [report](docs/benchmarks/analyst-wake.json)); waking from sleep after inactivity was not measured. Human-rated answer quality, the hybrid planner with a hosted model and sustained traffic capacity remain unmeasured.
+[Automated checks](frontend/analyst-evaluation.json) cover every capacity from 0 to 400, historical metrics, refusals and requests for clarification. The retrieval and golden-set labels are AI-assisted. After a restart the Space answered again in a median of 11.2 s (maximum 17.2 s; 3 trials on 2026-12-18, [report](docs/benchmarks/analyst-wake.json)); waking from sleep after inactivity was not measured. Human-rated answer quality, the hybrid planner with a hosted model and sustained traffic capacity remain unmeasured; the [capacity test](scripts/benchmark_capacity.py) is built but has no recorded run.
 
 ## Run locally
 

@@ -8,10 +8,10 @@ import {
   pretty,
   publicData,
   showConnection,
-} from './analyst-ui.js?v=0.9.0-5c61732c';
-import {readJSON} from './api-client.js?v=0.9.0-5c61732c';
-import {loadHybrid} from './planner-comparison.js?v=0.9.0-5c61732c';
-import {esc, nearest} from './ui.js?v=0.9.0-5c61732c';
+} from './analyst-ui.js?v=0.10.0-5c61732c';
+import {readJSON} from './api-client.js?v=0.10.0-5c61732c';
+import {loadHybrid} from './planner-comparison.js?v=0.10.0-5c61732c';
+import {esc, nearest} from './ui.js?v=0.10.0-5c61732c';
 
 // These are separate studies with different denominators. Do not combine their scores.
 function evaluationComparisons(report) {

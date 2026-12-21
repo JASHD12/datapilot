@@ -1,5 +1,5 @@
 /** Recompute the published numbers of evidence-ledger.json from the reports that ship with the site. */
-import {reviewQueue} from './review-queue.js?v=0.9.0-5c61732c';
+import {reviewQueue} from './review-queue.js?v=0.10.0-5c61732c';
 
 const follow = (value, steps) =>
   steps.reduce(

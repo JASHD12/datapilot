@@ -1,6 +1,6 @@
 /** Page settings in the address, and the links under a page heading. */
-import {main, render, state} from './state.js?v=0.9.0-5c61732c';
-import {$, esc, toast} from './ui.js?v=0.9.0-5c61732c';
+import {main, render, state} from './state.js?v=0.10.0-5c61732c';
+import {$, esc, toast} from './ui.js?v=0.10.0-5c61732c';
 
 export function viewChoice(key, choices) {
   const value = new URLSearchParams(location.hash.split('?')[1]).get(key);

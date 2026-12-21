@@ -8,6 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.error import HTTPError
 
 import pytest
 
@@ -58,7 +59,7 @@ def test_space_is_reproducible_across_build_and_rollback(staged_inputs, tmp_path
     first = tmp_path / "first"
     manifest = release.package(staged_inputs, first, "space")
     assert manifest["release_id"] == verify_release(first / release.MANIFEST)
-    assert manifest["target"] == "space" and manifest["version"] == "0.9.0"
+    assert manifest["target"] == "space" and manifest["version"] == "0.10.0"
     assert (first / "README.md").read_text().startswith("---\ntitle: DataPilot")
     assert all(b"KEEP_LOCAL" not in (first / name).read_bytes() for name in manifest["files"])
     assert "src/datapilot/api.py" not in manifest["files"]
@@ -233,6 +234,18 @@ def test_smoke_rejects_old_release_and_false_acceptance():
         smoke.check_release(fetch, manifest)
     refusal = "refused"
     assert smoke.check_release(fetch, manifest)["smoke"] == "passed"
+    # A route whose switch is off must be gone.
+    replies["/v1/analyst/version"] |= {"sql_sandbox": False, "mcp": False}
+
+    def without(path, body=None):
+        if path in ("/v1/analyst/sql", "/mcp"):
+            raise HTTPError(path, 404, "Not Found", None, None)
+        return fetch(path, body)
+
+    assert smoke.check_release(without, manifest)["smoke"] == "passed"
+    replies["/mcp"] = replies["/v1/analyst/sql"] = {}
+    with pytest.raises(ValueError, match="switch is off"):
+        smoke.check_release(fetch, manifest)
 
 
 def test_manifest_planner_is_the_rules_constant():

@@ -1,6 +1,6 @@
 # Tasks
 
-Open work after v0.7.0, in the order of the handover pack the owner approved on 2026-12-17, as changed by its second and third issues the same day ([DECISIONS.md](DECISIONS.md)). [HANDOVER_PLAN-v1.0.md](HANDOVER_PLAN-v1.0.md) stays the specification and its ten agent rules stay the gate. Ids B…E refer to that plan; "owner step n" to its list "Owner-only steps".
+Open work after v0.10.0, in the order of the handover pack the owner approved on 2026-12-17, as changed by its second and third issues the same day ([DECISIONS.md](DECISIONS.md)). [HANDOVER_PLAN-v1.0.md](HANDOVER_PLAN-v1.0.md) stays the specification and its ten agent rules stay the gate. Ids B…E refer to that plan; "owner step n" to its list "Owner-only steps".
 
 A task marked **blocked** waits for the owner item named next to it. Owner items are things an agent must not do (publish, create accounts, change settings, spend money, contact third parties); each has exact steps below.
 
@@ -39,7 +39,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G12 | MCP endpoint (B10) | Done | – |
 | G13 | Live model answers | Built; shows saved answers until the model is connected | H9 |
 | G14 | Planner error explorer | Done | – |
-| G15 | Capacity test (E3) | Open | – |
+| G15 | Capacity test (E3) | Built; no run recorded | The workflow on `main`, then one start by hand |
 
 G0 to G15 are specified in [HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md), approved on 2026-12-21, and are done in that order.
 

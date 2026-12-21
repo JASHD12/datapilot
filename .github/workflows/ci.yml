@@ -132,5 +132,9 @@ jobs:
           docker run -d --name analyst -p 127.0.0.1:7860:7860 datapilot:ci
           python scripts/smoke_release.py --url http://127.0.0.1:7860 --manifest artifacts/space/release-manifest.json --wait 180
           node scripts/check_snippets.mjs --url http://127.0.0.1:7860
+      - name: Verify the container with the SQL and MCP switches off
+        run: |
+          docker run -d --name closed -e DATAPILOT_SQL_SANDBOX=0 -e DATAPILOT_MCP=0 -p 127.0.0.1:7861:7860 datapilot:ci
+          python scripts/smoke_release.py --url http://127.0.0.1:7861 --manifest artifacts/space/release-manifest.json --wait 180
       - if: failure()
         run: docker logs analyst || true

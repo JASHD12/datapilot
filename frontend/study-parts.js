@@ -1,6 +1,6 @@
 /** Pieces the research studies share. */
-import {state} from './state.js?v=0.9.0-5c61732c';
-import {button, esc, number} from './ui.js?v=0.9.0-5c61732c';
+import {state} from './state.js?v=0.10.0-5c61732c';
+import {button, esc, number} from './ui.js?v=0.10.0-5c61732c';
 
 export function studyMetric(value) {
   return value === null || value === undefined ? '—' : number(value, 4);

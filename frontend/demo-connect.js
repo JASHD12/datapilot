@@ -1,9 +1,9 @@
 /** Use DataPilot from an AI client or from code: the MCP address, one real exchange and API snippets. */
-import {number} from './analyst-ui.js?v=0.9.0-5c61732c';
-import {readJSON} from './api-client.js?v=0.9.0-5c61732c';
-import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.9.0-5c61732c';
-import {copyCode, PUBLIC_API, snippetMarkup} from './snippets.js?v=0.9.0-5c61732c';
-import {$, esc} from './ui.js?v=0.9.0-5c61732c';
+import {number} from './analyst-ui.js?v=0.10.0-5c61732c';
+import {readJSON} from './api-client.js?v=0.10.0-5c61732c';
+import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.10.0-5c61732c';
+import {copyCode, PUBLIC_API, snippetMarkup} from './snippets.js?v=0.10.0-5c61732c';
+import {$, esc} from './ui.js?v=0.10.0-5c61732c';
 
 /** The two requests of the demo. An AI client sends the same ones. */
 export const REQUESTS = [

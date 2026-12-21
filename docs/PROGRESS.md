@@ -2,6 +2,26 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-21 · Live demos by role: G0 to G15, versions 0.8.0, 0.9.0 and 0.10.0
+
+- **Live addresses.** Unchanged and still v0.7.0: site `https://datapilot-analyst.pages.dev`, API `https://jash700-datapilot-api.hf.space`. Nothing here is deployed or merged.
+- **Commits.** On the branch `claude/adoring-keller-rafiuv`, from `315d67b` on. No pull request is open.
+- **What was built** ([HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md), details in the [changelog](../CHANGELOG.md)):
+  - 0.8.0: SQL guard as an allow-list, page speed and stability, browser code in modules, first screen with four role paths, live proof on the status page.
+  - 0.9.0: break-it run, simulator with uncertainty, SQL sandbox, retrieval inspector, closest supported questions.
+  - 0.10.0: typed API with snippets, MCP endpoint, planner error explorer, model answers with and without evidence, capacity test.
+- **Checks that passed.** Everything in `make check`; the Python suite on 3.11 with the newest allowed packages and on 3.12 with the locked ones; the browser suite on fixtures and on a local API; page quality on five routes; the smoke test on the packaged Space, with the switches on and off. The container itself was built by CI only, because this environment has no Docker daemon.
+- **Result files.** `frontend/demo-records.json`, `frontend/planner-errors.json`, `frontend/evidence-ledger.json`, `frontend/analyst-suggestions.json`, and `frontend/analyst-evaluation.json` for each version.
+- **Failures on the way.** CI failed on 2026-12-21 for three pushes in the Python 3.11 job: a newer sqlglot words the refusal of deep nesting differently. The guard now gives one reason for it.
+- **Known limits.**
+  - The capacity test has no recorded run. Its workflow can be started once it is on `main`.
+  - The model demo shows saved answers from 2026-11-12, which no person has reviewed, until H9.
+  - Closest supported questions were scored on eight stopped test questions. Labels are an AI-assisted draft.
+  - Whether visitors use the role paths is not measured (H16).
+  - `frontend/delivery-route.svg` is no longer used by any page. It still ships; removing it is left to the owner.
+- **Running costs.** None. The environment used for this work may now also reach `us.aws.cdn.hf.co`, for the pinned retrieval models.
+- **Owner approvals still open.** The two Cloudflare secrets before the merge (H1 step 2), H9, H14, H15, H16, and H2 to H8 and H10 to H13 as listed in [TASKS.md](TASKS.md). Dependabot #51 and #52.
+
 ## 2026-12-21 · Cloudflare Pages launch
 
 - [The new demo](https://datapilot-analyst.pages.dev/) serves v0.7.0. Chrome sent the 40-order example to the live Hugging Face API and displayed its answer. The deployed manifest, site configuration, nine frontend assets and API version matched the release checks.

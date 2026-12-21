@@ -42,7 +42,7 @@ The model stage adds one provider call: 8 s timeout, one retry, about 200 output
 
 ## Capacity estimate (not measured)
 
-Two worker slots, each request CPU-bound for roughly 50–200 ms on the rules path. That suggests on the order of 10–20 requests per second before queueing, far above the per-visitor limit of 60 per minute. The binding limits are elsewhere: the free model API's daily cap (500 calls by default, 30 per visitor) and the Space's shared CPU. A step-load test of the container at Space-like limits is still to do; until it exists, treat this paragraph as an estimate.
+Two worker slots, each request CPU-bound for roughly 50–200 ms on the rules path. That suggests on the order of 10–20 requests per second before queueing, far above the per-visitor limit of 60 per minute. The binding limits are elsewhere: the free model API's daily cap (500 calls by default, 30 per visitor) and the Space's shared CPU. `scripts/benchmark_capacity.py` steps a local container through 1 to 16 clients, and the workflow **Capacity test** runs it with 2 CPUs and 16 GB; it is started by hand and refuses every address that is not local. No run is recorded yet, so this paragraph stays an estimate until `docs/benchmarks/analyst-capacity.json` exists.
 
 ## Failure modes
 

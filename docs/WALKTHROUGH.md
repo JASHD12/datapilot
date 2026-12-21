@@ -83,9 +83,9 @@ Open [the analyst](http://127.0.0.1:7860/#analyst) and [the API schema](http://1
 
 16. **How do API and browser predictions stay consistent?** Both consume the same exported feature order, means, scales, coefficients and intercepts. [Parity tests](../tests/test_serving.py) independently recompute both outputs for all 400 sampled orders and check reordered input keys and CSV inference.
 
-17. **What limits concurrent work?** Two worker slots per process bound analyst execution. A busy service returns HTTP 503. A timeout returns 504 after 30 seconds. A running worker retains its slot until completion, even if the client leaves.
+17. **What limits concurrent work?** Two worker slots per process bound analyst execution. A busy service returns HTTP 503. A timeout returns 504 after 30 seconds. A running worker retains its slot until completion, even if the client leaves. Up to four more requests wait for at most five seconds, so the seventh simultaneous request gets the 503.
 
-18. **How fast was the API?** The [local HTTP run](benchmarks/analyst-http.json) repeated five prompts over 100 warm requests at each concurrency. At one and two concurrent requests, p95 was 235 and 399 ms respectively, with zero recorded errors. The host was an arm64 Mac with downloaded weights. Hosting latency remains unmeasured.
+18. **How fast was the API?** The [local HTTP run](benchmarks/analyst-http.json) repeated five prompts over 100 warm requests at each concurrency. At one and two concurrent requests, p95 was 235 and 399 ms respectively, with zero recorded errors. The host was an arm64 Mac with downloaded weights. The [hosted run](benchmarks/analyst-hosted.json) reached a p95 of 783 ms with one client, network included. Capacity under many clients is not measured yet; [`benchmark_capacity.py`](../scripts/benchmark_capacity.py) is ready for it.
 
 19. **What would a drift alert mean?** Population stability index compares feature distributions against task-specific training histograms. The Olist export has no training histograms, so local logging reports `reference_unavailable`. The public image disables prediction logging. Neither state establishes stable accuracy.
 

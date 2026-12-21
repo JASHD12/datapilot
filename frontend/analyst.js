@@ -1,15 +1,15 @@
 /** The analyst page. */
-import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.9.0-5c61732c';
-import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.9.0-5c61732c';
-import {copyLink, glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.9.0-5c61732c';
-import {outcome, readJSON, validAnswer} from './api-client.js?v=0.9.0-5c61732c';
-import {shareLink, waitForReady} from './live.js?v=0.9.0-5c61732c';
-import {copyCode, PUBLIC_API} from './snippets.js?v=0.9.0-5c61732c';
-import {drawQueue, emptyQueue} from './queue-panel.js?v=0.9.0-5c61732c';
-import {reviewQueue} from './review-queue.js?v=0.9.0-5c61732c';
-import {mountScorer} from './scorer.js?v=0.9.0-5c61732c';
-import {startTour} from './tour.js?v=0.9.0-5c61732c';
-import {esc, nearest} from './ui.js?v=0.9.0-5c61732c';
+import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.10.0-5c61732c';
+import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.10.0-5c61732c';
+import {copyLink, glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.10.0-5c61732c';
+import {outcome, readJSON, validAnswer} from './api-client.js?v=0.10.0-5c61732c';
+import {shareLink, waitForReady} from './live.js?v=0.10.0-5c61732c';
+import {copyCode, PUBLIC_API} from './snippets.js?v=0.10.0-5c61732c';
+import {drawQueue, emptyQueue} from './queue-panel.js?v=0.10.0-5c61732c';
+import {reviewQueue} from './review-queue.js?v=0.10.0-5c61732c';
+import {mountScorer} from './scorer.js?v=0.10.0-5c61732c';
+import {startTour} from './tour.js?v=0.10.0-5c61732c';
+import {esc, nearest} from './ui.js?v=0.10.0-5c61732c';
 
 /**
  * Draw the question form, the answer, the review simulator and the order scorer.

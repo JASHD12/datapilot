@@ -1,6 +1,6 @@
 /** The page finder (Ctrl or Cmd + K). */
-import {labels} from './state.js?v=0.9.0-5c61732c';
-import {$, esc, icon, nearest} from './ui.js?v=0.9.0-5c61732c';
+import {labels} from './state.js?v=0.10.0-5c61732c';
+import {$, esc, icon, nearest} from './ui.js?v=0.10.0-5c61732c';
 
 // Local navigation only. Avoid loading the workspace or indexing any private documents.
 const finder = $('#page-search'),
