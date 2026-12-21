@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-21T09:38:46+00:00",
+  "generated_at": "2026-12-21T17:13:44+00:00",
   "question": "What happens if we review 40 orders?",
   "windows": {
     "24h": {
-      "probes": 6,
-      "ok": 6,
+      "probes": 5,
+      "ok": 5,
       "scheduled": 96,
       "availability": null,
-      "p95_ask_ms": 360,
-      "longest_gap_minutes": 423
+      "p95_ask_ms": 199,
+      "longest_gap_minutes": 455
     },
     "30d": {
-      "probes": 26,
-      "ok": 26,
-      "scheduled": 419,
+      "probes": 27,
+      "ok": 27,
+      "scheduled": 449,
       "availability": null,
       "p95_ask_ms": 482,
-      "longest_gap_minutes": 440
+      "longest_gap_minutes": 455
     },
     "90d": {
-      "probes": 26,
-      "ok": 26,
-      "scheduled": 419,
+      "probes": 27,
+      "ok": 27,
+      "scheduled": 449,
       "availability": null,
       "p95_ask_ms": 482,
-      "longest_gap_minutes": 440
+      "longest_gap_minutes": 455
     }
   },
   "share_rule": {
@@ -33,9 +33,9 @@
   },
   "consecutive_failures": 0,
   "last_release_id": "d7a0953804972c5d1ed1cb112ba6ae376321da5da2039a89782881596bdfbf5e",
-  "site_version": "0.6.0",
+  "site_version": "0.7.0",
   "api_version": "0.7.0",
-  "versions_match": false,
+  "versions_match": true,
   "site_ok": true,
   "site_failures": 0,
   "recent": [
@@ -168,6 +168,11 @@
       "at": "2026-12-21T09:38:46+00:00",
       "ok": true,
       "ask_ms": 195
+    },
+    {
+      "at": "2026-12-21T17:13:44+00:00",
+      "ok": true,
+      "ask_ms": 66
     }
   ]
 }
