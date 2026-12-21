@@ -2,7 +2,7 @@
 
 const LANGUAGES = new Set(['en', 'pt', 'de', 'hi']);
 const LISTS = new Set(['promise', 'model', 'freight']);
-const DEMOS = new Set(['break', 'tables', 'search', 'planner', 'connect']);
+const DEMOS = new Set(['break', 'tables', 'search', 'planner', 'connect', 'model']);
 const ROLES = new Set(['ai', 'ml', 'data', 'software']);
 
 /**
@@ -53,7 +53,8 @@ export async function waitForReady(
 }
 
 /**
- * Read `#analyst?q=…&k=…&lists=…&lang=…&role=…&tour=1` and `#demos?demo=…&q=…&sql=…`. Unknown or out-of-range values are dropped.
+ * Read `#analyst?q=…&k=…&lists=…&lang=…&role=…&tour=1` and `#demos?demo=…&q=…&sql=…&show=…&family=…`.
+ * Unknown or out-of-range values are dropped.
  * @param {string} hash
  */
 export function parseShare(hash) {
@@ -73,6 +74,8 @@ export function parseShare(hash) {
   if (DEMOS.has(params.get('demo'))) result.demo = params.get('demo');
   const sql = (params.get('sql') || '').trim();
   if (sql && sql.length <= 1500) result.sql = sql;
+  if (/^(both|rules|model|neither)$/.test(params.get('show'))) result.show = params.get('show');
+  if (/^[a-z_.+]{1,40}$/.test(params.get('family') || '')) result.family = params.get('family');
   if (params.get('tour') === '1') result.tour = true;
   return result;
 }
@@ -83,11 +86,13 @@ export function parseShare(hash) {
  * @param {{origin: string, pathname: string}} location
  * @param {import('./types.d.ts').Share} share
  */
-export function shareLink(location, {question, capacity, language, lists, demo, sql}) {
+export function shareLink(location, {question, capacity, language, lists, demo, sql, show, family}) {
   const params = new URLSearchParams();
   if (demo) params.set('demo', demo);
   if (question) params.set('q', question.slice(0, 512));
   if (sql) params.set('sql', sql.slice(0, 1500));
+  if (show) params.set('show', show);
+  if (family) params.set('family', family);
   if (Number.isInteger(capacity) && capacity >= 0 && capacity <= 400) params.set('k', String(capacity));
   if (lists) params.set('lists', lists.join('-'));
   if (language && language !== 'en' && LANGUAGES.has(language)) params.set('lang', language);

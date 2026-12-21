@@ -211,7 +211,7 @@ NUMBERS: list[tuple[str, str, dict, dict, str, dict[str, list[str]]]] = [
         path(HYBRID, "rows", TEST_RULES, "accuracy"),
         {"digits": 1, **PERCENT},
         "2026-12-17",
-        {"README.md": ["and {} on test (100)"]},
+        {"README.md": ["and {} on test (100)"], "frontend/demo-planner.js": ["the same rules were right for {}"]},
     ),
     (
         "golden-refusals",

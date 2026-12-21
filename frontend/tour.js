@@ -1,5 +1,5 @@
 /** A five-step guided tour that drives the real interface. State lives in sessionStorage only. */
-import {$, $$, esc, nearest, waitFor} from './ui.js?v=0.9.0-bc6d6619';
+import {$, $$, esc, nearest, waitFor} from './ui.js?v=0.9.0-5c61732c';
 
 const KEY = 'datapilot-tour-step';
 

@@ -24,6 +24,10 @@ export interface Share {
   /** The live demo to open. */
   demo?: string;
   sql?: string;
+  /** Which planner was right, in the planner error demo. */
+  show?: string;
+  /** Question family in the planner error demo. */
+  family?: string;
   tour?: boolean;
 }
 

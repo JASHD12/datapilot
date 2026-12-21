@@ -4,10 +4,10 @@ import {
   generationEvidence,
   generationOutput,
   liveGenerationPanel,
-} from './generation-live.js?v=0.9.0-bc6d6619';
-import {state} from './state.js?v=0.9.0-bc6d6619';
-import {studyLoading, studyMetric, studyNotice} from './study-parts.js?v=0.9.0-bc6d6619';
-import {button, details, empty, esc, limits, metric, number, panel, studyDoc, table} from './ui.js?v=0.9.0-bc6d6619';
+} from './generation-live.js?v=0.9.0-5c61732c';
+import {state} from './state.js?v=0.9.0-5c61732c';
+import {studyLoading, studyMetric, studyNotice} from './study-parts.js?v=0.9.0-5c61732c';
+import {button, details, empty, esc, limits, metric, number, panel, studyDoc, table} from './ui.js?v=0.9.0-5c61732c';
 
 function generationMetricRows(data) {
   return (data.methods || []).map(method => {

@@ -36,7 +36,10 @@
 !frontend/demo-parts.js
 !frontend/demo-records.json
 !frontend/demo-connect.js
+!frontend/demo-model.js
+!frontend/demo-planner.js
 !frontend/demo-search.js
+!frontend/planner-errors.json
 !frontend/snippets.js
 !frontend/demo-tables.js
 !frontend/demos.js

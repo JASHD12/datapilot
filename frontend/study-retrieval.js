@@ -1,6 +1,6 @@
 /** Research study: retrieval, with semantic search in the browser. */
-import {render, state} from './state.js?v=0.9.0-bc6d6619';
-import {semanticProgress, studyLoading, studyMetric, studyNotice} from './study-parts.js?v=0.9.0-bc6d6619';
+import {render, state} from './state.js?v=0.9.0-5c61732c';
+import {semanticProgress, studyLoading, studyMetric, studyNotice} from './study-parts.js?v=0.9.0-5c61732c';
 import {
   $,
   button,
@@ -15,7 +15,7 @@ import {
   studyDoc,
   table,
   toast,
-} from './ui.js?v=0.9.0-bc6d6619';
+} from './ui.js?v=0.9.0-5c61732c';
 
 let semanticClient = null;
 
@@ -339,7 +339,7 @@ export async function loadSemantic() {
     const module = await import('./semantic-search.js');
     if (id !== semanticRequestId) return;
     semanticClient = new module.SemanticSearch(
-      new URL('./retrieval-study.json?v=0.9.0-bc6d6619', document.baseURI).href,
+      new URL('./retrieval-study.json?v=0.9.0-5c61732c', document.baseURI).href,
     );
     const info = await Promise.race([
       semanticClient.load(progress => updateSemanticProgress(progress, id)),

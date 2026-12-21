@@ -1,5 +1,5 @@
 /** The page state, the active workspace and small views of it. */
-import {esc, icon, number} from './ui.js?v=0.9.0-bc6d6619';
+import {esc, icon, number} from './ui.js?v=0.9.0-5c61732c';
 
 // app.js sets this. Modules call render() after they change the state.
 const page = {draw: () => {}};

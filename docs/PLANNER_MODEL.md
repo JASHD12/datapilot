@@ -41,6 +41,7 @@ Using the ordinary DataPilot environment from the repository root, run these che
 ```
 
 - [Training and export record](../training/reports/run.json) includes the data hashes, training loss at each optimizer step, model revision, dependency versions, adapter hash and hashes of each GGUF.
+- The page "Planner errors" under Live demos shows all 300 test questions with the expected plan and both outputs: both planners right 158, only the rules 112, only the fine-tuned model 27, neither 3. `scripts/build_planner_errors.py --check` rebuilds it from the committed predictions.
 - [Development](../training/reports/dev.json) and [test](../training/reports/test.json) reports contain action accuracy, tool micro-F1, argument accuracy, refusal and clarification recall, counts, family breakdowns, paired intervals and errors.
 - [Development outputs](../training/reports/dev-predictions.jsonl) and [test outputs](../training/reports/test-predictions.jsonl) store each unedited model output and elapsed batch time in deterministic row order. For the Transformers versions the time is shared by all rows of the batch. It is not a request latency. The verifier regenerates the questions, checks hashes, replays the guard with inert tools and recomputes results. `data` emits readable questions and labels at `artifacts/planner/data/`.
 

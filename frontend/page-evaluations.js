@@ -8,10 +8,10 @@ import {
   pretty,
   publicData,
   showConnection,
-} from './analyst-ui.js?v=0.9.0-bc6d6619';
-import {readJSON} from './api-client.js?v=0.9.0-bc6d6619';
-import {loadHybrid} from './planner-comparison.js?v=0.9.0-bc6d6619';
-import {esc, nearest} from './ui.js?v=0.9.0-bc6d6619';
+} from './analyst-ui.js?v=0.9.0-5c61732c';
+import {readJSON} from './api-client.js?v=0.9.0-5c61732c';
+import {loadHybrid} from './planner-comparison.js?v=0.9.0-5c61732c';
+import {esc, nearest} from './ui.js?v=0.9.0-5c61732c';
 
 // These are separate studies with different denominators. Do not combine their scores.
 function evaluationComparisons(report) {
@@ -126,6 +126,7 @@ function plannerStory(report) {
       }</p>
       <p class="dp-caption">One strict JSON prompt. The model learned from 1,500 examples. The test uses just 20 unseen
         templates. Formatting errors count as misses, and this experiment does not measure customer answer quality.</p>
+      <p><a href="#demos?demo=planner">Browse all ${rules.total} questions and both plans →</a></p>
       <p><a href="${repo}/docs/PLANNER_MODEL.md" target="_blank" rel="noopener noreferrer">Method and decision ↗</a>
       · <a href="${repo}/training/reports/test.json" target="_blank" rel="noopener noreferrer">Test records ↗</a></p>
     </div>

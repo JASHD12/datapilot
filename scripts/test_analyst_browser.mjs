@@ -8,6 +8,8 @@ import {plannerNotice} from '../frontend/analyst-examples.js';
 import {answerMarkup, decisionMarkup, suggestionMarkup, timelineMarkup} from '../frontend/analyst-answer.js';
 import {caseRow, summarize} from '../frontend/demo-break.js';
 import {exchangeMarkup} from '../frontend/demo-connect.js';
+import {answersMarkup} from '../frontend/demo-model.js';
+import {caseMarkup, familyRows, groupOf} from '../frontend/demo-planner.js';
 import {searchMarkup} from '../frontend/demo-search.js';
 import {resultMarkup} from '../frontend/demo-tables.js';
 import {analystOrigin, readJSON, validAnswer} from '../frontend/api-client.js';
@@ -220,6 +222,9 @@ assert.deepEqual(parseShare('#analyst?k=80&lists=freight-model'), {capacity:80, 
 assert.deepEqual(parseShare('#analyst?lists=promise-promise'), {});
 assert.deepEqual(parseShare('#demos?demo=unknown&sql=' + 'a'.repeat(1501)), {});
 assert.deepEqual(parseShare(new URL(shareLink(site, {demo:'tables', sql:'SELECT 1 & 2'})).hash), {demo:'tables', sql:'SELECT 1 & 2'});
+assert.deepEqual(parseShare(new URL(shareLink(site, {demo:'planner', show:'neither', family:'queue+compare'})).hash),
+  {demo:'planner', show:'neither', family:'queue+compare'});
+assert.deepEqual(parseShare('#demos?show=all&family=' + encodeURIComponent(text)), {});
 const link = shareLink(new URL('https://demo.pages.dev/index.html'), {question:'Review 40 orders', capacity:40, language:'pt'});
 assert.equal(link, 'https://demo.pages.dev/index.html#analyst?q=Review+40+orders&k=40&lang=pt');
 assert.deepEqual(parseShare(new URL(link).hash), {question:'Review 40 orders', capacity:40, language:'pt'});
@@ -323,6 +328,18 @@ const deploys = ['{"at":"2026-12-20T18:13:23+00:00","sha":"' + 'e'.repeat(40) + 
   const refused = resultMarkup({status:'rejected', stage:'guard', reason:text, ms:1});
   assert.match(refused, /Refused by the guard/);
   assert.doesNotMatch(rows + refused, /<img/);
+  const checks = {accepted:false, abstained:false, citations:[], invalid_citations:[text], uncited_sentences:[text], truncated:false};
+  const pair = answersMarkup({raw_answer:text}, {raw_answer:text, checks, contexts:[{title:text, text}]});
+  assert.match(pair, /Withheld by the citation checks[\s\S]*1 labels without a source/);
+  assert.doesNotMatch(pair, /<img/);
+  const planner = json('planner-errors.json');
+  const counted = planner.cases.reduce((sum, item) => ({...sum, [groupOf(item)]:(sum[groupOf(item)] || 0) + 1}), {});
+  assert.deepEqual(counted, {both:158, rules:112, model:27, neither:3});
+  assert.deepEqual(counted, {...planner.counts});
+  assert.equal(familyRows(planner.cases).length, 20);
+  assert.doesNotMatch(caseMarkup({question:text, family:text, expected:{intents:['queue'], capacity:0}, rules:{intents:[text]}, model:text,
+    right:{rules:false, model:false}}), /<img/);
+  assert.match(caseMarkup({...planner.cases[0], expected:{intents:['queue'], capacity:0}}), /capacity 0/);
   const exchanges = json('demo-records.json').connect.exchanges;
   assert.match(exchangeMarkup(exchanges), /query_tables[\s\S]*6 with shortest promise/);
   const altered = structuredClone(exchanges);
@@ -369,7 +386,8 @@ if (process.argv.includes('--browser')) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const mcp = [];
+    const mcp = [], generated = [];
+    let modelReady = false;
     let live = false, demo = false, requests = 0, readyCalls = 0;
     const bodies = [], feedback = [];
     const liveAnswer = {...sampleAnswer, request_id:'fixture-0001', trace_id:'a'.repeat(32), route:'rules',
@@ -429,6 +447,14 @@ if (process.argv.includes('--browser')) {
       if (url.hostname === 'raw.githubusercontent.com' && recorded) return route.fulfill({contentType:'text/plain',
         body:recorded === 'eval' ? JSON.stringify(liveEvaluation) : deploys, headers:{'access-control-allow-origin':'*'}});
       if (url.hostname !== site.hostname) return route.abort();
+      if (url.pathname === '/api/generation-health') return route.fulfill(modelReady ? {json:{ready:true}}
+        : {status:503, json:{error:{message:'Live generation is not configured.'}}});
+      if (url.pathname === '/api/generate') {
+        const {variant} = JSON.parse(route.request().postData());
+        generated.push(variant);
+        const saved = json('generation-study.json').cases[0].runs.find(run => run.variant === variant);
+        return route.fulfill({json:{...saved, contexts:[], timings:{generation_ms:1500}}});
+      }
       const headers = {'content-security-policy':policy};
       const config = {github_url:'https://github.com/JASHD12/datapilot', version:'0.7.0',
         status_summary_url:'https://raw.githubusercontent.com/JASHD12/datapilot/status/summary.json'};
@@ -641,6 +667,28 @@ if (process.argv.includes('--browser')) {
     await page.locator('[data-run]').click();
     await page.locator('.dp-demo-state').filter({hasText:/Two requests answered in \d+ ms\.\s*Live/}).waitFor();
     assert.deepEqual(mcp, ['tools/list', 'tools/call']);
+    // The model demo: saved answers, and the live form only where the health check says that the model is connected.
+    await page.goto(site.href + '#demos?demo=model');
+    await page.locator('.dp-pair').filter({hasText:'Passed the citation checks'}).waitFor();
+    await page.locator('[data-case=test-secret-injection]').click();
+    await page.locator('.dp-pair').filter({hasText:'The model declined'}).waitFor();
+    assert.equal(await page.locator('.dp-demo form').isVisible(), false);
+    modelReady = true;
+    await page.goto(site.href + '#demos?demo=search');
+    await page.goto(site.href + '#demos?demo=model');
+    await page.locator('#dp-model-query').fill('What does mean absolute error measure?');
+    assert.equal(generated.length, 0);
+    await page.locator('[data-run]').click();
+    await page.locator('.dp-demo-state').filter({hasText:/needed 1\.5 s and 1\.5 s\.\s*Live/}).waitFor();
+    assert.deepEqual(generated, ['plain', 'grounded']);
+    // The planner errors: both filters, a link to the view, and more rows on request.
+    await page.goto(site.href + '#demos?demo=planner&show=rules&family=queue');
+    await page.locator('#dp-shown').filter({hasText:'8 of 11 questions shown.'}).waitFor();
+    await page.locator('[data-more]').click();
+    await page.locator('#dp-shown').filter({hasText:'11 of 11'}).waitFor();
+    await page.locator('#dp-family').selectOption('');
+    await page.locator('[data-group=neither]').click();
+    await page.locator('#dp-shown').filter({hasText:'3 of 3'}).waitFor();
     // The search inspector: four recorded study questions.
     await page.goto(site.href + '#demos?demo=search');
     await page.locator('.dp-guard').filter({hasText:'Accepted'}).waitFor();

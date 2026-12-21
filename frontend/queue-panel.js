@@ -1,7 +1,7 @@
 /** The review capacity simulator. */
-import {glyph, number, percent, saved} from './analyst-ui.js?v=0.9.0-bc6d6619';
-import {curvesMarkup, setupCurves} from './queue-chart.js?v=0.9.0-bc6d6619';
-import {esc} from './ui.js?v=0.9.0-bc6d6619';
+import {glyph, number, percent, saved} from './analyst-ui.js?v=0.9.0-5c61732c';
+import {curvesMarkup, setupCurves} from './queue-chart.js?v=0.9.0-5c61732c';
+import {esc} from './ui.js?v=0.9.0-5c61732c';
 
 const policies = {
   promise: 'Shortest promise',

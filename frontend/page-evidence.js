@@ -1,8 +1,8 @@
 /** Workbench pages: document library, evidence reports and customer reviews. */
-import {post} from './api-client.js?v=0.9.0-bc6d6619';
-import {bars, modelTable, studyConfusion} from './charts.js?v=0.9.0-bc6d6619';
-import {browserAnswer, downloadReport, rankedSearch, reviewAnalysis} from './evidence-report.js?v=0.9.0-bc6d6619';
-import {attribution, main, render, source, state, strip} from './state.js?v=0.9.0-bc6d6619';
+import {post} from './api-client.js?v=0.9.0-5c61732c';
+import {bars, modelTable, studyConfusion} from './charts.js?v=0.9.0-5c61732c';
+import {browserAnswer, downloadReport, rankedSearch, reviewAnalysis} from './evidence-report.js?v=0.9.0-5c61732c';
+import {attribution, main, render, source, state, strip} from './state.js?v=0.9.0-5c61732c';
 import {
   $,
   $$,
@@ -19,7 +19,7 @@ import {
   panel,
   revealResult,
   toast,
-} from './ui.js?v=0.9.0-bc6d6619';
+} from './ui.js?v=0.9.0-5c61732c';
 
 function documentCards(documents) {
   if (!documents.length)

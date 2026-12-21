@@ -37,8 +37,8 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G10 | Closest supported questions after a refusal | Done | – |
 | G11 | Typed API and snippets (B10) | Done | – |
 | G12 | MCP endpoint (B10) | Done | – |
-| G13 | Live model answers | Blocked | H9 |
-| G14 | Planner error explorer | Open | – |
+| G13 | Live model answers | Built; shows saved answers until the model is connected | H9 |
+| G14 | Planner error explorer | Done | – |
 | G15 | Capacity test (E3) | Open | – |
 
 G0 to G15 are specified in [HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md), approved on 2026-12-21, and are done in that order.
