@@ -1,6 +1,6 @@
 # Release status and next experiments
 
-**v0.8** adds a first screen with four role paths, live proof on the status page, a stricter SQL guard and browser code in small, checked modules.
+**v0.9** adds a page of live demos (break-it run, SQL over the study tables, search inspector), uncertainty in the simulator and closest supported questions after a refusal. **v0.8** added a first screen with four role paths, live proof on the status page, a stricter SQL guard and browser code in small, checked modules.
 
 **v0.7** adds the guarded hybrid planner (off until a recorded gate passes), aggregate marts with guarded SQL, refusal reasons, follow-ups, a tour, share links, an order scorer, opt-in feedback, a status page, per-visitor rate limits, security headers, staged deploys with automatic rollback and supply-chain checks. The declared v2 delivery experiment and its tooling are in place; its results wait for a run on the pinned archive. The React rebuild that was started on a side branch is retired ([ADR 4](adr/0004-keep-the-plain-javascript-frontend.md)).
 

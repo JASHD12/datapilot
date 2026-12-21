@@ -1,5 +1,5 @@
 /** The role cards and demo buttons of the first screen. The markup is static, in index.html. */
-import {$, $$, nearest, waitFor} from './ui.js?v=0.8.0-8bb7f32f';
+import {$, $$, nearest, waitFor} from './ui.js?v=0.9.0-867e0c18';
 
 const ready = '.dp-queue-panel:not([aria-busy])';
 /** Open a demo on its own page and start it. Its recorded result shows at once, also without an API. */
@@ -49,6 +49,6 @@ export function setupFront(config) {
     }
     const demo = nearest(event, '[data-demo]');
     if (demo) runDemo(demos[demo.dataset.demo]);
-    if (nearest(event, '.dp-tour-start')) (await import('./tour.js?v=0.8.0-8bb7f32f')).startTour({config: config()});
+    if (nearest(event, '.dp-tour-start')) (await import('./tour.js?v=0.9.0-867e0c18')).startTour({config: config()});
   });
 }

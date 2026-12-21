@@ -750,3 +750,11 @@ main {padding:28px var(--gutter) 40px;max-width:1512px}
 .dp-ranks td b {display:inline-block;min-width:30px;padding:2px 7px;border-radius:7px;text-align:center;font-variant-numeric:tabular-nums}
 .dp-ranks td.top b {background:var(--blue-soft);color:var(--blue-dark)}
 @media(max-width:700px) {.dp-ranks td small {display:inline}}
+@media (max-width: 600px) {
+  .dp-odds th,
+  .dp-odds td {
+    padding-inline: 6px;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}

@@ -1,8 +1,8 @@
 /** What the live demos share: the live or recorded label, the source links and reaching a sleeping API. */
-import {showConnection} from './analyst-ui.js?v=0.8.0-8bb7f32f';
-import {readJSON} from './api-client.js?v=0.8.0-8bb7f32f';
-import {waitForReady} from './live.js?v=0.8.0-8bb7f32f';
-import {esc} from './ui.js?v=0.8.0-8bb7f32f';
+import {showConnection} from './analyst-ui.js?v=0.9.0-867e0c18';
+import {readJSON} from './api-client.js?v=0.9.0-867e0c18';
+import {waitForReady} from './live.js?v=0.9.0-867e0c18';
+import {esc} from './ui.js?v=0.9.0-867e0c18';
 
 const repo = 'https://github.com/JASHD12/datapilot/blob/main/';
 

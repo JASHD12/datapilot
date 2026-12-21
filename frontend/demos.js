@@ -1,13 +1,13 @@
 /** The live demos. Each one is a module that loads when it is opened. Nothing runs until a visitor starts it. */
-import {publicData, showConnection} from './analyst-ui.js?v=0.8.0-8bb7f32f';
-import {readJSON} from './api-client.js?v=0.8.0-8bb7f32f';
-import {esc} from './ui.js?v=0.8.0-8bb7f32f';
+import {publicData, showConnection} from './analyst-ui.js?v=0.9.0-867e0c18';
+import {readJSON} from './api-client.js?v=0.9.0-867e0c18';
+import {esc} from './ui.js?v=0.9.0-867e0c18';
 
 /** @type {Record<string, {name: string, load: () => Promise<{mount: (root: HTMLElement, context: any) => void}>}>} */
 const demos = {
-  break: {name: 'Try to break it', load: () => import('./demo-break.js?v=0.8.0-8bb7f32f')},
-  tables: {name: 'Query the tables', load: () => import('./demo-tables.js?v=0.8.0-8bb7f32f')},
-  search: {name: 'Inspect the search', load: () => import('./demo-search.js?v=0.8.0-8bb7f32f')},
+  break: {name: 'Try to break it', load: () => import('./demo-break.js?v=0.9.0-867e0c18')},
+  tables: {name: 'Query the tables', load: () => import('./demo-tables.js?v=0.9.0-867e0c18')},
+  search: {name: 'Inspect the search', load: () => import('./demo-search.js?v=0.9.0-867e0c18')},
 };
 
 /**

@@ -4,6 +4,8 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.9.0] · Live demos
+
 ### Added
 - "Live demos", a page whose demos load when opened and run only when started. Without a live API each shows a recorded, dated result from `frontend/demo-records.json`, written by `scripts/record_demos.py`; `--check` repeats the records in CI.
 - Break-it run (G6): eight hostile or unclear requests, and the visitor's own, sent one after another, with the outcome, the deciding stage, the tools that ran and the time. It also shows a request that still gets an answer although the test set expects a refusal.

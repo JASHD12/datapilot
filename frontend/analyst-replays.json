@@ -102,13 +102,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 2.847,
+          "total_ms": 4.535,
           "stages": {
-            "propose": 0.049,
-            "validate": 0.062,
-            "tool:simulate_review_queue": 1.411,
-            "execute": 1.42,
-            "compose": 0.018
+            "propose": 0.061,
+            "validate": 0.093,
+            "tool:simulate_review_queue": 2.24,
+            "execute": 2.25,
+            "compose": 0.087
           }
         }
       }
@@ -218,13 +218,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 2.969,
+          "total_ms": 4.475,
           "stages": {
-            "propose": 0.047,
-            "validate": 0.052,
-            "tool:compare_delivery_models": 1.471,
-            "execute": 1.479,
-            "compose": 0.015
+            "propose": 0.046,
+            "validate": 0.078,
+            "tool:compare_delivery_models": 2.303,
+            "execute": 2.312,
+            "compose": 0.021
           }
         }
       }
@@ -305,13 +305,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 2.228,
+          "total_ms": 3.256,
           "stages": {
-            "propose": 0.054,
-            "validate": 0.062,
-            "tool:query_delivery_metrics": 0.742,
-            "execute": 0.747,
-            "compose": 0.015
+            "propose": 0.056,
+            "validate": 0.157,
+            "tool:query_delivery_metrics": 0.936,
+            "execute": 0.942,
+            "compose": 0.02
           }
         }
       }
@@ -404,13 +404,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 1.44,
+          "total_ms": 2.173,
           "stages": {
-            "propose": 0.046,
-            "validate": 0.06,
-            "tool:get_model_card": 0.008,
-            "execute": 0.012,
-            "compose": 0.012
+            "propose": 0.053,
+            "validate": 0.083,
+            "tool:get_model_card": 0.012,
+            "execute": 0.019,
+            "compose": 0.078
           }
         }
       }
@@ -441,11 +441,11 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 1.073,
+          "total_ms": 1.671,
           "stages": {
-            "propose": 0.01,
-            "validate": 0.022,
-            "compose": 0.004
+            "propose": 0.013,
+            "validate": 0.036,
+            "compose": 0.005
           }
         }
       }
@@ -526,13 +526,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 2.135,
+          "total_ms": 3.257,
           "stages": {
-            "propose": 0.047,
-            "validate": 0.096,
-            "tool:query_delivery_metrics": 0.767,
-            "execute": 0.773,
-            "compose": 0.015
+            "propose": 0.063,
+            "validate": 0.089,
+            "tool:query_delivery_metrics": 0.979,
+            "execute": 0.984,
+            "compose": 0.017
           }
         }
       }
@@ -613,13 +613,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 2.212,
+          "total_ms": 3.271,
           "stages": {
-            "propose": 0.061,
-            "validate": 0.067,
-            "tool:query_delivery_metrics": 0.719,
-            "execute": 0.724,
-            "compose": 0.015
+            "propose": 0.122,
+            "validate": 0.101,
+            "tool:query_delivery_metrics": 0.888,
+            "execute": 0.893,
+            "compose": 0.016
           }
         }
       }
@@ -690,13 +690,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 547.962,
+          "total_ms": 601.527,
           "stages": {
-            "propose": 0.375,
-            "validate": 0.082,
-            "tool:search_evidence": 545.716,
-            "execute": 545.736,
-            "compose": 0.029
+            "propose": 0.534,
+            "validate": 0.115,
+            "tool:search_evidence": 598.012,
+            "execute": 598.043,
+            "compose": 0.043
           }
         }
       }
@@ -858,14 +858,14 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 4.92,
+          "total_ms": 7.135,
           "stages": {
-            "propose": 0.103,
-            "validate": 0.092,
-            "tool:compare_delivery_models": 2.161,
-            "tool:get_dataset_summary": 0.614,
-            "execute": 2.796,
-            "compose": 0.025
+            "propose": 0.144,
+            "validate": 0.113,
+            "tool:compare_delivery_models": 3.2,
+            "tool:get_dataset_summary": 1.081,
+            "execute": 4.312,
+            "compose": 0.037
           }
         }
       }
@@ -953,13 +953,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 2.776,
+          "total_ms": 4.188,
           "stages": {
-            "propose": 0.089,
-            "validate": 0.076,
-            "tool:query_delivery_metrics": 0.937,
-            "execute": 0.947,
-            "compose": 0.018
+            "propose": 0.12,
+            "validate": 0.098,
+            "tool:query_delivery_metrics": 1.696,
+            "execute": 1.712,
+            "compose": 0.029
           }
         }
       }
@@ -1047,13 +1047,13 @@
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 2.687,
+          "total_ms": 4.048,
           "stages": {
-            "propose": 0.051,
-            "validate": 0.063,
-            "tool:query_delivery_metrics": 0.963,
-            "execute": 0.968,
-            "compose": 0.043
+            "propose": 0.075,
+            "validate": 0.089,
+            "tool:query_delivery_metrics": 1.629,
+            "execute": 1.636,
+            "compose": 0.025
           }
         }
       }
