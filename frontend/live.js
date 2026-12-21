@@ -1,6 +1,7 @@
 /** Wake handling and shareable links for the analyst. No dependencies, no storage beyond the URL. */
 
 const LANGUAGES = new Set(['en', 'pt', 'de', 'hi']);
+const ROLES = new Set(['ai', 'ml', 'data', 'software']);
 
 /**
  * Poll `${base}/ready` until the service answers ready, with backoff from 2 s to 10 s.
@@ -49,7 +50,7 @@ export async function waitForReady(
   return false;
 }
 
-/** Read `#analyst?q=…&k=…&lang=…&tour=1`. Unknown or out-of-range values are dropped.
+/** Read `#analyst?q=…&k=…&lang=…&role=…&tour=1`. Unknown or out-of-range values are dropped.
  * @param {string} hash
  */
 export function parseShare(hash) {
@@ -63,6 +64,7 @@ export function parseShare(hash) {
   if (k !== null && /^\d{1,3}$/.test(k) && Number(k) <= 400) result.capacity = Number(k);
   const lang = params.get('lang');
   if (LANGUAGES.has(lang)) result.language = lang;
+  if (ROLES.has(params.get('role'))) result.role = params.get('role');
   if (params.get('tour') === '1') result.tour = true;
   return result;
 }

@@ -1,9 +1,29 @@
-/** The four engineering perspectives: a finding, a decision, a limit and where to check it. */
+/**
+ * The four engineering perspectives: a finding, a decision, a limit and where to check it.
+ * `front` is the short version. scripts/build_front_page.py writes it into index.html, so run that after a change.
+ */
 // This case study describes the published Olist experiments, even in a local workspace.
 // Source links beside each result point to the matching protocol, report and test.
 export const pathsByRole = {
   ai: {
     title: 'AI engineering',
+    front: {
+      name: 'AI',
+      action: 'try to break it',
+      demo: {
+        text: 'Ask for a refund policy',
+        note: 'The data cannot answer this. See where the request stops.',
+        run: 'refusal',
+      },
+      read: [
+        ['src/datapilot/analyst/engine.py', 'Engine and its checks'],
+        ['tests/test_sql_guard.py', 'SQL guard tests'],
+      ],
+      ask: [
+        'Why did the fine-tuned planner lose, and what would make you ship it?',
+        'Which bad requests still get an answer, and how would you find more of them?',
+      ],
+    },
     question: 'Should a fine-tuned model choose the tools?',
     decision:
       'Route supported questions through typed rules. Use retrieval for source passages and check every proposed tool ' +
@@ -23,6 +43,25 @@ export const pathsByRole = {
   },
   ml: {
     title: 'Machine learning',
+    front: {
+      name: 'ML',
+      question: 'Does the trained model beat a simple sort?',
+      action: 'compare the rankings',
+      demo: {
+        text: 'Review 80 orders',
+        note: 'Compare the model with three simple rankings at the same budget.',
+        run: 'rankings',
+      },
+      read: [
+        ['src/datapilot/features.py', 'Point-in-time features'],
+        ['tests/test_features.py', 'Feature tests'],
+      ],
+      check: ['587 of 674', 'late holdout orders found, at 4.99% precision', 'docs/ANALYST.md'],
+      ask: [
+        'The model finds 87% of late orders and is right 5% of the time. Who could use that?',
+        'How do you know that a feature uses nothing from after the prediction time?',
+      ],
+    },
     question: 'Will the training and serving paths agree?',
     decision:
       'Train on past orders whose outcomes were known before the cutoff. Export the same four inputs, coefficients and ' +
@@ -41,6 +80,19 @@ export const pathsByRole = {
   },
   data: {
     title: 'Data science',
+    front: {
+      name: 'Data',
+      action: 'change the budget',
+      demo: {text: 'Review 20 orders', note: 'See how few late orders each comparison rests on.', run: 'budget'},
+      read: [
+        ['docs/EXPERIMENT_DESIGN.md', 'Experiment design'],
+        ['scripts/power_analysis.py', 'Power analysis'],
+      ],
+      ask: [
+        'What can 11 late orders settle, and what would you run next?',
+        'How many orders would a real experiment need, and why?',
+      ],
+    },
     question: 'Which orders should a team review first?',
     decision:
       'Compare rankings under the same review budget. Count late deliveries among the first 40 orders in each queue and ' +
@@ -59,6 +111,23 @@ export const pathsByRole = {
   },
   software: {
     title: 'Software engineering',
+    front: {
+      name: 'Software',
+      action: 'check the live service',
+      demo: {
+        text: 'Open the status page',
+        note: 'Uptime, wake times and what the running process reports.',
+        href: '#status',
+      },
+      read: [
+        ['src/datapilot/analyst/api.py', 'API and admission queue'],
+        ['tests/test_analyst.py', 'API and privacy tests'],
+      ],
+      ask: [
+        'What does the seventh simultaneous request get, and why?',
+        'What happens to a question sent while the API is asleep?',
+      ],
+    },
     question: 'How does the service bound a request?',
     decision:
       'Accept a typed FastAPI request, bind parameters to fixed SQL and check exceptional model proposals with the SQL ' +

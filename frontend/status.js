@@ -1,5 +1,5 @@
 /** Service status: this process (ops summary) and probe history (status branch). Shows only measured values. */
-import {esc} from './ui.js?v=0.7.0-7c5aa6f1';
+import {esc} from './ui.js?v=0.7.0-c7be46c7';
 
 const fmt = (value, digits = 1) =>
   Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';

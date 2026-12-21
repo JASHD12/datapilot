@@ -1,17 +1,7 @@
 /** A five-step guided tour that drives the real interface. State lives in sessionStorage only. */
-import {$, $$, esc, nearest} from './ui.js?v=0.7.0-7c5aa6f1';
+import {$, $$, esc, nearest, waitFor} from './ui.js?v=0.7.0-c7be46c7';
 
 const KEY = 'datapilot-tour-step';
-
-async function waitFor(selector, timeout = 8000) {
-  const started = Date.now();
-  while (Date.now() - started < timeout) {
-    const element = document.querySelector(selector);
-    if (element) return element;
-    await new Promise(resolve => setTimeout(resolve, 80));
-  }
-  return null;
-}
 
 async function onAnalyst() {
   if (!location.hash.startsWith('#analyst') && location.hash) location.hash = '#analyst';
@@ -61,7 +51,7 @@ export const STEPS = [
     files: ['frontend/review-queue.js', 'docs/BENCHMARKS.md'],
     run: async () => {
       await onAnalyst();
-      (await waitFor('[data-count="80"]'))?.click();
+      (await waitFor('.dp-queue-panel:not([aria-busy]) [data-count="80"]'))?.click();
       document.querySelector('.dp-queue-panel')?.scrollIntoView({block: 'start'});
     },
   },

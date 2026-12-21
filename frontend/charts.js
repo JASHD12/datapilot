@@ -1,6 +1,6 @@
 /** Charts and result tables. Labels stay in HTML, so resizing never shrinks them. */
-import {results, source, state} from './state.js?v=0.7.0-7c5aa6f1';
-import {empty, esc, number, percent, table} from './ui.js?v=0.7.0-7c5aa6f1';
+import {results, source, state} from './state.js?v=0.7.0-c7be46c7';
+import {empty, esc, number, percent, table} from './ui.js?v=0.7.0-c7be46c7';
 
 function chartTable(rows, title, sourceLabel) {
   return `<details class="chart-values"><summary>View data table · ${number(rows.length)} rows</summary>

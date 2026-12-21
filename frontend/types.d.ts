@@ -6,6 +6,9 @@ export interface SiteConfig {
   live_url?: string;
   analyst_api_url?: string;
   status_summary_url?: string;
+  /** Link text and address, shown on the first screen. */
+  contact?: Record<string, string>;
+  roles_sought?: string;
   /** Only the local app sets this. */
   workspace_api?: boolean;
 }
@@ -15,6 +18,7 @@ export interface Share {
   question?: string;
   capacity?: number;
   language?: string;
+  role?: string;
   tour?: boolean;
 }
 

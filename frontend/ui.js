@@ -17,6 +17,17 @@ export const $$ = (selector, scope = document) => [...scope.querySelectorAll(sel
  */
 export const nearest = (event, selector) => /** @type {Element} */ (event.target).closest(selector);
 
+/** Wait until an element matches, for example after a page has loaded. Null after the timeout. */
+export async function waitFor(selector, timeout = 8000) {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const element = $(selector);
+    if (element) return element;
+    await new Promise(resolve => setTimeout(resolve, 80));
+  }
+  return null;
+}
+
 /** Escape a value for HTML text and quoted attributes. */
 export const esc = value =>
   String(value ?? '').replace(
@@ -51,6 +62,7 @@ const paths = {
   ask: '<path d="M3 4h16v12H9l-5 4v-4H3zM7 8h8M7 12h5"/>',
   studies: '<path d="M4 3h14v17H4zM7 7h8M7 11h4M7 15l2 2 5-5"/>',
   project: '<path d="M4 18 18 4M7 4h11v11M4 5v13h13"/>',
+  workbench: '<path d="M3 7h16v11H3zM8 7V4h6v3M3 12h16"/>',
   upload: '<path d="M11 15V3m-4 4 4-4 4 4M3 14v5h16v-5"/>',
   shield: '<path d="m11 2 8 3v6c0 5-8 9-8 9S3 16 3 11V5zM7 10l3 3 5-6"/>',
   database: '<ellipse cx="11" cy="5" rx="8" ry="3"/><path d="M3 5v12c0 4 16 4 16 0V5M3 11c0 4 16 4 16 0"/>',

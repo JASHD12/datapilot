@@ -1,14 +1,14 @@
 /** The analyst page. */
-import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.7.0-7c5aa6f1';
-import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.7.0-7c5aa6f1';
-import {glyph, heading, publicData, saved, showConnection} from './analyst-ui.js?v=0.7.0-7c5aa6f1';
-import {outcome, readJSON, validAnswer} from './api-client.js?v=0.7.0-7c5aa6f1';
-import {shareLink, waitForReady} from './live.js?v=0.7.0-7c5aa6f1';
-import {drawQueue, emptyQueue} from './queue-panel.js?v=0.7.0-7c5aa6f1';
-import {reviewQueue} from './review-queue.js?v=0.7.0-7c5aa6f1';
-import {mountScorer} from './scorer.js?v=0.7.0-7c5aa6f1';
-import {startTour} from './tour.js?v=0.7.0-7c5aa6f1';
-import {esc, nearest} from './ui.js?v=0.7.0-7c5aa6f1';
+import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.7.0-c7be46c7';
+import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.7.0-c7be46c7';
+import {glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.7.0-c7be46c7';
+import {outcome, readJSON, validAnswer} from './api-client.js?v=0.7.0-c7be46c7';
+import {shareLink, waitForReady} from './live.js?v=0.7.0-c7be46c7';
+import {drawQueue, emptyQueue} from './queue-panel.js?v=0.7.0-c7be46c7';
+import {reviewQueue} from './review-queue.js?v=0.7.0-c7be46c7';
+import {mountScorer} from './scorer.js?v=0.7.0-c7be46c7';
+import {startTour} from './tour.js?v=0.7.0-c7be46c7';
+import {esc, nearest} from './ui.js?v=0.7.0-c7be46c7';
 
 /**
  * Draw the question form, the answer, the review simulator and the order scorer.
@@ -16,16 +16,8 @@ import {esc, nearest} from './ui.js?v=0.7.0-7c5aa6f1';
  * @param {import('./types.d.ts').PageContext} context
  */
 export function mount(root, {indicator, base, config, signal, share = {}}) {
-  root.innerHTML =
-    heading(
-      'Which orders should you review first?',
-      'Compare four approaches using 400 historical orders.',
-      '#evaluations',
-      'See evaluations',
-    ) +
-    `<section class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator" aria-busy="true"></section>
-    <div class="dp-grid">
-      <section class="dp-card dp-question">
+  root.innerHTML = `<div class="dp-grid">
+      <section class="dp-card dp-question" tabindex="-1" aria-label="Ask a question">
         <form id="analyst-form">
           <div class="dp-row"><h2 class="dp-title">${glyph('ask')}<label for="analyst-question">Ask DataPilot</label></h2>
           <select id="dp-examples" aria-label="Choose an example question" disabled><option>Example questions</option></select></div>
@@ -60,6 +52,7 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
         <p id="dp-announce" class="sr-only" role="status"></p>
       </section>
     </div>
+    <section class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator" aria-busy="true"></section>
     <section class="dp-card dp-scorer" aria-label="Score an order"></section>
     <nav class="dp-links" aria-label="More analysis">
       <a href="#status">Service status →</a>
@@ -85,10 +78,6 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
   const replay = find('#dp-replay');
   const submit = find('[type=submit]');
   const panel = find('.dp-queue-panel');
-  find('.dp-jump').addEventListener('click', () => {
-    panel.scrollIntoView({block: 'start'});
-    (panel.querySelector('#dp-capacity') || panel).focus({preventScroll: true});
-  });
   let replays = [],
     questions = [],
     pending = false,
@@ -469,6 +458,8 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
       panel.removeAttribute('aria-busy');
       drawQueue(panel, reviewQueue(snapshot, sample));
       panel.querySelector('#dp-capacity').addEventListener('input', updatePin);
+      // A link that only sets the capacity is about the simulator.
+      if (Number.isInteger(share.capacity) && !share.question) panel.scrollIntoView({block: 'start'});
     })
     .catch(() => {
       if (signal.aborted) return;
@@ -477,7 +468,5 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
     });
   if (share.question && !saved.answer)
     service.textContent = 'Shared question loaded.' + (base ? ' Ask live to run it.' : '');
-  const tour = find('.dp-tour-start');
-  tour?.addEventListener('click', () => startTour({config}));
   if (share.tour) startTour({config});
 }

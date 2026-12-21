@@ -1,5 +1,5 @@
 /** The page state, the active workspace and small views of it. */
-import {esc, icon, number} from './ui.js?v=0.7.0-7c5aa6f1';
+import {esc, icon, number} from './ui.js?v=0.7.0-c7be46c7';
 
 // app.js sets this. Modules call render() after they change the state.
 const page = {draw: () => {}};
@@ -7,8 +7,9 @@ export const onRender = draw => {
   page.draw = draw;
 };
 export const render = () => page.draw();
-/** @type {HTMLElement} */
-export const main = document.querySelector('#main');
+/** Where a page draws itself: below the first screen, inside <main>.
+ * @type {HTMLElement} */
+export const main = document.querySelector('#page');
 
 /**
  * Pages add their own fields, for example the choices of the research studies.

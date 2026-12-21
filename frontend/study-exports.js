@@ -1,7 +1,7 @@
 /** Download a research study as JSON or as a Markdown report. */
-import {datasetUrl, state} from './state.js?v=0.7.0-7c5aa6f1';
-import {retrievalMetrics} from './study-retrieval.js?v=0.7.0-7c5aa6f1';
-import {download, toast} from './ui.js?v=0.7.0-7c5aa6f1';
+import {datasetUrl, state} from './state.js?v=0.7.0-c7be46c7';
+import {retrievalMetrics} from './study-retrieval.js?v=0.7.0-c7be46c7';
+import {download, toast} from './ui.js?v=0.7.0-c7be46c7';
 
 const docs = 'https://github.com/JASHD12/datapilot/blob/main/docs';
 const list = items => (items || []).map(item => '- ' + item).join('\n');

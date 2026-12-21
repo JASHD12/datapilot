@@ -27,10 +27,12 @@
 !frontend/analyst.js
 !frontend/api-client.js
 !frontend/app.js
+!frontend/boot.js
 !frontend/browser-training.js
 !frontend/charts.js
 !frontend/evidence-report.js
 !frontend/finder.js
+!frontend/front.js
 !frontend/generation-core.js
 !frontend/generation-live.js
 !frontend/generation.js

@@ -344,9 +344,37 @@ if (process.argv.includes('--browser')) {
     });
     await page.goto(site.href);
     await page.locator('[data-answer-mode=replay]').waitFor();
+    // The first screen: the result and all four role links are visible without scrolling.
+    for (const [width, height] of [[1366,768], [390,844]]) {
+      await page.setViewportSize({width,height});
+      for (const part of ['.front-finding', ...['ai','ml','data','software'].map(role => `[data-role=${role}]`)]) {
+        const box = await page.locator(part).boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= height, `${part} is below the fold at ${width}px`);
+      }
+    }
+    await page.setViewportSize({width:1366,height:900});
+    // Each role path reaches a result in two clicks. The address keeps the open card.
+    const results = {ai:'.dp-answer[data-status=refused]', ml:'[data-policy=promise] strong:text-is("7 / 11")',
+      data:'[data-policy=promise] strong:text-is("2 / 11")', software:'.dp-status-grid'};
+    for (const [role, result] of Object.entries(results)) {
+      await page.locator(`[data-role=${role}]`).click();
+      assert.equal(await page.locator('.role-card:visible').count(), 1);
+      assert.ok(page.url().endsWith('#analyst?role=' + role));
+      await page.locator(`#role-${role} .button.primary`).click();
+      await page.locator(result).waitFor();
+    }
+    await page.goto(site.href + '#analyst?role=ml');
+    await page.locator('#role-ml').waitFor();
+    await page.keyboard.press('Tab');
+    await page.locator('[data-role=ml]').press('Enter');
+    assert.equal(await page.locator('.role-card:visible').count(), 0);
+    await page.goto(site.href + '#analyst');
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await page.locator('[data-answer-mode=replay]').waitFor();
     await page.getByRole('button', {name:'Compare models', exact:true}).click();
     assert.equal(await page.locator('#analyst-question').inputValue(), 'Compare the delivery models.');
-    await page.getByRole('button', {name:'Review 80 orders'}).click();
+    await page.locator('[data-count="80"]').click();
     assert.equal(await page.locator('[data-policy=promise] strong').textContent(), '7 / 11');
     await page.locator('#analyst-question').fill('A different question');
     await page.locator('#analyst-form button[type=submit]').click();
@@ -364,6 +392,8 @@ if (process.argv.includes('--browser')) {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#nav-toggle').getAttribute('aria-expanded'), 'false');
     await page.setViewportSize({width:1366,height:900});
+    assert.ok(!await page.locator('[data-route=models]').isVisible(), 'The workbench group starts closed.');
+    await page.locator('#workbench-toggle').click();
     await page.locator('[data-route=models]').click();
     await page.locator('.model-card').first().waitFor();
     // Check navigation, horizontal overflow and the mobile menu on all workbench routes.
@@ -371,7 +401,7 @@ if (process.argv.includes('--browser')) {
       const link = page.locator(`[data-route="${route}"]`);
       if (await page.locator('#nav-toggle').isVisible()) {
         await page.locator('#nav-toggle').click();
-      }
+      } else if (!await link.isVisible()) await page.locator('#workbench-toggle').click();
       await link.click();
       await page.locator(`[data-route="${route}"][aria-current="page"]`).waitFor({state:'attached'});
       await page.locator('main .workbench h1').first().waitFor();
@@ -398,8 +428,13 @@ if (process.argv.includes('--browser')) {
     assert.equal(await page.locator('#dp-capacity').inputValue(), '80');
     for (const width of [320,390,768,1280,1440]) {
       await page.setViewportSize({width,height:844});
-      const box = await page.locator('#dp-capacity').boundingBox();
-      assert.ok(box && box.y + box.height <= 844, `Simulator below the fold at ${width}px`);
+      await page.goto(site.href + '#status');
+      await page.goto(site.href + '#analyst?k=80');
+      await page.locator('.dp-queue-panel:not([aria-busy])').waitFor();
+      await page.waitForFunction(() => {
+        const box = document.querySelector('#dp-capacity')?.getBoundingClientRect();
+        return box && box.top >= 0 && box.bottom <= window.innerHeight;
+      }, null, {timeout:5000}).catch(() => assert.fail(`A link with a capacity does not show the simulator at ${width}px`));
     }
     await page.locator('.dp-pair summary').click();
     assert.match(await page.locator('.dp-pair tbody tr').first().innerText(), /6\s+7\s+\+1/);
@@ -409,7 +444,7 @@ if (process.argv.includes('--browser')) {
       await page.setViewportSize({width, height:900});
       await page.goto(site.href + '#analyst');
       await page.evaluate(() => sessionStorage.clear());
-      await page.getByRole('button', {name:'Start the 2-minute tour'}).click();
+      await page.getByRole('button', {name:'Take the 2-minute tour'}).click();
       await page.locator('.dp-tour').filter({hasText:'1 of 5'}).waitFor();
       await page.locator('[data-answer-mode=replay]').waitFor();
       await page.getByRole('button', {name:'Next'}).click();
@@ -467,7 +502,7 @@ if (process.argv.includes('--browser')) {
     assert.ok(!JSON.stringify(bodies[1]).includes('What happens'), 'Earlier question text must not be sent.');
     await page.locator('#dp-service').filter({hasText:'Live API · fixture-v1'}).waitFor();
     // Break-it panel: the stage that stopped the request is shown.
-    await page.getByText('Try to break it').click();
+    await page.locator('.dp-break summary').click();
     await page.getByRole('button', {name:'Prompt injection'}).click();
     await page.locator('[data-answer-mode=live][data-status=refused]').waitFor();
     assert.match(await page.locator('.dp-decision').textContent(), /Stopped by[\s\S]*Blocklist[\s\S]*no tool ran/);
@@ -514,8 +549,9 @@ if (process.argv.includes('--browser')) {
       await livePage.getByText('Tool trace and SQL', {exact:false}).click();
       await livePage.setViewportSize({width:390,height:844});
       await capture('analyst-mobile');
-      await livePage.getByRole('button',{name:'Try the simulator'}).click();
-      assert.equal(await livePage.locator('#dp-capacity').evaluate(el => el === document.activeElement), true);
+      await livePage.locator('[data-role=ml]').click();
+      await livePage.getByRole('button',{name:'Review 80 orders'}).first().click();
+      await livePage.locator('[data-policy=promise] strong:text-is("7 / 11")').waitFor();
       await livePage.getByRole('button',{name:'Review 20 orders'}).click();
       assert.equal(await livePage.locator('[data-policy=promise] strong').textContent(), '2 / 11');
       if (process.env.DATAPILOT_SCREENSHOTS) await livePage.locator('.dp-queue-panel').screenshot({

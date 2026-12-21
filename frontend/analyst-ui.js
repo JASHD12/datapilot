@@ -1,5 +1,5 @@
 /** Helpers for the analyst, evaluations and status pages. */
-import {esc} from './ui.js?v=0.7.0-7c5aa6f1';
+import {esc} from './ui.js?v=0.7.0-c7be46c7';
 
 export const number = (value, digits = 2) => value.toLocaleString('en-US', {maximumFractionDigits: digits});
 
@@ -32,22 +32,13 @@ export function showConnection(indicator, text, replay = false) {
 }
 
 export function heading(title, description, href, link) {
-  const overview = href === '#evaluations';
-  return `<header class="dp-heading${overview ? ' dp-overview' : ''}">
-    <div><div class="eyebrow">${overview ? 'Olist · Delivery operations' : 'Olist · Evaluation report'}</div>
+  return `<header class="dp-heading"><div>
+    <div class="eyebrow">Olist · Evaluation report</div>
     <h1>${title}</h1><p>${description}</p>
     <div class="dp-heading-actions">
-      ${
-        overview
-          ? '<button type="button" class="dp-heading-link dp-tour-start">Start the 2-minute tour</button><a ' +
-            'class="dp-heading-link dp-contrib" href="#project?view=ai">My contribution ↗</a><button type="button" ' +
-            'class="dp-heading-link dp-jump">Try the simulator ↓</button>'
-          : ''
-      }
-      <a class="dp-heading-link" href="${href}">${glyph(overview ? 'checks' : 'ask')}${link} <span aria-hidden="true">→</span></a>
+      <a class="dp-heading-link" href="${href}">${glyph('ask')}${link} <span aria-hidden="true">→</span></a>
     </div>
-    </div>
-  </header>`;
+  </div></header>`;
 }
 
 export function benchmarkTable(title, description, headers, rows, footnote) {

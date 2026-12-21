@@ -1,40 +1,42 @@
 /** Start-up, navigation, theme and routing. Each page is a module that loads when it is opened. */
-import {analystOrigin} from './api-client.js?v=0.7.0-7c5aa6f1';
-import {setupFinder} from './finder.js?v=0.7.0-7c5aa6f1';
-import {parseShare} from './live.js?v=0.7.0-7c5aa6f1';
-import {labels, main, onRender, render, state} from './state.js?v=0.7.0-7c5aa6f1';
-import {$, $$, icon, nearest} from './ui.js?v=0.7.0-7c5aa6f1';
-import {addShortcuts, readStudyFilters, setView} from './views.js?v=0.7.0-7c5aa6f1';
+import {analystOrigin} from './api-client.js?v=0.7.0-c7be46c7';
+import {setupFinder} from './finder.js?v=0.7.0-c7be46c7';
+import {setupFront, showRole} from './front.js?v=0.7.0-c7be46c7';
+import {parseShare} from './live.js?v=0.7.0-c7be46c7';
+import {labels, main, onRender, render, state} from './state.js?v=0.7.0-c7be46c7';
+import {$, $$, icon, nearest} from './ui.js?v=0.7.0-c7be46c7';
+import {addShortcuts, readStudyFilters, setView} from './views.js?v=0.7.0-c7be46c7';
 import {
   actions,
   loadWorkspace,
   markConnection,
   setupUploads,
   showProjectConnection,
-} from './workspace.js?v=0.7.0-7c5aa6f1';
+} from './workspace.js?v=0.7.0-c7be46c7';
 
-const data = () => import('./page-data.js?v=0.7.0-7c5aa6f1');
-const evidence = () => import('./page-evidence.js?v=0.7.0-7c5aa6f1');
+const data = () => import('./page-data.js?v=0.7.0-c7be46c7');
+const evidence = () => import('./page-evidence.js?v=0.7.0-c7be46c7');
 /**
  * A page module exports `mount` to fill an element itself, or `views` with one HTML function per route.
  * With `views` it may add `actions`, `forms` and `opened`, which runs after each draw.
  */
 const loaders = {
-  analyst: () => import('./analyst.js?v=0.7.0-7c5aa6f1'),
-  evaluations: () => import('./page-evaluations.js?v=0.7.0-7c5aa6f1'),
-  status: () => import('./status.js?v=0.7.0-7c5aa6f1'),
-  project: () => import('./page-project.js?v=0.7.0-7c5aa6f1'),
+  analyst: () => import('./analyst.js?v=0.7.0-c7be46c7'),
+  evaluations: () => import('./page-evaluations.js?v=0.7.0-c7be46c7'),
+  status: () => import('./status.js?v=0.7.0-c7be46c7'),
+  project: () => import('./page-project.js?v=0.7.0-c7be46c7'),
   explore: data,
   forecast: data,
   segments: data,
-  models: () => import('./page-models.js?v=0.7.0-7c5aa6f1'),
+  models: () => import('./page-models.js?v=0.7.0-c7be46c7'),
   reviews: evidence,
   knowledge: evidence,
   ask: evidence,
-  studies: () => import('./page-studies.js?v=0.7.0-7c5aa6f1'),
+  studies: () => import('./page-studies.js?v=0.7.0-c7be46c7'),
 };
 /** @type {Record<string, import('./types.d.ts').Page>} */
 const pages = {};
+const homeTitle = document.title;
 let unmount = null;
 
 function setupNavigation() {
@@ -43,6 +45,11 @@ function setupNavigation() {
   const navigation = $('#navigation');
   $$('[data-route]', navigation).forEach(link => {
     link.title = labels[link.dataset.route] || link.textContent.trim();
+  });
+  // The workbench pages stay in one closed group until a visitor, or a link to one of them, opens it.
+  $('#workbench-toggle').addEventListener('click', event => {
+    const toggle = event.currentTarget;
+    toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
   });
   // The compact menu survives route changes and workbench renders.
   const mobile = matchMedia('(max-width: 760px)');
@@ -69,7 +76,7 @@ function setupNavigation() {
   window.addEventListener('hashchange', close);
   $('.skip-link').addEventListener('click', event => {
     event.preventDefault();
-    main.focus();
+    $('#main').focus();
   });
 }
 
@@ -104,7 +111,9 @@ function markRoute() {
   const candidate = location.hash.slice(1).split('?')[0];
   state.route = Object.hasOwn(labels, candidate) ? candidate : 'analyst';
   $('#breadcrumb-title').textContent = labels[state.route];
-  document.title = `${labels[state.route]} · DataPilot`;
+  document.documentElement.dataset.page = state.route;
+  document.title = state.route === 'analyst' ? homeTitle : `${labels[state.route]} · DataPilot`;
+  if ($(`#workbench-pages [data-route=${state.route}]`)) $('#workbench-toggle').setAttribute('aria-expanded', 'true');
   $$('[data-route]').forEach(link => {
     link.classList.toggle('active', link.dataset.route === state.route);
     link.setAttribute('aria-current', link.dataset.route === state.route ? 'page' : 'false');
@@ -132,6 +141,7 @@ async function loadPage(route) {
 function mountPage(page) {
   $('#replay-banner').hidden = true;
   const share = parseShare(location.hash);
+  if (state.route === 'analyst') showRole(share.role);
   if (new URLSearchParams(location.search).get('tour') === '1' && !sessionStorage.getItem('datapilot-tour-seen')) {
     sessionStorage.setItem('datapilot-tour-seen', '1');
     share.tour = true;
@@ -205,7 +215,7 @@ function setupEvents() {
   });
   window.addEventListener('hashchange', () => {
     render();
-    main.focus({preventScroll: true});
+    $('#main').focus({preventScroll: true});
     window.scrollTo({top: 0, behavior: 'auto'});
   });
 }
@@ -216,6 +226,7 @@ async function start() {
   setupFinder();
   setupUploads();
   setupEvents();
+  setupFront(() => state.config);
   onRender(draw);
   try {
     const response = await fetch('./site-config.json');
