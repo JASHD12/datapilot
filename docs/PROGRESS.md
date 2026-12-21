@@ -2,6 +2,12 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-21 · Cloudflare Pages launch
+
+- [The new demo](https://datapilot-analyst.pages.dev/) serves v0.7.0. Chrome sent the 40-order example to the live Hugging Face API and displayed its answer. The deployed manifest, site configuration, nine frontend assets and API version matched the release checks.
+- The verified dashboard upload used the existing Pages project. Automated Pages deploys still need both Cloudflare repository secrets. The optional Research generator shows saved examples. The previous address remains available.
+- The README, interview walkthrough, deployment workflow and uptime probe point to the verified address. No paid resources were added.
+
 ## 2026-12-20 · State check and records
 
 - **Live addresses.** API: `https://jash700-datapilot-api.hf.space`, v0.7.0. Site: `https://jashdeep-datapilot.pages.dev`, still v0.6.0 (last probe 16:04 UTC), so issue #37 stays open.

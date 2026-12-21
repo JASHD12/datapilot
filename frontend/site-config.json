@@ -3,7 +3,7 @@
   "author": "Jashdeep Singh",
   "project": "DataPilot",
   "version": "0.7.0",
-  "live_url": "https://jashdeep-datapilot.pages.dev",
+  "live_url": "https://datapilot-analyst.pages.dev",
   "analyst_api_url": "",
   "status_summary_url": "https://raw.githubusercontent.com/JASHD12/datapilot/status/summary.json"
 }
