@@ -2,7 +2,7 @@
 
 ## The 60-second demo
 
-Open the [live delivery analyst](https://jash700-datapilot-api.hf.space/) before your interview to give the Space time to wake. You can also [run it locally](#run-it-locally). If only the saved material is available, use [the recorded examples](../frontend/analyst-replays.json). Identify **Live response** or **Saved replay** before presenting an answer.
+Open the [delivery analyst](https://datapilot-analyst.pages.dev/) to try the review simulator. The Hugging Face API may need a moment to wake before you ask a live question. You can also [run it locally](#run-it-locally). If only the saved material is available, use [the recorded examples](../frontend/analyst-replays.json). Identify **Live response** or **Saved replay** before presenting an answer.
 
 | Time | Show | Explain |
 |---|---|---|

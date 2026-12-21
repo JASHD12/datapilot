@@ -4,13 +4,13 @@
 
 In a historical Olist sample of 400 orders, checking the shortest delivery promises first caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. DataPilot lets you change the review limit and inspect the DuckDB query behind each count. Eleven late orders are too few to rank the two methods; the same comparison on the full chronological holdout is declared and [waits for a run on the pinned archive](docs/TASKS.md#f2--lead-numbers-from-the-full-holdout).
 
-[**Try the live analyst →**](https://jash700-datapilot-api.hf.space/#analyst) · [Two-minute tour](https://jash700-datapilot-api.hf.space/?tour=1) · [Status](https://jash700-datapilot-api.hf.space/#status) · [Explore evaluations](https://jash700-datapilot-api.hf.space/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
+[**Try the delivery analyst →**](https://datapilot-analyst.pages.dev/#analyst) · [Guided tour](https://datapilot-analyst.pages.dev/?tour=1) · [Evaluations](https://datapilot-analyst.pages.dev/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
 
-[![DataPilot compares the four review queues at a capacity of 40 orders](docs/images/analyst-desktop.png)](https://jash700-datapilot-api.hf.space/)
+[![DataPilot compares the four review queues at a capacity of 40 orders](docs/images/analyst-desktop.png)](https://datapilot-analyst.pages.dev/)
 
 [Mobile view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [One-minute walkthrough](docs/WALKTHROUGH.md#the-60-second-demo)
 
-The Hugging Face Space serves the site and the API on free hardware, so it can sleep; the first visit may wait while it starts. A static mirror on Cloudflare Pages, which always loads, shows saved replays while it wakes the API and then sends your question; it goes live at `jashdeep-datapilot.pages.dev` once Pages deployment is switched on. Check the **Saved replay** or **Live response** label above each answer.
+The Cloudflare Pages demo opens with the review simulator and recorded examples. Live questions go to the Hugging Face API. If it is warming up, choose a saved example and check the **Saved replay** or **Live response** label above the answer. [Open the Hugging Face app](https://jash700-datapilot-api.hf.space/) · [API status](https://datapilot-analyst.pages.dev/#status)
 
 ## New in 0.7
 

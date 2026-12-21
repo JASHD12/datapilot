@@ -77,7 +77,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=jashdeep-datapilot --branch=main
+          command: pages deploy dist --project-name=datapilot-analyst --branch=main
       - name: Verify the production manifest and analyst origin
         if: steps.access.outputs.ready == 'true'
         env:
@@ -86,7 +86,7 @@ jobs:
           python - <<'PYWEB'
           import json, time, urllib.request
           from pathlib import Path
-          site = "https://jashdeep-datapilot.pages.dev"
+          site = "https://datapilot-analyst.pages.dev"
           for attempt in range(24):
               try:
                   for name in ("release-manifest.json", "site-config.json"):
@@ -102,7 +102,7 @@ jobs:
                       raise
                   time.sleep(10)
           PYWEB
-          python scripts/check_frontend_release.py --site https://jashdeep-datapilot.pages.dev --api "$ANALYST_API_URL" --manifest dist/release-manifest.json --wait 180
+          python scripts/check_frontend_release.py --site https://datapilot-analyst.pages.dev --api "$ANALYST_API_URL" --manifest dist/release-manifest.json --wait 180
           python scripts/check_frontend_release.py --site "$ANALYST_API_URL" --api "$ANALYST_API_URL" --manifest dist/release-manifest.json --wait 1200
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
