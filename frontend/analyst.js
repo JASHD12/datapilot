@@ -1,14 +1,14 @@
 /** The analyst page. */
-import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.8.0-5dde1bb4';
-import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.8.0-5dde1bb4';
-import {glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.8.0-5dde1bb4';
-import {outcome, readJSON, validAnswer} from './api-client.js?v=0.8.0-5dde1bb4';
-import {shareLink, waitForReady} from './live.js?v=0.8.0-5dde1bb4';
-import {drawQueue, emptyQueue} from './queue-panel.js?v=0.8.0-5dde1bb4';
-import {reviewQueue} from './review-queue.js?v=0.8.0-5dde1bb4';
-import {mountScorer} from './scorer.js?v=0.8.0-5dde1bb4';
-import {startTour} from './tour.js?v=0.8.0-5dde1bb4';
-import {esc, nearest} from './ui.js?v=0.8.0-5dde1bb4';
+import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.8.0-f70b733e';
+import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.8.0-f70b733e';
+import {copyLink, glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.8.0-f70b733e';
+import {outcome, readJSON, validAnswer} from './api-client.js?v=0.8.0-f70b733e';
+import {shareLink, waitForReady} from './live.js?v=0.8.0-f70b733e';
+import {drawQueue, emptyQueue} from './queue-panel.js?v=0.8.0-f70b733e';
+import {reviewQueue} from './review-queue.js?v=0.8.0-f70b733e';
+import {mountScorer} from './scorer.js?v=0.8.0-f70b733e';
+import {startTour} from './tour.js?v=0.8.0-f70b733e';
+import {esc, nearest} from './ui.js?v=0.8.0-f70b733e';
 
 /**
  * Draw the question form, the answer, the review simulator and the order scorer.
@@ -41,6 +41,7 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
               ([label, text], i) =>
                 `<button type="button" data-attack="${i}" title="${esc(text)}">${esc(label)}</button>`,
             ).join('')}</div>
+            <p><a href="#demos?demo=break">Send all of them and compare the outcomes →</a></p>
           </details>
           <div class="dp-service-row">
             <div id="dp-service" class="dp-caption" role="status"></div>
@@ -92,6 +93,7 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
     saved.answer = null;
   }
   if (Number.isInteger(share.capacity)) saved.capacity = share.capacity;
+  if (share.lists) saved.lists = share.lists;
   function showContext() {
     context.hidden = !previousPlan;
     if (!previousPlan) return;
@@ -124,25 +126,13 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
         article.querySelector('#' + button.getAttribute('aria-controls')).hidden = button !== current;
       }
     });
-    article.querySelector('[data-act=share]')?.addEventListener('click', async event => {
+    article.querySelector('[data-act=share]')?.addEventListener('click', event => {
       const link = shareLink(window.location, {
         question: item.question,
         language: match(questions)?.language || share.language,
         capacity: saved.capacity,
       });
-      try {
-        await navigator.clipboard.writeText(link);
-        event.target.textContent = 'Link copied';
-      } catch {
-        event.target.replaceWith(
-          Object.assign(document.createElement('input'), {
-            value: link,
-            readOnly: true,
-            className: 'dp-share-field',
-            ariaLabel: 'Share link',
-          }),
-        );
-      }
+      copyLink(event.target, link);
     });
     article.querySelector('[data-trace]')?.addEventListener('click', async event => {
       const button = event.target;

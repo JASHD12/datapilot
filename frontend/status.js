@@ -1,6 +1,6 @@
 /** Service status: this process (ops summary) and probe history (status branch). Shows only measured values. */
-import {proofCards} from './status-proof.js?v=0.8.0-5dde1bb4';
-import {$, esc} from './ui.js?v=0.8.0-5dde1bb4';
+import {proofCards} from './status-proof.js?v=0.8.0-f70b733e';
+import {$, esc} from './ui.js?v=0.8.0-f70b733e';
 
 const fmt = (value, digits = 1) =>
   Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';

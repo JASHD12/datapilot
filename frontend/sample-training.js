@@ -1,6 +1,6 @@
 /** Train the three sample models in a Web Worker. */
-import {render, source, state} from './state.js?v=0.8.0-5dde1bb4';
-import {revealResult, toast} from './ui.js?v=0.8.0-5dde1bb4';
+import {render, source, state} from './state.js?v=0.8.0-f70b733e';
+import {revealResult, toast} from './ui.js?v=0.8.0-f70b733e';
 
 let sampleRequestId = 0;
 
@@ -39,7 +39,7 @@ export async function runSampleComparison(task, target) {
       throw new Error('The public sample supports only its fixed delivery targets.');
     if (samplePayload.source?.archive_sha256 !== source().archive_sha256)
       throw new Error('The sample does not match this workspace source.');
-    worker = new Worker(new URL('./browser-training.js?v=0.8.0-5dde1bb4', document.baseURI));
+    worker = new Worker(new URL('./browser-training.js?v=0.8.0-f70b733e', document.baseURI));
     sampleWorker = worker;
     const result = await new Promise((resolve, reject) => {
       timer = setTimeout(() => reject(new Error('Training exceeded the 30-second demo limit.')), 30000);

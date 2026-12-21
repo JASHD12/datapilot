@@ -30,8 +30,8 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G3 | Frontend split into modules, with lint and type check (B9) | Done | – |
 | G4 | First screen with four role paths | Done; the contact row shows GitHub, Hugging Face and e-mail | H14 for résumé, LinkedIn and the role line |
 | G5 | Nightly evaluation, deploys and a "verify this number" list on the site | Done | – |
-| G6 | Break-it run | Open | – |
-| G7 | Simulator with uncertainty | Open | – |
+| G6 | Break-it run | Done | – |
+| G7 | Simulator with uncertainty | Done | – |
 | G8 | SQL sandbox | Open | – |
 | G9 | Retrieval inspector | Open | – |
 | G10 | Closest supported questions after a refusal | Open | – |

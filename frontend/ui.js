@@ -48,6 +48,7 @@ const paths = {
   analyst: '<path d="M3 4h16v12h-8l-5 4v-4H3zM6 12l3-4 3 3 4-4"/>',
   evaluations: '<rect x="3" y="3" width="16" height="16" rx="3"/><path d="m6 11 3 3 7-7"/>',
   status: '<path d="M2 11h4l2-5 4 10 2-5h6"/>',
+  demos: '<path d="M12 2 4 13h6l-1 7 9-11h-6z"/>',
   explore:
     '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" ' +
     'width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/>',

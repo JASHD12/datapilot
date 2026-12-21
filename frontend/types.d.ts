@@ -19,6 +19,11 @@ export interface Share {
   capacity?: number;
   language?: string;
   role?: string;
+  /** Two rankings to compare in the simulator. */
+  lists?: string[];
+  /** The live demo to open. */
+  demo?: string;
+  sql?: string;
   tour?: boolean;
 }
 
@@ -70,6 +75,13 @@ export interface PageContext {
   config: SiteConfig;
   signal: AbortSignal;
   share?: Share;
+}
+
+/** What demos.js passes to a demo. */
+export interface DemoContext extends PageContext {
+  share: Share;
+  /** The committed result, shown until a visitor runs the demo. */
+  record?: any;
 }
 
 export interface Page {

@@ -1,7 +1,7 @@
 /** Markup for one answer: facts, tables, charts, evidence and the decision path. */
-import {number, pretty} from './analyst-ui.js?v=0.8.0-5dde1bb4';
-import {outcome} from './api-client.js?v=0.8.0-5dde1bb4';
-import {esc} from './ui.js?v=0.8.0-5dde1bb4';
+import {number, pretty} from './analyst-ui.js?v=0.8.0-f70b733e';
+import {outcome} from './api-client.js?v=0.8.0-f70b733e';
+import {esc} from './ui.js?v=0.8.0-f70b733e';
 
 function factMarkup(facts) {
   if (!facts.length) return '';
@@ -30,6 +30,10 @@ const stageNames = {
 const routeNames = {rules: 'Rules', followup: 'Follow-up', llm: 'Guarded LLM'};
 
 const codeText = code => String(code || '').replaceAll('_', ' ');
+
+/** The stage and its reason in a few words. */
+export const decisionNames = decision =>
+  decision ? `${stageNames[decision.stage] || 'Unknown stage'}: ${codeText(decision.code)}` : '—';
 
 /** Which stage decided the outcome, and for a refusal, why. */
 export function decisionMarkup(response) {

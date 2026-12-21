@@ -1,6 +1,7 @@
 /** The review capacity simulator. */
-import {glyph, number, percent, saved} from './analyst-ui.js?v=0.8.0-5dde1bb4';
-import {esc} from './ui.js?v=0.8.0-5dde1bb4';
+import {glyph, number, percent, saved} from './analyst-ui.js?v=0.8.0-f70b733e';
+import {curvesMarkup, setupCurves} from './queue-chart.js?v=0.8.0-f70b733e';
+import {esc} from './ui.js?v=0.8.0-f70b733e';
 
 const policies = {
   promise: 'Shortest promise',
@@ -34,6 +35,7 @@ export const emptyQueue = {
   train: 0,
   holdout: 0,
   cutoff: '',
+  pair: () => ({onlyA: 0, onlyB: 0, both: 0, p: 1}),
   at: () =>
     Object.fromEntries(
       Object.keys(policies).map(key => [key, {hits: 0, missed: 0, onTime: 0, recall: 0, precision: 0}]),
@@ -82,6 +84,7 @@ export function drawQueue(root, queue) {
       <p class="dp-queue-note">Each block represents one late order. Random shows the expected count.</p>
     </div>
     </div>
+    ${curvesMarkup(queue, saved.lists)}
     <p class="dp-boundary">Only ${queue.late} of ${queue.capacity} sampled orders arrived late. These rankings cannot
       tell us whether reviewing orders would prevent delays.</p>
     <div class="dp-inspect">${compare}
@@ -95,6 +98,7 @@ export function drawQueue(root, queue) {
       <a href="#models">Inspect the models →</a>
     </details></div>`;
   const slider = root.querySelector('#dp-capacity');
+  const updateCurves = setupCurves(root.querySelector('.dp-curves'), queue, slider, saved.lists);
   function change() {
     const count = (saved.capacity = slider.valueAsNumber);
     const label = `${count} of ${queue.capacity} orders (${percent(count / queue.capacity)})`;
@@ -127,6 +131,7 @@ export function drawQueue(root, queue) {
             )}</td><td>${percent(values[key].recall)}</td></tr>`,
         )
         .join('')}</tbody></table>`;
+    updateCurves(count);
   }
   slider.addEventListener('input', change);
   root.querySelectorAll('[data-count]').forEach(button =>

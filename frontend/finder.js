@@ -1,6 +1,6 @@
 /** The page finder (Ctrl or Cmd + K). */
-import {labels} from './state.js?v=0.8.0-5dde1bb4';
-import {$, esc, icon, nearest} from './ui.js?v=0.8.0-5dde1bb4';
+import {labels} from './state.js?v=0.8.0-f70b733e';
+import {$, esc, icon, nearest} from './ui.js?v=0.8.0-f70b733e';
 
 // Local navigation only. Avoid loading the workspace or indexing any private documents.
 const finder = $('#page-search'),
@@ -13,6 +13,7 @@ const destinations = [
   ['analyst', 'Ask a question, simulate a review queue or score an order'],
   ['evaluations', 'Planner, retrieval and response times'],
   ['status', 'Uptime, release and service health'],
+  ['demos', 'Try to break the analyst and watch where each request stops'],
   ['explore', 'Preview records, categories and missing data'],
   ['models', 'Train a classifier, estimate duration and compare baselines'],
   ['forecast', 'Order volumes, weekly baseline and backtest'],

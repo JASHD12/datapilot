@@ -1,5 +1,5 @@
 /** The page state, the active workspace and small views of it. */
-import {esc, icon, number} from './ui.js?v=0.8.0-5dde1bb4';
+import {esc, icon, number} from './ui.js?v=0.8.0-f70b733e';
 
 // app.js sets this. Modules call render() after they change the state.
 const page = {draw: () => {}};
@@ -55,6 +55,7 @@ export const labels = {
   analyst: 'Delivery analyst',
   evaluations: 'Analyst evaluations',
   status: 'Service status',
+  demos: 'Live demos',
   project: 'About DataPilot',
   explore: 'Data exploration',
   models: 'Model evaluation',

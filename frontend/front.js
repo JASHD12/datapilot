@@ -1,15 +1,17 @@
 /** The role cards and demo buttons of the first screen. The markup is static, in index.html. */
-import {$, $$, nearest, waitFor} from './ui.js?v=0.8.0-5dde1bb4';
+import {$, $$, nearest, waitFor} from './ui.js?v=0.8.0-f70b733e';
 
 const ready = '.dp-queue-panel:not([aria-busy])';
+/** Open a demo on its own page and start it. Its recorded result shows at once, also without an API. */
+const demo = name => ({
+  page: `#demos?demo=${name}`,
+  after: '.dp-demo:not([aria-busy])',
+  press: '[data-run]:enabled',
+  show: '.dp-demo',
+});
 /** Each demo presses a control that is on the page, then shows its result. */
 const demos = {
-  refusal: {
-    after: '.dp-suggestions button:enabled',
-    press: '[data-attack="5"]',
-    show: '.dp-question',
-    open: '.dp-break',
-  },
+  break: demo('break'),
   rankings: {after: ready, press: '[data-count="80"]', show: '.dp-queue-panel'},
   budget: {after: ready, press: '[data-count="20"]', show: '.dp-queue-panel'},
 };
@@ -23,10 +25,10 @@ export function showRole(role) {
   }
 }
 
-async function runDemo({after, press, show, open}) {
+async function runDemo({page, after, press, show}) {
+  if (page) location.hash = page;
   if (!(await waitFor(after))) return;
-  if (open) $(open).open = true;
-  $(press).click();
+  $(press)?.click();
   $(show).scrollIntoView({block: 'start'});
   $(show).focus({preventScroll: true});
 }
@@ -47,6 +49,6 @@ export function setupFront(config) {
     }
     const demo = nearest(event, '[data-demo]');
     if (demo) runDemo(demos[demo.dataset.demo]);
-    if (nearest(event, '.dp-tour-start')) (await import('./tour.js?v=0.8.0-5dde1bb4')).startTour({config: config()});
+    if (nearest(event, '.dp-tour-start')) (await import('./tour.js?v=0.8.0-f70b733e')).startTour({config: config()});
   });
 }

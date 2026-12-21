@@ -41,15 +41,31 @@ export function reviewQueue(snapshot, sample) {
   const capacity = scores.length;
   const late = y.reduce((sum, label) => sum + label, 0);
   const cumulative = {};
+  /** The place of each late order in each list, counted from 1. */
+  const places = {};
   for (const key of ['promise', 'model', 'freight']) {
     const ranked = [...scores].sort((a, b) => b[key] - a[key] || a.index - b.index);
     const hits = [0];
     for (const {index} of ranked) hits.push(hits.at(-1) + y[index]);
     cumulative[key] = hits;
+    places[key] = new Map();
+    ranked.forEach(({index}, i) => y[index] && places[key].set(index, i + 1));
   }
   return {
     capacity,
     late,
+    /** Late orders that two lists of k orders find alone and together. */
+    pair(k, a, b) {
+      const counts = {onlyA: 0, onlyB: 0, both: 0};
+      for (const [index, place] of places[a]) {
+        const inA = place <= k;
+        const inB = places[b].get(index) <= k;
+        if (inA && inB) counts.both += 1;
+        else if (inA) counts.onlyA += 1;
+        else if (inB) counts.onlyB += 1;
+      }
+      return {...counts, p: pairedTest(counts.onlyA, counts.onlyB)};
+    },
     holdout: model.test_rows,
     cutoff: model.cutoff,
     train: model.train_rows,
@@ -70,4 +86,42 @@ export function reviewQueue(snapshot, sample) {
       };
     },
   };
+}
+
+const choose = (n, r) => {
+  let result = 1;
+  for (let i = 1; i <= r; i++) result *= (n - r + i) / i;
+  return r > n ? 0 : result;
+};
+
+/** What a random list of k orders finds: the exact hypergeometric chance of 0, 1, … late orders. */
+export function randomChances(capacity, late, k) {
+  return Array.from(
+    {length: late + 1},
+    (_, hits) => (choose(k, hits) * choose(capacity - k, late - hits)) / choose(capacity, late),
+  );
+}
+
+/** The central 95% range of a random list: at most 2.5% of the draws lie on either side. */
+export function randomBand(chances) {
+  const tail = list => {
+    let sum = 0;
+    return list.findIndex(chance => (sum += chance) > 0.025);
+  };
+  return {low: tail(chances), high: chances.length - 1 - tail([...chances].reverse())};
+}
+
+/** The chance that a random list finds at least this many. */
+export const chanceAtLeast = (chances, hits) =>
+  Math.min(
+    1,
+    chances.slice(hits).reduce((sum, chance) => sum + chance, 0),
+  );
+
+/** Exact two-sided paired test on the late orders that only one of two lists finds. */
+export function pairedTest(onlyA, onlyB) {
+  const n = onlyA + onlyB;
+  let tail = 0;
+  for (let i = 0; i <= Math.min(onlyA, onlyB); i++) tail += choose(n, i);
+  return Math.min(1, (2 * tail) / 2 ** n);
 }

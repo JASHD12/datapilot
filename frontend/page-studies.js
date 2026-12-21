@@ -1,5 +1,5 @@
 /** Research studies: tabs, the review study and downloads. */
-import {downloadStudy} from './study-exports.js?v=0.8.0-5dde1bb4';
+import {downloadStudy} from './study-exports.js?v=0.8.0-f70b733e';
 import {
   busy,
   cancelGeneration,
@@ -7,13 +7,13 @@ import {
   loadGeneration,
   runGeneration,
   showExample,
-} from './generation-live.js?v=0.8.0-5dde1bb4';
-import {setView} from './views.js?v=0.8.0-5dde1bb4';
-import {studyConfusion} from './charts.js?v=0.8.0-5dde1bb4';
-import {render, state} from './state.js?v=0.8.0-5dde1bb4';
-import {generationStudy} from './study-generation.js?v=0.8.0-5dde1bb4';
-import {studyLoading, studyMetric, studyNotice} from './study-parts.js?v=0.8.0-5dde1bb4';
-import {cancelSemantic, loadSemantic, retrievalStudy, runSemanticSearch} from './study-retrieval.js?v=0.8.0-5dde1bb4';
+} from './generation-live.js?v=0.8.0-f70b733e';
+import {setView} from './views.js?v=0.8.0-f70b733e';
+import {studyConfusion} from './charts.js?v=0.8.0-f70b733e';
+import {render, state} from './state.js?v=0.8.0-f70b733e';
+import {generationStudy} from './study-generation.js?v=0.8.0-f70b733e';
+import {studyLoading, studyMetric, studyNotice} from './study-parts.js?v=0.8.0-f70b733e';
+import {cancelSemantic, loadSemantic, retrievalStudy, runSemanticSearch} from './study-retrieval.js?v=0.8.0-f70b733e';
 import {
   $,
   button,
@@ -29,7 +29,7 @@ import {
   studyDoc,
   table,
   nearest,
-} from './ui.js?v=0.8.0-5dde1bb4';
+} from './ui.js?v=0.8.0-f70b733e';
 
 async function loadStudies() {
   if (state.studies.status === 'loading') return;
@@ -38,7 +38,7 @@ async function loadStudies() {
   const kinds = ['review', 'retrieval', 'generation'];
   const outcomes = await Promise.allSettled(
     kinds.map(async kind => {
-      const response = await fetch(`./${kind}-study.json?v=0.8.0-5dde1bb4`);
+      const response = await fetch(`./${kind}-study.json?v=0.8.0-f70b733e`);
       if (!response.ok) throw new Error('The experiment artifact could not be downloaded.');
       const data = await response.json();
       if (data.schema_version !== 1) throw new Error('This experiment uses an unsupported artifact version.');

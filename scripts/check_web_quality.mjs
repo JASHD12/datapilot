@@ -16,7 +16,7 @@ import {gzipSync} from 'node:zlib';
 const {values: options} = parseArgs({options: {
   dir: {type: 'string', default: 'frontend'},
   runs: {type: 'string', default: '3'},
-  routes: {type: 'string', default: 'analyst,evaluations,status,project'},
+  routes: {type: 'string', default: 'analyst,evaluations,status,project,demos'},
   report: {type: 'boolean', default: false},
 }});
 const LIMITS = {cls: 0.1, lcp: 2500, firstRouteBytes: 300_000};

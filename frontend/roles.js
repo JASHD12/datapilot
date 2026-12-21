@@ -11,9 +11,9 @@ export const pathsByRole = {
       name: 'AI',
       action: 'try to break it',
       demo: {
-        text: 'Ask for a refund policy',
-        note: 'The data cannot answer this. See where the request stops.',
-        run: 'refusal',
+        text: 'Send eight hostile requests',
+        note: 'See where each one stops, and which one still gets through.',
+        run: 'break',
       },
       read: [
         ['src/datapilot/analyst/engine.py', 'Engine and its checks'],
@@ -49,7 +49,7 @@ export const pathsByRole = {
       action: 'compare the rankings',
       demo: {
         text: 'Review 80 orders',
-        note: 'Compare the model with three simple rankings at the same budget.',
+        note: 'Compare the model with simple rankings and with chance at the same budget.',
         run: 'rankings',
       },
       read: [

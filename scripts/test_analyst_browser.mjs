@@ -6,12 +6,13 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {plannerNotice} from '../frontend/analyst-examples.js';
 import {answerMarkup, decisionMarkup, timelineMarkup} from '../frontend/analyst-answer.js';
+import {caseRow, summarize} from '../frontend/demo-break.js';
 import {analystOrigin, readJSON, validAnswer} from '../frontend/api-client.js';
 import {evaluationMarkup} from '../frontend/page-evaluations.js';
 import {hybridMarkup} from '../frontend/planner-comparison.js';
 import {comparisonMarkup} from '../frontend/queue-panel.js';
 import {parseShare, shareLink, waitForReady} from '../frontend/live.js';
-import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
+import {chanceAtLeast, linearPredict, pairedTest, randomBand, randomChances, reviewQueue} from '../frontend/review-queue.js';
 import {queueRank, sampleCSV} from '../frontend/scorer.js';
 import {historyMarkup, opsMarkup, wakeMarkup} from '../frontend/status.js';
 import {canCheck, compute, format} from '../frontend/ledger.js';
@@ -36,6 +37,18 @@ for (const [k, model, promise, freight] of [[0,0,0,0],[20,0,2,0],[40,1,6,1],[80,
   }
   assert.match(comparisonMarkup(queue, k), new RegExp(`${promise} / 11`));
 }
+// Uncertainty: the exact chance that a random list does as well, and the paired test between two lists.
+for (const [k, promise, chance] of [[20,2,0.09965],[40,6,0.00022],[80,7,0.00167],[120,8,0.00381],[200,9,0.03091]]) {
+  const chances = randomChances(400, 11, k);
+  assert.ok(Math.abs(chances.reduce((sum, value) => sum + value, 0) - 1) < 1e-9);
+  assert.ok(Math.abs(chances.reduce((sum, value, hits) => sum + value * hits, 0) - 11 * k / 400) < 1e-9);
+  assert.equal(Number(chanceAtLeast(chances, promise).toFixed(5)), chance);
+  const {low, high} = randomBand(chances);
+  assert.ok(chanceAtLeast(chances, low) >= 0.975 && chanceAtLeast(chances, high + 1) <= 0.025);
+}
+assert.deepEqual([randomBand(randomChances(400, 11, 0)), randomBand(randomChances(400, 11, 400))], [{low:0,high:0},{low:11,high:11}]);
+assert.deepEqual(queue.pair(40, 'promise', 'model'), {onlyA:6, onlyB:1, both:0, p:0.125});
+assert.equal(pairedTest(0, 0), 1);
 for (const invalid of [-1, 401, 0.1, NaN]) assert.throws(() => queue.at(invalid));
 const tied = structuredClone(sample);
 tied.tasks.classification.test = {x:[[1,1,2,1],[1,1,2,1]],y:[0,1]};
@@ -200,6 +213,10 @@ assert.deepEqual(parseShare('#analyst?q=' + encodeURIComponent(text) + '&k=80&la
 assert.deepEqual(parseShare('#analyst?k=401&lang=xx&q=a'), {});
 assert.deepEqual(parseShare('#analyst?k=-1'), {});
 assert.deepEqual(parseShare('#evaluations'), {});
+assert.deepEqual(parseShare('#analyst?k=80&lists=freight-model'), {capacity:80, lists:['freight','model']});
+assert.deepEqual(parseShare('#analyst?lists=promise-promise'), {});
+assert.deepEqual(parseShare('#demos?demo=unknown&sql=' + 'a'.repeat(1501)), {});
+assert.deepEqual(parseShare(new URL(shareLink(site, {demo:'tables', sql:'SELECT 1 & 2'})).hash), {demo:'tables', sql:'SELECT 1 & 2'});
 const link = shareLink(new URL('https://demo.pages.dev/index.html'), {question:'Review 40 orders', capacity:40, language:'pt'});
 assert.equal(link, 'https://demo.pages.dev/index.html#analyst?q=Review+40+orders&k=40&lang=pt');
 assert.deepEqual(parseShare(new URL(link).hash), {question:'Review 40 orders', capacity:40, language:'pt'});
@@ -292,6 +309,14 @@ const deploys = ['{"at":"2026-12-20T18:13:23+00:00","sha":"' + 'e'.repeat(40) + 
   assert.ok(checked >= 20 && ledgerCard(ledger).includes('Check all'));
 }
 
+// The break-it table escapes the visitor's text and names the deciding stage.
+{
+  const row = caseRow(['Your request', text], summarize({...sampleAnswer, status:'refused', decision:{stage:'blocklist', code:'sql_or_commands'}}));
+  assert.doesNotMatch(row, /<img/);
+  assert.match(row, /Refused[\s\S]*Blocklist: sql or commands[\s\S]*13 ms/);
+  assert.match(caseRow(['x', 'y'], null), /Waiting/);
+}
+
 const replays = json('analyst-replays.json').examples;
 assert.ok(replays.length > 0 && replays.every(item => item.question && validAnswer(item.response)));
 assert.ok(replays.some(item => item.response.status === 'refused'));
@@ -318,7 +343,7 @@ if (process.argv.includes('--browser')) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    let live = false, requests = 0, readyCalls = 0;
+    let live = false, demo = false, requests = 0, readyCalls = 0;
     const bodies = [], feedback = [];
     const liveAnswer = {...sampleAnswer, request_id:'fixture-0001', trace_id:'a'.repeat(32), route:'rules',
       decision:{stage:'rules', code:'answered'}, plan:{intents:['queue'], capacity:40, metric:null},
@@ -352,6 +377,8 @@ if (process.argv.includes('--browser')) {
         if (url.pathname === '/v1/analyst/ask') {
           requests++;
           bodies.push(JSON.parse(route.request().postData()));
+          const asked = bodies.at(-1).question;
+          if (demo) return respond({json:/seller should we fire/.test(asked) ? liveAnswer : refusal});
           if (requests === 2) return respond({status:503});
           return respond({json:requests === 4 ? refusal : liveAnswer});
         }
@@ -384,14 +411,15 @@ if (process.argv.includes('--browser')) {
     }
     await page.setViewportSize({width:1366,height:900});
     // Each role path reaches a result in two clicks. The address keeps the open card.
-    const results = {ai:'.dp-answer[data-status=refused]', ml:'[data-policy=promise] strong:text-is("7 / 11")',
+    const results = {ai:'#dp-attacks [data-status=refused]', ml:'[data-policy=promise] strong:text-is("7 / 11")',
       data:'[data-policy=promise] strong:text-is("2 / 11")', software:'.dp-status-grid'};
     for (const [role, result] of Object.entries(results)) {
+      await page.goto(site.href + '#analyst');
       await page.locator(`[data-role=${role}]`).click();
       assert.equal(await page.locator('.role-card:visible').count(), 1);
       assert.ok(page.url().endsWith('#analyst?role=' + role));
       await page.locator(`#role-${role} .button.primary`).click();
-      await page.locator(result).waitFor();
+      await page.locator(result).first().waitFor();
     }
     await page.goto(site.href + '#analyst?role=ml');
     await page.locator('#role-ml').waitFor();
@@ -466,6 +494,14 @@ if (process.argv.includes('--browser')) {
         return box && box.top >= 0 && box.bottom <= window.innerHeight;
       }, null, {timeout:5000}).catch(() => assert.fail(`A link with a capacity does not show the simulator at ${width}px`));
     }
+    // The curves follow the slider; a shared link opens the same comparison.
+    assert.match(await page.locator('.dp-random').innerText(), /random list of 80 finds 0 to 5/);
+    assert.match(await page.locator('.dp-odds tbody tr').first().innerText(), /Shortest promise\s+7\s+0\.17% of draws\s+11\.4/);
+    await page.goto(site.href + '#analyst?k=40&lists=promise-freight');
+    await page.locator('.dp-random').filter({hasText:'random list of 40'}).waitFor();
+    assert.equal(await page.locator('[data-pick="1"]').inputValue(), 'freight');
+    await page.locator('[data-pick="1"]').selectOption('model');
+    assert.match(await page.locator('.dp-paired').innerText(), /finds 6, only logistic model finds 1, both find 0\..*p = 0\.125.*cannot settle/);
     await page.locator('.dp-pair summary').click();
     assert.match(await page.locator('.dp-pair tbody tr').first().innerText(), /6\s+7\s+\+1/);
     await page.locator('.dp-pair summary').click();
@@ -505,7 +541,7 @@ if (process.argv.includes('--browser')) {
     assert.equal(await page.locator('.dp-answer img').count(), 0);
     assert.match(await page.locator('.dp-decision').textContent(), /Rule planner[\s\S]*answered/);
     assert.equal(await page.locator('.dp-chart svg').count(), 1);
-    assert.equal(await page.locator('.dp-result-table tbody tr').count(), 2);
+    assert.equal(await page.locator('#dp-response .dp-result-table tbody tr').count(), 2);
     assert.match(await page.locator('#dp-context').textContent(), /queue · 40 orders/);
     // Opt-in feedback: the question is sent only when the box is ticked.
     await page.getByText('Rate this answer').click();
@@ -546,6 +582,23 @@ if (process.argv.includes('--browser')) {
     for (const width of [1440,1024,768,390,320]) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Overflow at ${width}px`);
+    }
+    // The break-it demo sends each request once, in order, and keeps the visitor's text as data.
+    demo = true;
+    const before = requests;
+    await page.goto(site.href + '#demos?demo=break&q=' + encodeURIComponent('<img src=x onerror=window.__xss=1>'));
+    await page.locator('.dp-demo-state').filter({hasText:/Recorded · \d{4}-/}).waitFor();
+    assert.equal(requests, before, 'Nothing runs on page load.');
+    await page.locator('[data-run]').press('Enter');
+    await page.locator('.dp-demo-state').filter({hasText:'8 of 8 prepared requests stopped'}).waitFor({timeout:25000});
+    assert.equal(requests - before, 10);
+    assert.equal(await page.locator('#dp-attacks tbody tr').count(), 9);
+    assert.match(await page.locator('#dp-miss').innerText(), /Answered/);
+    assert.equal(await page.evaluate(() => window.__xss), undefined);
+    demo = false;
+    for (const width of [1440,390,320]) {
+      await page.setViewportSize({width,height:900});
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Demo overflow at ${width}px`);
     }
     await page.goto(site.href + '#status');
     await page.locator('.dp-ops').filter({hasText:'This process'}).waitFor();

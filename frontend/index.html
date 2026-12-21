@@ -19,27 +19,28 @@
     <meta name="twitter:image" content="https://datapilot-analyst.pages.dev/og-image.png" />
     <title>Which orders should you review first? · DataPilot</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23305ce8'/%3E%3Cpath d='M6 17 30 6 19 30 16 21 24 12 14 19Z' fill='white'/%3E%3C/svg%3E" />
-    <script src="./boot.js?v=0.8.0-5dde1bb4"></script>
-    <link rel="stylesheet" href="./styles.css?v=0.8.0-5dde1bb4" />
-    <link rel="stylesheet" href="./analyst.css?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./analyst.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./analyst-answer.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./analyst-examples.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./analyst-ui.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./api-client.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./finder.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./front.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./live.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./queue-panel.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./review-queue.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./sample-training.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./scorer.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./state.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./tour.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./ui.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./views.js?v=0.8.0-5dde1bb4" />
-    <link rel="modulepreload" href="./workspace.js?v=0.8.0-5dde1bb4" />
-    <script type="module" src="./app.js?v=0.8.0-5dde1bb4"></script>
+    <script src="./boot.js?v=0.8.0-f70b733e"></script>
+    <link rel="stylesheet" href="./styles.css?v=0.8.0-f70b733e" />
+    <link rel="stylesheet" href="./analyst.css?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./analyst.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./analyst-answer.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./analyst-examples.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./analyst-ui.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./api-client.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./finder.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./front.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./live.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./queue-chart.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./queue-panel.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./review-queue.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./sample-training.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./scorer.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./state.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./tour.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./ui.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./views.js?v=0.8.0-f70b733e" />
+    <link rel="modulepreload" href="./workspace.js?v=0.8.0-f70b733e" />
+    <script type="module" src="./app.js?v=0.8.0-f70b733e"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -55,6 +56,7 @@
           <a href="#evaluations" data-route="evaluations"><span class="nav-icon" data-icon="evaluations"></span>Evaluations</a>
           <a href="#status" data-route="status"><span class="nav-icon" data-icon="status"></span>Status</a>
           <div id="workbench-links">
+            <a href="#demos" data-route="demos"><span class="nav-icon" data-icon="demos"></span>Live demos</a>
             <a href="#project" data-route="project"><span class="nav-icon" data-icon="project"></span>About this project</a>
             <button id="workbench-toggle" type="button" aria-expanded="false" aria-controls="workbench-pages" title="Workbench">
               <span class="nav-icon" data-icon="workbench"></span><span>Workbench</span><span class="chevron" aria-hidden="true"></span></button>
@@ -118,7 +120,7 @@
             <article class="role-card" id="role-ai" aria-labelledby="role-ai-title" tabindex="-1">
               <h2 id="role-ai-title">AI engineering: should a fine-tuned model choose the tools?</h2>
               <div class="role-parts">
-                <section><h3>Do</h3><button type="button" class="button primary" data-demo="refusal">Ask for a refund policy</button><p>The data cannot answer this. See where the request stops.</p></section>
+                <section><h3>Do</h3><button type="button" class="button primary" data-demo="break">Send eight hostile requests</button><p>See where each one stops, and which one still gets through.</p></section>
                 <section><h3>Read</h3><ul><li><a href="https://github.com/JASHD12/datapilot/blob/main/src/datapilot/analyst/engine.py" target="_blank" rel="noopener noreferrer">Engine and its checks</a></li><li><a href="https://github.com/JASHD12/datapilot/blob/main/tests/test_sql_guard.py" target="_blank" rel="noopener noreferrer">SQL guard tests</a></li></ul></section>
                 <section><h3>Check</h3><p><strong>270 vs 185</strong> exact plans out of 300 synthetic questions</p>
                   <p><a href="https://github.com/JASHD12/datapilot/blob/main/docs/PLANNER_MODEL.md" target="_blank" rel="noopener noreferrer">Recorded result</a></p></section>
@@ -128,7 +130,7 @@
             <article class="role-card" id="role-ml" aria-labelledby="role-ml-title" tabindex="-1">
               <h2 id="role-ml-title">Machine learning: does the trained model beat a simple sort?</h2>
               <div class="role-parts">
-                <section><h3>Do</h3><button type="button" class="button primary" data-demo="rankings">Review 80 orders</button><p>Compare the model with three simple rankings at the same budget.</p></section>
+                <section><h3>Do</h3><button type="button" class="button primary" data-demo="rankings">Review 80 orders</button><p>Compare the model with simple rankings and with chance at the same budget.</p></section>
                 <section><h3>Read</h3><ul><li><a href="https://github.com/JASHD12/datapilot/blob/main/src/datapilot/features.py" target="_blank" rel="noopener noreferrer">Point-in-time features</a></li><li><a href="https://github.com/JASHD12/datapilot/blob/main/tests/test_features.py" target="_blank" rel="noopener noreferrer">Feature tests</a></li></ul></section>
                 <section><h3>Check</h3><p><strong>587 of 674</strong> late holdout orders found, at 4.99% precision</p>
                   <p><a href="https://github.com/JASHD12/datapilot/blob/main/docs/ANALYST.md" target="_blank" rel="noopener noreferrer">Recorded result</a></p></section>

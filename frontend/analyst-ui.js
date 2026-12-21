@@ -1,5 +1,5 @@
 /** Helpers for the analyst, evaluations and status pages. */
-import {esc} from './ui.js?v=0.8.0-5dde1bb4';
+import {esc} from './ui.js?v=0.8.0-f70b733e';
 
 export const number = (value, digits = 2) => value.toLocaleString('en-US', {maximumFractionDigits: digits});
 
@@ -7,7 +7,7 @@ export const percent = value => (value == null ? '—' : `${number(100 * value, 
 
 export const pretty = value => esc(typeof value === 'object' ? JSON.stringify(value, null, 2) : value);
 
-export const saved = {capacity: 40, question: '', answer: null};
+export const saved = {capacity: 40, lists: ['promise', 'model'], question: '', answer: null};
 
 export const publicData = `<p class="dp-source">Historical, delivered orders only ·
   <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener noreferrer">Olist
@@ -58,4 +58,21 @@ export function benchmarkTable(title, description, headers, rows, footnote) {
     </table>
     <p class="dp-caption">${esc(footnote)}</p>
   </section>`;
+}
+
+/** Copy a link, or show it in a field when the clipboard is blocked. */
+export async function copyLink(button, link) {
+  try {
+    await navigator.clipboard.writeText(link);
+    button.textContent = 'Link copied';
+  } catch {
+    button.replaceWith(
+      Object.assign(document.createElement('input'), {
+        value: link,
+        readOnly: true,
+        className: 'dp-share-field',
+        ariaLabel: 'Share link',
+      }),
+    );
+  }
 }

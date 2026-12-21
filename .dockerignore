@@ -31,6 +31,10 @@
 !frontend/boot.js
 !frontend/browser-training.js
 !frontend/charts.js
+!frontend/demo-break.js
+!frontend/demo-parts.js
+!frontend/demo-records.json
+!frontend/demos.js
 !frontend/evidence-report.js
 !frontend/finder.js
 !frontend/front.js
@@ -46,6 +50,7 @@
 !frontend/page-project.js
 !frontend/page-studies.js
 !frontend/planner-comparison.js
+!frontend/queue-chart.js
 !frontend/queue-panel.js
 !frontend/review-queue.js
 !frontend/roles.js
