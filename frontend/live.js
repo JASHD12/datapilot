@@ -6,10 +6,20 @@ const LANGUAGES = new Set(['en', 'pt', 'de', 'hi']);
  * Poll `${base}/ready` until the service answers ready, with backoff from 2 s to 10 s.
  * Resolves true when ready, false after `limitMs` or when `signal` aborts.
  */
-export async function waitForReady(base, {signal, onProgress = () => {}, limitMs = 180000, fetchImpl = fetch,
-  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now()} = {}) {
+export async function waitForReady(
+  base,
+  {
+    signal,
+    onProgress = () => {},
+    limitMs = 180000,
+    fetchImpl = fetch,
+    sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+    now = () => Date.now(),
+  } = {},
+) {
   const started = now();
-  let delay = 2000, attempt = 0;
+  let delay = 2000,
+    attempt = 0;
   while (!signal?.aborted && now() - started < limitMs) {
     attempt += 1;
     onProgress({attempt, elapsed: now() - started, limit: limitMs});
@@ -17,7 +27,10 @@ export async function waitForReady(base, {signal, onProgress = () => {}, limitMs
       // Bound the request itself too. A sleeping host can leave the TCP connection open.
       const timeout = AbortSignal.timeout(Math.max(1, Math.min(10000, Math.ceil(limitMs - (now() - started)))));
       const response = await fetchImpl(base + '/ready', {
-        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        cache: 'no-store',
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
       if (response.ok && (response.headers.get('content-type') || '').includes('application/json')) {
         const body = await response.json();

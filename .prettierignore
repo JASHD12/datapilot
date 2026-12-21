@@ -1,0 +1,7 @@
+# Only the browser code is formatted: npm run format
+*
+!*/
+!frontend/*.js
+# The recorded generation study pins these two files by digest.
+frontend/generation-core.js
+frontend/semantic-search.js

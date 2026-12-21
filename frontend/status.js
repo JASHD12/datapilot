@@ -1,20 +1,30 @@
 /** Service status: this process (ops summary) and probe history (status branch). Shows only measured values. */
 
-const escape = value => String(value ?? '').replace(/[&<>"']/g, ch =>
-  ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
-const fmt = (value, digits = 1) => Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';
-const pct = value => Number.isFinite(value) ? fmt(100 * value, 2) + '%' : '—';
+const escape = value =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch],
+  );
+const fmt = (value, digits = 1) =>
+  Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits: digits}) : '—';
+const pct = value => (Number.isFinite(value) ? fmt(100 * value, 2) + '%' : '—');
 
 async function getJSON(url, signal) {
-  const response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])});
-  if (!response.ok || !(response.headers.get('content-type') || '').match(/json|text\/plain/)) throw new Error(String(response.status));
+  const response = await fetch(url, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+  });
+  if (!response.ok || !(response.headers.get('content-type') || '').match(/json|text\/plain/))
+    throw new Error(String(response.status));
   return response.json();
 }
 
 function duration(seconds) {
   if (!Number.isFinite(seconds)) return '—';
-  const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60);
+  const h = Math.floor(seconds / 3600),
+    m = Math.floor((seconds % 3600) / 60);
   return h ? `${h} h ${m} min` : `${m} min`;
 }
 
@@ -64,7 +74,11 @@ function siteMarkup(history) {
 /** Counts first; a share only when the window holds enough probes (docs/DECISIONS.md, 2026-12-17). */
 function windowMarkup(name, w) {
   const counts = `${fmt(w.ok, 0)} of ${fmt(w.probes, 0)} probes answered`;
-  const share = Number.isFinite(w.availability) ? `availability ${pct(w.availability)}` : (w.probes ? 'not enough probes yet for a share' : 'no probes yet');
+  const share = Number.isFinite(w.availability)
+    ? `availability ${pct(w.availability)}`
+    : w.probes
+      ? 'not enough probes yet for a share'
+      : 'no probes yet';
   const parts = [
     Number.isFinite(w.scheduled) ? `${fmt(w.scheduled, 0)} were scheduled` : '',
     share,
@@ -82,13 +96,26 @@ function recentHistory(recent, history) {
       <strong>Last probe ${last.ok ? 'passed' : 'failed'}</strong>
       <span>${escape(last.at)}${Number.isFinite(last.ask_ms) ? ' · ' + fmt(last.ask_ms, 0) + ' ms' : ''}</span>
     </div>
-    <div class="dp-probes" role="img" aria-label="${failures.length} failures among the last ${recent.length} probes, oldest first">${recent.map(p =>
-      `<i class="${p.ok ? 'ok' : 'fail'}" title="${escape(p.at)} · ${p.ok ? 'ok' : 'failed'}${Number.isFinite(p.ask_ms) ? ' · ' + fmt(p.ask_ms, 0) + ' ms' : ''}"></i>`).join('')}</div>
+    <div class="dp-probes" role="img" aria-label="${failures.length} failures among the last ${recent.length} probes, oldest first">${recent
+      .map(
+        p =>
+          `<i class="${p.ok ? 'ok' : 'fail'}" title="${escape(p.at)} · ${p.ok ? 'ok' : 'failed'}${Number.isFinite(p.ask_ms) ? ' · ' + fmt(p.ask_ms, 0) + ' ms' : ''}"></i>`,
+      )
+      .join('')}</div>
     <details class="dp-detail"><summary>Recent incidents · ${failures.length} failed checks in ${recent.length} probes</summary>
       <p>Each check tests readiness and the answer to one question. A failed check cannot establish a full outage or its duration.</p>
       ${history.question ? `<p>Probe question · ${escape(history.question)}</p>` : ''}
-      ${failures.length ? `<ol class="dp-incidents">${[...failures].reverse().map(f =>
-        `<li><time>${escape(f.at)}</time> · failed${Number.isFinite(f.ask_ms) ? ' · ' + fmt(f.ask_ms, 0) + ' ms' : ''}</li>`).join('')}</ol>` : ''}
+      ${
+        failures.length
+          ? `<ol class="dp-incidents">${[...failures]
+              .reverse()
+              .map(
+                f =>
+                  `<li><time>${escape(f.at)}</time> · failed${Number.isFinite(f.ask_ms) ? ' · ' + fmt(f.ask_ms, 0) + ' ms' : ''}</li>`,
+              )
+              .join('')}</ol>`
+          : ''
+      }
     </details>
     ${history.last_release_id ? `<p class="dp-caption">Latest observed API release · <code>${escape(history.last_release_id)}</code></p>` : ''}`;
 }
@@ -110,7 +137,7 @@ export function historyMarkup(history) {
 export function wakeMarkup(report) {
   const trials = Array.isArray(report?.trials) ? report.trials : [];
   if (!trials.length) return '';
-  const seconds = value => Number.isFinite(value) ? fmt(value, 1) + ' s' : '—';
+  const seconds = value => (Number.isFinite(value) ? fmt(value, 1) + ' s' : '—');
   return `<section class="dp-card dp-wake"><div class="dp-row"><h2 class="dp-title">Wake time</h2><span class="dp-label">Recorded</span></div>
     <dl class="dp-highlights">
       <div><dt>Median to ready</dt><dd>${seconds(report.median_seconds)}</dd></div>
@@ -143,21 +170,31 @@ export function mountStatus(root, indicator, base, config, signal) {
       .catch(() => {
         if (signal.aborted) return;
         setIndicator('API unavailable');
-        root.querySelector('.dp-ops').innerHTML = '<section class="dp-card"><h2>This process</h2><p>Live counters are unavailable. The API may be asleep. The recorded checks load independently.</p></section>';
+        root.querySelector('.dp-ops').innerHTML =
+          '<section class="dp-card"><h2>This process</h2><p>Live counters are unavailable. The API may be asleep. The recorded checks load independently.</p></section>';
       });
   }
   getJSON('analyst-wake.json', signal)
-    .then(report => { if (!signal.aborted) root.querySelector('.dp-wake-slot').innerHTML = wakeMarkup(report); })
+    .then(report => {
+      if (!signal.aborted) root.querySelector('.dp-wake-slot').innerHTML = wakeMarkup(report);
+    })
     .catch(() => {});
   const url = config.status_summary_url;
   if (!url || !/^https:\/\/raw\.githubusercontent\.com\//.test(url)) {
-    root.querySelector('.dp-history').innerHTML = '<section class="dp-card"><p>No probe history is configured.</p></section>';
+    root.querySelector('.dp-history').innerHTML =
+      '<section class="dp-card"><p>No probe history is configured.</p></section>';
     return;
   }
   getJSON(url, signal)
     .then(history => {
-      if (!signal.aborted) root.querySelector('.dp-history').innerHTML = historyMarkup(history) +
-        `<a class="dp-heading-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">Open probe history JSON ↗</a>`;
+      if (!signal.aborted)
+        root.querySelector('.dp-history').innerHTML =
+          historyMarkup(history) +
+          `<a class="dp-heading-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">Open probe history JSON ↗</a>`;
     })
-    .catch(() => { if (!signal.aborted) root.querySelector('.dp-history').innerHTML = '<section class="dp-card"><p>Probe history could not be loaded. Availability is unknown.</p></section>'; });
+    .catch(() => {
+      if (!signal.aborted)
+        root.querySelector('.dp-history').innerHTML =
+          '<section class="dp-card"><p>Probe history could not be loaded. Availability is unknown.</p></section>';
+    });
 }

@@ -10,10 +10,14 @@
   "scripts": {
     "test:browser": "node scripts/test_browser_training.mjs && node scripts/test_semantic_search.mjs && node scripts/test_generation.mjs --require-artifact && node scripts/test_analyst_browser.mjs",
     "benchmark:generation": "node scripts/benchmark_generation.mjs",
-    "build:worker": "node scripts/build_generation_worker.mjs"
+    "build:worker": "node scripts/build_generation_worker.mjs",
+    "format": "prettier --write \"frontend/*.js\""
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "playwright": "1.63.0"
+    "eslint": "10.17.0",
+    "playwright": "1.63.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
   }
 }

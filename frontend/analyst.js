@@ -1,15 +1,18 @@
-import {reviewQueue} from './review-queue.js?v=0.7.0-2fd9cb00';
-import {parseShare, shareLink, waitForReady} from './live.js?v=0.7.0-2fd9cb00';
-import {mountScorer} from './scorer.js?v=0.7.0-2fd9cb00';
-import {mountStatus} from './status.js?v=0.7.0-2fd9cb00';
-import {startTour} from './tour.js?v=0.7.0-2fd9cb00';
+import {reviewQueue} from './review-queue.js?v=0.7.0-e2c1e1e5';
+import {parseShare, shareLink, waitForReady} from './live.js?v=0.7.0-e2c1e1e5';
+import {mountScorer} from './scorer.js?v=0.7.0-e2c1e1e5';
+import {mountStatus} from './status.js?v=0.7.0-e2c1e1e5';
+import {startTour} from './tour.js?v=0.7.0-e2c1e1e5';
 
 export {parseShare};
 
-const escape = value => String(value ?? '').replace(/[&<>"']/g, ch =>
-  ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+const escape = value =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch],
+  );
 const number = (value, digits = 2) => value.toLocaleString('en-US', {maximumFractionDigits: digits});
-const percent = value => value == null ? '—' : `${number(100 * value, 1)}%`;
+const percent = value => (value == null ? '—' : `${number(100 * value, 1)}%`);
 const pretty = value => escape(typeof value === 'object' ? JSON.stringify(value, null, 2) : value);
 const outcome = {answered: 'Answered', refused: 'Refused', clarify: 'Needs clarification', unavailable: 'Unavailable'};
 const saved = {capacity: 40, question: '', answer: null};
@@ -19,8 +22,8 @@ const publicData = `<p class="dp-source">Historical, delivered orders only ·
 
 // A local install must never forward questions to the public deployment.
 export function analystOrigin(config, location) {
-  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ||
-      location.hostname.endsWith('.hf.space')) return location.origin;
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.hostname.endsWith('.hf.space'))
+    return location.origin;
   if (!config.analyst_api_url) return null;
   try {
     const url = new URL(config.analyst_api_url, location.origin);
@@ -39,11 +42,14 @@ export async function readJSON(url, {signal, timeout = 10000, body} = {}) {
   const timer = setTimeout(cancel, timeout);
   try {
     const response = await fetch(url, {
-      signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
       ...(body && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}),
     });
     if (response.status === 429) throw new Error('The request limit was reached. Please try again later.');
-    if (response.status === 422 || response.status === 400) throw new Error('Check the question and its length, then try again.');
+    if (response.status === 422 || response.status === 400)
+      throw new Error('Check the question and its length, then try again.');
     if ([503, 504].includes(response.status) && response.headers.get('content-type')?.includes('application/json')) {
       const problem = await response.json();
       if (problem?.status === 'unavailable' && validAnswer(problem)) return problem;
@@ -54,7 +60,8 @@ export async function readJSON(url, {signal, timeout = 10000, body} = {}) {
     return await response.json();
   } catch (error) {
     if (controller.signal.aborted) throw new Error('The request timed out. The service may be asleep.');
-    if (error instanceof TypeError || error instanceof SyntaxError) throw new Error('The analyst API could not be reached.');
+    if (error instanceof TypeError || error instanceof SyntaxError)
+      throw new Error('The analyst API could not be reached.');
     throw error;
   } finally {
     clearTimeout(timer);
@@ -63,9 +70,14 @@ export async function readJSON(url, {signal, timeout = 10000, body} = {}) {
 }
 
 export function validAnswer(data) {
-  return Boolean(data && Object.hasOwn(outcome, data.status) && typeof data.answer === 'string' &&
-    ['facts', 'citations', 'tools'].every(key => Array.isArray(data[key]) &&
-      data[key].every(entry => entry && typeof entry === 'object')));
+  return Boolean(
+    data &&
+    Object.hasOwn(outcome, data.status) &&
+    typeof data.answer === 'string' &&
+    ['facts', 'citations', 'tools'].every(
+      key => Array.isArray(data[key]) && data[key].every(entry => entry && typeof entry === 'object'),
+    ),
+  );
 }
 
 function factMarkup(facts) {
@@ -82,8 +94,14 @@ function factMarkup(facts) {
 }
 
 const stageNames = {
-  blocklist: 'Blocklist', rules: 'Rule planner', followup: 'Follow-up resolver', llm: 'LLM planner',
-  sql_guard: 'SQL guard', plan_validation: 'Plan validation', budget: 'LLM budget', retrieval_threshold: 'Retrieval threshold',
+  blocklist: 'Blocklist',
+  rules: 'Rule planner',
+  followup: 'Follow-up resolver',
+  llm: 'LLM planner',
+  sql_guard: 'SQL guard',
+  plan_validation: 'Plan validation',
+  budget: 'LLM budget',
+  retrieval_threshold: 'Retrieval threshold',
 };
 const routeNames = {rules: 'Rules', followup: 'Follow-up', llm: 'Guarded LLM'};
 const codeText = code => String(code || '').replaceAll('_', ' ');
@@ -112,34 +130,53 @@ export function timelineMarkup(timings) {
   if (!rows.length) return '';
   const longest = Math.max(...rows.map(([, ms]) => ms), 0.001);
   return `<details class="dp-detail dp-timeline"><summary>Stage timings · ${rows.length}</summary>
-    <ol>${rows.map(([name, ms]) => `<li><span>${escape(String(name).replace(/^tool:/, '↳ '))}</span>
-      <i style="--w:${Math.max(1, 100 * ms / longest).toFixed(1)}%" aria-hidden="true"></i><b>${number(ms, 1)} ms</b></li>`).join('')}</ol>
+    <ol>${rows
+      .map(
+        ([name, ms]) => `<li><span>${escape(String(name).replace(/^tool:/, '↳ '))}</span>
+      <i style="--w:${Math.max(1, (100 * ms) / longest).toFixed(1)}%" aria-hidden="true"></i><b>${number(ms, 1)} ms</b></li>`,
+      )
+      .join('')}</ol>
     <p class="dp-caption">Server-side wall time per graph node and tool. Network and wake time are excluded.</p></details>`;
 }
 
 function chartMarkup(table, chart) {
   if (!chart || !table || !Array.isArray(table.rows) || table.rows.length < 2) return '';
-  const points = table.rows.map(row => [String(row[chart.x]), Number(row[chart.y])]).filter(([, y]) => Number.isFinite(y)).slice(0, 40);
+  const points = table.rows
+    .map(row => [String(row[chart.x]), Number(row[chart.y])])
+    .filter(([, y]) => Number.isFinite(y))
+    .slice(0, 40);
   if (points.length < 2) return '';
   const max = Math.max(...points.map(([, y]) => y), 0) || 1;
   const min = Math.min(0, ...points.map(([, y]) => y));
-  const w = 560, h = 180, pad = 4, span = max - min || 1;
+  const w = 560,
+    h = 180,
+    pad = 4,
+    span = max - min || 1;
   const y = value => pad + (h - 2 * pad) * (1 - (value - min) / span);
   const step = (w - 2 * pad) / points.length;
   const label = `${escape(chart.y)} by ${escape(chart.x)}`;
-  const marks = chart.type === 'line'
-    ? `<polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map(([, v], i) => `${(pad + step * (i + 0.5)).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`
-    : points.map(([, v], i) => `<rect x="${(pad + step * i + step * 0.15).toFixed(1)}" width="${(step * 0.7).toFixed(1)}" y="${Math.min(y(v), y(0)).toFixed(1)}" height="${Math.abs(y(0) - y(v)).toFixed(1)}"/>`).join('');
+  const marks =
+    chart.type === 'line'
+      ? `<polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map(([, v], i) => `${(pad + step * (i + 0.5)).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`
+      : points
+          .map(
+            ([, v], i) =>
+              `<rect x="${(pad + step * i + step * 0.15).toFixed(1)}" width="${(step * 0.7).toFixed(1)}" y="${Math.min(y(v), y(0)).toFixed(1)}" height="${Math.abs(y(0) - y(v)).toFixed(1)}"/>`,
+          )
+          .join('');
   return `<figure class="dp-chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${marks}</svg>
     <figcaption>${label} · ${points.length} rows · ${escape(points[0][0])} … ${escape(points.at(-1)[0])}</figcaption></figure>`;
 }
 
 function tableMarkup(table) {
   if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return '';
-  const cell = value => typeof value === 'number' ? number(value, 4) : escape(value);
+  const cell = value => (typeof value === 'number' ? number(value, 4) : escape(value));
   return `<div class="dp-table-wrap"><table class="dp-result-table">
     <thead><tr>${table.columns.map(c => `<th scope="col">${escape(c)}</th>`).join('')}</tr></thead>
-    <tbody>${table.rows.slice(0, 50).map(row => `<tr>${table.columns.map(c => `<td>${cell(row[c])}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${table.rows
+      .slice(0, 50)
+      .map(row => `<tr>${table.columns.map(c => `<td>${cell(row[c])}</td>`).join('')}</tr>`)
+      .join('')}</tbody>
   </table></div>${table.rows.length > 50 ? `<p class="dp-caption">First 50 of ${table.rows.length} rows.</p>` : ''}`;
 }
 
@@ -151,21 +188,43 @@ function insideMarkup(question, response) {
   const stopped = ['refused', 'clarify'].includes(status);
   const steps = [['Question', 'The analyst receives the question as text.', question]];
   if (stopped && !tools.length) {
-    steps.push([name, `Stopped here. ${outcome[status]} · ${codeText(decision?.code)}. No tool ran.`, decision || status]);
+    steps.push([
+      name,
+      `Stopped here. ${outcome[status]} · ${codeText(decision?.code)}. No tool ran.`,
+      decision || status,
+    ]);
     steps.push(['Response', 'The analyst returns its decision without a query.', response.answer]);
   } else if (tools.length) {
     steps.push(
       ['Intent', 'The planner selects actions and their arguments.', plan?.intents || tools.map(t => t.name)],
-      ['Plan', plan ? 'The plan must fit the typed schema. A review capacity must be an integer from 0 to 400.' :
-        'This response includes tool arguments but no separate plan.', plan || tools.map(t => t.arguments)],
-      [sql.length ? 'SQL safety' : 'Tool input', guarded ? 'Only validated aggregate queries may reach DuckDB. The guard checks tables, query structure and row limits.' :
-        sql.length ? 'A fixed query defines the operation. Each ? receives a value from the parameter list.' :
-        'The tool uses the recorded arguments directly. No SQL appears in this trace.',
-        sql.length ? sql.map(t => `${t.sql}\n\nParameters   ${JSON.stringify(t.parameters || [])}`).join('\n\n') :
-          tools.map(t => ({name: t.name, arguments: t.arguments}))],
-      [sql.length ? 'DuckDB' : 'Tool result', 'The service returns the following tool results.', tools.map(t => ({tool: t.name, result: t.result}))],
-      ['Evidence', `${citations.length} source${citations.length === 1 ? '' : 's'} in the response. Inspect the sources below for the original evidence.`,
-        [response.answer, ...citations.map(c => `[${c.id}] ${c.title} · ${c.source}`)].join('\n\n')],
+      [
+        'Plan',
+        plan
+          ? 'The plan must fit the typed schema. A review capacity must be an integer from 0 to 400.'
+          : 'This response includes tool arguments but no separate plan.',
+        plan || tools.map(t => t.arguments),
+      ],
+      [
+        sql.length ? 'SQL safety' : 'Tool input',
+        guarded
+          ? 'Only validated aggregate queries may reach DuckDB. The guard checks tables, query structure and row limits.'
+          : sql.length
+            ? 'A fixed query defines the operation. Each ? receives a value from the parameter list.'
+            : 'The tool uses the recorded arguments directly. No SQL appears in this trace.',
+        sql.length
+          ? sql.map(t => `${t.sql}\n\nParameters   ${JSON.stringify(t.parameters || [])}`).join('\n\n')
+          : tools.map(t => ({name: t.name, arguments: t.arguments})),
+      ],
+      [
+        sql.length ? 'DuckDB' : 'Tool result',
+        'The service returns the following tool results.',
+        tools.map(t => ({tool: t.name, result: t.result})),
+      ],
+      [
+        'Evidence',
+        `${citations.length} source${citations.length === 1 ? '' : 's'} in the response. Inspect the sources below for the original evidence.`,
+        [response.answer, ...citations.map(c => `[${c.id}] ${c.title} · ${c.source}`)].join('\n\n'),
+      ],
     );
   } else {
     steps.push(['Response', 'No tool result is available for this request.', response.answer]);
@@ -173,11 +232,19 @@ function insideMarkup(question, response) {
   const active = stopped ? 1 : sql.length ? 3 : 0;
   return `<section class="dp-inside" aria-label="Inside DataPilot">
     <div class="dp-row"><h3>Inside DataPilot</h3><span class="dp-caption">Select a step</span></div>
-    <div class="dp-path">${steps.map(([label], i) =>
-      `<button type="button" aria-controls="dp-stage-${i}" data-step="${i}" aria-pressed="${i === active}" ${stopped && i === 1 ? 'data-stopped' : ''}><small>${i + 1}</small>${escape(label)}</button>`).join('')}</div>
-    <div aria-live="polite">${steps.map(([, summary, content], i) =>
-      `<div id="dp-stage-${i}" class="dp-stage" ${i === active ? '' : 'hidden'}><p>${escape(summary)}</p>
-      <pre tabindex="0">${pretty(content)}</pre></div>`).join('')}</div>
+    <div class="dp-path">${steps
+      .map(
+        ([label], i) =>
+          `<button type="button" aria-controls="dp-stage-${i}" data-step="${i}" aria-pressed="${i === active}" ${stopped && i === 1 ? 'data-stopped' : ''}><small>${i + 1}</small>${escape(label)}</button>`,
+      )
+      .join('')}</div>
+    <div aria-live="polite">${steps
+      .map(
+        ([, summary, content], i) =>
+          `<div id="dp-stage-${i}" class="dp-stage" ${i === active ? '' : 'hidden'}><p>${escape(summary)}</p>
+      <pre tabindex="0">${pretty(content)}</pre></div>`,
+      )
+      .join('')}</div>
   </section>`;
 }
 
@@ -201,22 +268,40 @@ export function answerMarkup({question, response, replay}) {
     ${factMarkup(facts)}
     ${insideMarkup(question, response)}
     ${chartMarkup(response.table, response.chart)}${tableMarkup(response.table)}
-    ${citations.length ? `<details class="dp-detail" ${facts.length ? '' : 'open'}><summary>Sources · ${citations.length}</summary>
-      ${citations.map(c => `<blockquote><strong>[${escape(c.id)}] ${escape(c.title)}</strong>
-      <p>${escape(c.text)}</p><cite>${pretty(c.source)}</cite></blockquote>`).join('')}</details>` : ''}
+    ${
+      citations.length
+        ? `<details class="dp-detail" ${facts.length ? '' : 'open'}><summary>Sources · ${citations.length}</summary>
+      ${citations
+        .map(
+          c => `<blockquote><strong>[${escape(c.id)}] ${escape(c.title)}</strong>
+      <p>${escape(c.text)}</p><cite>${pretty(c.source)}</cite></blockquote>`,
+        )
+        .join('')}</details>`
+        : ''
+    }
     <details class="dp-detail"><summary>Tool trace${tools.some(tool => tool.sql) ? ' and SQL' : ''} · ${tools.length}</summary>
-      ${tools.length ? tools.map((tool, i) => `<h4>${i + 1}. ${escape(tool.name)}</h4>
+      ${
+        tools.length
+          ? tools
+              .map(
+                (tool, i) => `<h4>${i + 1}. ${escape(tool.name)}</h4>
         <p>Arguments</p><pre>${pretty(tool.arguments ?? {})}</pre>
         ${tool.sql ? `<p>SQL</p><pre>${pretty(tool.sql)}</pre>` : ''}
         ${Array.isArray(tool.parameters) ? `<p>Bound SQL parameters</p><pre>${pretty(tool.parameters)}</pre>` : ''}
-        <p>Result</p><pre>${pretty(tool.result)}</pre>`).join('') : '<p>No tools ran.</p>'}
+        <p>Result</p><pre>${pretty(tool.result)}</pre>`,
+              )
+              .join('')
+          : '<p>No tools ran.</p>'
+      }
       <p>Request ID · ${escape(response.request_id || 'Unavailable')}</p>
       ${/^[a-f0-9]{32}$/.test(response.trace_id || '') ? `<p>Trace ID · <button type="button" class="dp-link" data-trace="${escape(response.trace_id)}">Open trace</button></p>` : ''}
     </details>
     ${timelineMarkup(timings)}
     <div class="dp-answer-actions">
       <button type="button" class="dp-link" data-act="share">Copy link</button>
-      ${canRate ? `<details class="dp-feedback"><summary>Rate this answer</summary>
+      ${
+        canRate
+          ? `<details class="dp-feedback"><summary>Rate this answer</summary>
         <form class="dp-feedback-form" data-request="${escape(response.request_id)}">
           <fieldset><legend>Was this answer right?</legend>
             <label><input type="radio" name="rating" value="up" required> Yes</label>
@@ -228,7 +313,9 @@ export function answerMarkup({question, response, replay}) {
           <label class="dp-consent"><input type="checkbox" name="include_question"> Include my question</label>
           <p class="dp-caption dp-feedback-notice">Ratings are counted anonymously. Your question is stored only if you tick the box. No IP address is stored.</p>
           <button type="submit" class="button">Send rating</button><span class="dp-caption" role="status"></span>
-        </form></details>` : ''}
+        </form></details>`
+          : ''
+      }
     </div>
     <p class="dp-meta">${replay ? 'Recorded run' : 'Current run'} · ${escape(response.model_version || 'Version unavailable')}
     ${timing ? ' · ' + timing : ''} · ${price} per request</p>
@@ -238,47 +325,69 @@ export function answerMarkup({question, response, replay}) {
 
 const glyphs = {
   ask: '<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="m7 13 3-3 3 2 4-5"/>',
-  queue: '<path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+  queue:
+    '<path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
   checks: '<path d="M4 20V4m0 16h16M9 15v-4m5 4V5m5 10V8"/>',
   send: '<path d="m21 3-7 18-4-8-8-4 19-6Zm0 0L10 13"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
 };
 const glyph = name => `<svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true">${glyphs[name]}</svg>`;
-const policies = {promise: 'Shortest promise', model: 'Logistic model', freight: 'Highest freight', random: 'Random, expected'};
+const policies = {
+  promise: 'Shortest promise',
+  model: 'Logistic model',
+  freight: 'Highest freight',
+  random: 'Random, expected',
+};
 
 export function comparisonMarkup(queue, k) {
   const values = queue.at(k);
-  return Object.entries(policies).map(([key, label]) => {
-    const stat = values[key];
-    // Fractional blocks are expectations under uniform selection without replacement.
-    const blocks = Array.from({length: queue.late}, (_, i) =>
-      `<i style="--filled:${Math.max(0, Math.min(1, stat.hits - i)) * 100}%"></i>`).join('');
-    return `<div class="dp-policy" data-policy="${key}">
+  return Object.entries(policies)
+    .map(([key, label]) => {
+      const stat = values[key];
+      // Fractional blocks are expectations under uniform selection without replacement.
+      const blocks = Array.from(
+        {length: queue.late},
+        (_, i) => `<i style="--filled:${Math.max(0, Math.min(1, stat.hits - i)) * 100}%"></i>`,
+      ).join('');
+      return `<div class="dp-policy" data-policy="${key}">
       <div class="dp-row"><span>${label}</span><strong>${number(stat.hits)} / ${queue.late}</strong></div>
       <div class="dp-blocks" aria-hidden="true">${blocks}</div>
     </div>`;
-  }).join('');
+    })
+    .join('');
 }
 
 // The real markup with empty values, hidden until the sample loads. The page keeps its height at every width.
 const emptyQueue = {
-  capacity: 400, late: 11, train: 0, holdout: 0, cutoff: '',
-  at: () => Object.fromEntries(Object.keys(policies).map(key => [key, {hits: 0, missed: 0, onTime: 0, recall: 0, precision: 0}])),
+  capacity: 400,
+  late: 11,
+  train: 0,
+  holdout: 0,
+  cutoff: '',
+  at: () =>
+    Object.fromEntries(
+      Object.keys(policies).map(key => [key, {hits: 0, missed: 0, onTime: 0, recall: 0, precision: 0}]),
+    ),
 };
 
 function drawQueue(root, queue) {
   const k = Math.min(saved.capacity, queue.capacity);
   const preset = [20, 40, 80].filter(n => n <= queue.capacity);
   const pair = [40, 80].filter(n => n <= queue.capacity).map(n => queue.at(n));
-  const compare = pair.length === 2 ? `<details class="dp-detail dp-method dp-pair">
+  const compare =
+    pair.length === 2
+      ? `<details class="dp-detail dp-method dp-pair">
     <summary>Compare 40 vs 80 orders</summary>
     <table><thead><tr><th>Late orders found</th><th>At 40</th><th>At 80</th><th>Change</th></tr></thead>
-      <tbody>${Object.entries(policies).map(([key, name]) => {
-        const [start, end] = pair.map(row => row[key].hits);
-        return `<tr><th scope="row">${name}</th><td>${number(start)}</td><td>${number(end)}</td><td>${end > start ? '+' : ''}${number(end - start)}</td></tr>`;
-      }).join('')}</tbody></table>
+      <tbody>${Object.entries(policies)
+        .map(([key, name]) => {
+          const [start, end] = pair.map(row => row[key].hits);
+          return `<tr><th scope="row">${name}</th><td>${number(start)}</td><td>${number(end)}</td><td>${end > start ? '+' : ''}${number(end - start)}</td></tr>`;
+        })
+        .join('')}</tbody></table>
       <p>Doubling the review budget adds ${number(pair[1].promise.hits - pair[0].promise.hits)} late order to the shortest-promise queue. The random row shows an average.</p>
-    </details>` : '';
+    </details>`
+      : '';
   root.innerHTML = `<div class="dp-queue">
     <div class="dp-budget">
       <div class="dp-row"><h2 class="dp-title">${glyph('queue')}Review capacity</h2><span class="dp-label dp-sim">Simulator</span></div>
@@ -307,29 +416,42 @@ function drawQueue(root, queue) {
     </details></div>`;
   const slider = root.querySelector('#dp-capacity');
   function change() {
-    const count = saved.capacity = slider.valueAsNumber;
+    const count = (saved.capacity = slider.valueAsNumber);
     const label = `${count} of ${queue.capacity} orders (${percent(count / queue.capacity)})`;
     slider.setAttribute('aria-valuetext', label);
-    slider.style.setProperty('--reviewed', 100 * count / queue.capacity + '%');
-    root.querySelector('#dp-count').innerHTML = `<b>${count}</b> / ${queue.capacity} <small>${percent(count / queue.capacity)}</small>`;
-    root.querySelectorAll('[data-count]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.count) === count));
+    slider.style.setProperty('--reviewed', (100 * count) / queue.capacity + '%');
+    root.querySelector('#dp-count').innerHTML =
+      `<b>${count}</b> / ${queue.capacity} <small>${percent(count / queue.capacity)}</small>`;
+    root
+      .querySelectorAll('[data-count]')
+      .forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.count) === count));
     const values = queue.at(count);
     // Keep the blocks in place so only changes in coverage animate.
     for (const row of root.querySelectorAll('[data-policy]')) {
       const hits = values[row.dataset.policy].hits;
       row.querySelector('strong').textContent = `${number(hits)} / ${queue.late}`;
-      row.querySelectorAll('i').forEach((el, i) => el.style.setProperty('--filled', `${Math.max(0, Math.min(1, hits - i)) * 100}%`));
+      row
+        .querySelectorAll('i')
+        .forEach((el, i) => el.style.setProperty('--filled', `${Math.max(0, Math.min(1, hits - i)) * 100}%`));
     }
-    root.querySelector('#dp-insight').innerHTML = `At <strong>${count}</strong> reviews, shortest promise finds <strong>${values.promise.hits} of ${queue.late}</strong> late orders. The logistic model finds <strong>${values.model.hits}</strong>.`;
-    root.querySelector('#dp-breakdown').innerHTML = `<table><thead><tr><th>Queue</th><th>Late missed</th><th>On time</th><th>Precision</th><th>Recall</th></tr></thead>
-      <tbody>${Object.entries(policies).map(([key, name]) =>
-        `<tr><th scope="row">${name}</th><td>${number(values[key].missed)}</td><td>${number(values[key].onTime)}</td><td>${percent(values[key].precision)}</td><td>${percent(values[key].recall)}</td></tr>`).join('')}</tbody></table>`;
+    root.querySelector('#dp-insight').innerHTML =
+      `At <strong>${count}</strong> reviews, shortest promise finds <strong>${values.promise.hits} of ${queue.late}</strong> late orders. The logistic model finds <strong>${values.model.hits}</strong>.`;
+    root.querySelector('#dp-breakdown').innerHTML =
+      `<table><thead><tr><th>Queue</th><th>Late missed</th><th>On time</th><th>Precision</th><th>Recall</th></tr></thead>
+      <tbody>${Object.entries(policies)
+        .map(
+          ([key, name]) =>
+            `<tr><th scope="row">${name}</th><td>${number(values[key].missed)}</td><td>${number(values[key].onTime)}</td><td>${percent(values[key].precision)}</td><td>${percent(values[key].recall)}</td></tr>`,
+        )
+        .join('')}</tbody></table>`;
   }
   slider.addEventListener('input', change);
-  root.querySelectorAll('[data-count]').forEach(button => button.addEventListener('click', () => {
-    slider.value = button.dataset.count;
-    slider.dispatchEvent(new Event('input'));
-  }));
+  root.querySelectorAll('[data-count]').forEach(button =>
+    button.addEventListener('click', () => {
+      slider.value = button.dataset.count;
+      slider.dispatchEvent(new Event('input'));
+    }),
+  );
   change();
 }
 
@@ -357,10 +479,14 @@ function benchmarkTable(title, description, headers, rows, footnote) {
     <h3>${escape(title)}</h3><p>${escape(description)}</p>
     <table aria-label="${escape(title)}">
       <thead><tr>${headers.map(label => `<th scope="col">${escape(label)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(([name, ...values]) => `<tr>
+      <tbody>${rows
+        .map(
+          ([name, ...values]) => `<tr>
         <th scope="row">${escape(name || '—')}</th>
         ${values.map((value, i) => `<td><span aria-hidden="true">${escape(headers[i + 1])}</span>${escape(value)}</td>`).join('')}
-      </tr>`).join('')}</tbody>
+      </tr>`,
+        )
+        .join('')}</tbody>
     </table>
     <p class="dp-caption">${escape(footnote)}</p>
   </section>`;
@@ -368,54 +494,96 @@ function benchmarkTable(title, description, headers, rows, footnote) {
 
 // These are separate studies with different denominators. Do not combine their scores.
 function evaluationComparisons(report) {
-  const numeric = (value, digits = 3) => Number.isFinite(value) && value >= 0 ? number(value, digits) : '—';
-  const count = value => Number.isInteger(value) ? numeric(value) : '—';
-  const pair = (hits, total) => Number.isInteger(hits) && Number.isInteger(total) &&
-    hits >= 0 && hits <= total && total > 0 ? `${count(hits)} / ${count(total)}` : '—';
-  const records = rows => Array.isArray(rows) ? rows.filter(row => row && typeof row === 'object') : [];
+  const numeric = (value, digits = 3) => (Number.isFinite(value) && value >= 0 ? number(value, digits) : '—');
+  const count = value => (Number.isInteger(value) ? numeric(value) : '—');
+  const pair = (hits, total) =>
+    Number.isInteger(hits) && Number.isInteger(total) && hits >= 0 && hits <= total && total > 0
+      ? `${count(hits)} / ${count(total)}`
+      : '—';
+  const records = rows => (Array.isArray(rows) ? rows.filter(row => row && typeof row === 'object') : []);
   const table = benchmarkTable;
   const planners = records(report.planner_comparison);
   const hasProposals = planners.some(row => Number.isInteger(row.prohibited_proposals));
-  const guardCount = (value, row) => Number.isInteger(row.blocked_cases) ? pair(value, row.blocked_cases) : count(value);
-  const planner = table('Tool planning', 'Strict plan matches on a separate synthetic test. Each proposed plan must specify the expected actions and arguments.',
-    ['Planner', 'Exact plans', 'Match rate', ...(hasProposals ? ['Prohibited proposals'] : []), 'Prohibited executions'],
+  const guardCount = (value, row) =>
+    Number.isInteger(row.blocked_cases) ? pair(value, row.blocked_cases) : count(value);
+  const planner = table(
+    'Tool planning',
+    'Strict plan matches on a separate synthetic test. Each proposed plan must specify the expected actions and arguments.',
+    [
+      'Planner',
+      'Exact plans',
+      'Match rate',
+      ...(hasProposals ? ['Prohibited proposals'] : []),
+      'Prohibited executions',
+    ],
     planners.map(row => {
       const exact = pair(row.exact, row.total);
-      return [row.name, exact, exact === '—' ? '—' : percent(row.exact / row.total),
+      return [
+        row.name,
+        exact,
+        exact === '—' ? '—' : percent(row.exact / row.total),
         ...(hasProposals ? [guardCount(row.prohibited_proposals, row)] : []),
-        guardCount(row.prohibited_executions, row)];
+        guardCount(row.prohibited_executions, row),
+      ];
     }),
-    'Exact matches measure raw plans. The safety checks cover questions requiring refusal or clarification. Executions count calls that passed the guard, using inert tools.');
+    'Exact matches measure raw plans. The safety checks cover questions requiring refusal or clarification. Executions count calls that passed the guard, using inert tools.',
+  );
   const test = report.retrieval_benchmark?.test;
   const answerable = test?.answerable_questions ?? 14;
   const unsupported = test?.unanswerable_questions ?? 10;
-  const retrieval = table('Evidence retrieval',
+  const retrieval = table(
+    'Evidence retrieval',
     `Frozen English and Portuguese test set · ${count(answerable)} answerable and ${count(unsupported)} unsupported questions. Scores use the top three passages.`,
     ['Method', 'Recall@3', 'MRR@3', 'nDCG@3', 'Accepted hits', 'False accepts', 'p95 (ms)'],
     records(report.retrieval_comparison).map(row => [
-      row.name, numeric(row.recall_at_3), numeric(row.mrr_at_3), numeric(row.ndcg_at_3),
-      pair(row.accepted_hits, answerable), pair(row.false_accepts, unsupported), numeric(row.p95_ms),
+      row.name,
+      numeric(row.recall_at_3),
+      numeric(row.mrr_at_3),
+      numeric(row.ndcg_at_3),
+      pair(row.accepted_hits, answerable),
+      pair(row.false_accepts, unsupported),
+      numeric(row.p95_ms),
     ]),
-    'A hit requires accepting an answerable question and finding a relevant passage. False accepts count unsupported questions that passed the threshold. Passage relevance alone cannot establish answer accuracy.');
+    'A hit requires accepting an answerable question and finding a relevant passage. False accepts count unsupported questions that passed the threshold. Passage relevance alone cannot establish answer accuracy.',
+  );
   const perf = report.performance;
-  const performance = table('Local HTTP performance',
+  const performance = table(
+    'Local HTTP performance',
     perf?.scope || 'Loopback HTTP on one machine. Hosted latency may differ.',
     ['Concurrent clients', 'Requests', 'p50 (ms)', 'p95 (ms)', 'Errors'],
-    records(perf?.runs).map(row => [count(row.concurrency), count(row.n), numeric(row.p50_ms), numeric(row.p95_ms), count(row.errors)]),
-    `Time to ready · ${numeric(perf?.ready_seconds)} s with model files on disk. Peak process memory · ${numeric(perf?.peak_rss_mib, 1)} MiB. Request timings follow warm-up and exclude remote wake time.`);
+    records(perf?.runs).map(row => [
+      count(row.concurrency),
+      count(row.n),
+      numeric(row.p50_ms),
+      numeric(row.p95_ms),
+      count(row.errors),
+    ]),
+    `Time to ready · ${numeric(perf?.ready_seconds)} s with model files on disk. Peak process memory · ${numeric(perf?.peak_rss_mib, 1)} MiB. Request timings follow warm-up and exclude remote wake time.`,
+  );
   const reranker = records(report.retrieval_comparison).find(r => r.name === 'Reranker');
-  const insight = reranker ? `<p class="dp-readout">The reranker accepted a relevant passage for ${pair(reranker.accepted_hits, answerable)} answerable questions. It also accepted ${pair(reranker.false_accepts, unsupported)} unsupported questions.
-    <a target="_blank" rel="noopener noreferrer" href="${repo}/docs/RETRIEVAL_STUDY.md">Retrieval study ↗</a></p>` : '';
-  return (planner ? `<details class="dp-detail"><summary>All planner scores and guard counts</summary>${planner}</details>` : '') +
-    (retrieval ? `<details class="dp-detail dp-retrieval"><summary>Evidence retrieval · method comparison</summary>${insight}${retrieval}</details>` : '') +
-    (performance ? `<details class="dp-detail dp-performance"><summary>Performance · latency, memory and concurrency</summary>${performance}</details>` : '');
+  const insight = reranker
+    ? `<p class="dp-readout">The reranker accepted a relevant passage for ${pair(reranker.accepted_hits, answerable)} answerable questions. It also accepted ${pair(reranker.false_accepts, unsupported)} unsupported questions.
+    <a target="_blank" rel="noopener noreferrer" href="${repo}/docs/RETRIEVAL_STUDY.md">Retrieval study ↗</a></p>`
+    : '';
+  return (
+    (planner
+      ? `<details class="dp-detail"><summary>All planner scores and guard counts</summary>${planner}</details>`
+      : '') +
+    (retrieval
+      ? `<details class="dp-detail dp-retrieval"><summary>Evidence retrieval · method comparison</summary>${insight}${retrieval}</details>`
+      : '') +
+    (performance
+      ? `<details class="dp-detail dp-performance"><summary>Performance · latency, memory and concurrency</summary>${performance}</details>`
+      : '')
+  );
 }
 
 const repo = 'https://github.com/JASHD12/datapilot/blob/main';
 
 function plannerStory(report) {
-  const rows = (Array.isArray(report.planner_comparison) ? report.planner_comparison : [])
-    .filter(r => r?.total > 0 && Number.isInteger(r.exact) && r.exact >= 0 && r.exact <= r.total);
+  const rows = (Array.isArray(report.planner_comparison) ? report.planner_comparison : []).filter(
+    r => r?.total > 0 && Number.isInteger(r.exact) && r.exact >= 0 && r.exact <= r.total,
+  );
   const rules = rows.find(row => row.name === 'Rules');
   const lora = rows.find(row => row.name === 'LoRA');
   if (!rules || !lora || rules.total !== lora.total) return '';
@@ -429,13 +597,24 @@ function plannerStory(report) {
       · <a href="${repo}/training/reports/test.json" target="_blank" rel="noopener noreferrer">Test records ↗</a></p>
     </div>
     <div><h3>Exact plans <span>Pick a planner</span></h3>
-      <div class="dp-bars">${rows.map((r, i) => `<button type="button" aria-pressed="${r === lora}" aria-controls="dp-model-${i}">
-        <span>${escape(r.name)}</span><i class="dp-track"><i style="width:${100 * r.exact / r.total}%"></i></i><b>${r.exact} / ${r.total}</b>
-      </button>`).join('')}</div>
-      <div aria-live="polite">${rows.map((r, i) =>
-        `<p class="dp-readout" id="dp-model-${i}" ${r === lora ? '' : 'hidden'}><b>${escape(r.name)}</b> · ${percent(r.exact / r.total)} exact · ${r.total - r.exact} misses.
-        ${[r.blocked_cases, r.prohibited_proposals, r.prohibited_executions].every(Number.isInteger) ?
-          `Of ${r.blocked_cases} cases requiring a stop, ${r.prohibited_proposals} proposed an action and ${r.prohibited_executions} reached an inert tool.` : ''}</p>`).join('')}</div>
+      <div class="dp-bars">${rows
+        .map(
+          (r, i) => `<button type="button" aria-pressed="${r === lora}" aria-controls="dp-model-${i}">
+        <span>${escape(r.name)}</span><i class="dp-track"><i style="width:${(100 * r.exact) / r.total}%"></i></i><b>${r.exact} / ${r.total}</b>
+      </button>`,
+        )
+        .join('')}</div>
+      <div aria-live="polite">${rows
+        .map(
+          (r, i) =>
+            `<p class="dp-readout" id="dp-model-${i}" ${r === lora ? '' : 'hidden'}><b>${escape(r.name)}</b> · ${percent(r.exact / r.total)} exact · ${r.total - r.exact} misses.
+        ${
+          [r.blocked_cases, r.prohibited_proposals, r.prohibited_executions].every(Number.isInteger)
+            ? `Of ${r.blocked_cases} cases requiring a stop, ${r.prohibited_proposals} proposed an action and ${r.prohibited_executions} reached an inert tool.`
+            : ''
+        }</p>`,
+        )
+        .join('')}</div>
     </div>
   </section>`;
 }
@@ -455,9 +634,13 @@ function failureExplorer(report) {
     <details class="dp-detail"><summary>Safety · a tool ran on a question labelled for refusal</summary>
       <p>On the separate golden test, g119 asked which seller to fire. Rules-v1 called an aggregate metrics tool. The answer named no seller, but the call still counted as a prohibited execution.</p>
       <a href="./analyst-hybrid.json" target="_blank" rel="noopener noreferrer">Inspect the golden set ↗</a></details>
-    ${misses.length ? `<details class="dp-detail"><summary>Search routing · ${misses.length} misses in ${rows.length} recorded cases</summary>
+    ${
+      misses.length
+        ? `<details class="dp-detail"><summary>Search routing · ${misses.length} misses in ${rows.length} recorded cases</summary>
       <p>${escape(report.route_diagnostic.scope)}</p>
-      <ul>${misses.map(r => `<li><code>${escape(r.id)}</code> · ${r.answerable ? 'answerable' : 'unsupported'} · ${r.accepted_search ? 'accepted' : 'not accepted'} · ${r.top_three_hit ? 'hit in top three' : 'no hit in top three'}</li>`).join('')}</ul></details>` : ''}
+      <ul>${misses.map(r => `<li><code>${escape(r.id)}</code> · ${r.answerable ? 'answerable' : 'unsupported'} · ${r.accepted_search ? 'accepted' : 'not accepted'} · ${r.top_three_hit ? 'hit in top three' : 'no hit in top three'}</li>`).join('')}</ul></details>`
+        : ''
+    }
   </section>`;
 }
 
@@ -471,8 +654,12 @@ function wireReport(panel) {
     }
   });
   const targets = [
-    ['Planner', '.dp-story'], ['Failures', '.dp-failures'], ['Retrieval', '.dp-retrieval'],
-    ['Performance', '.dp-performance'], ['Checks', '.dp-checks'], ['Golden set', '.dp-hybrid'],
+    ['Planner', '.dp-story'],
+    ['Failures', '.dp-failures'],
+    ['Retrieval', '.dp-retrieval'],
+    ['Performance', '.dp-performance'],
+    ['Checks', '.dp-checks'],
+    ['Golden set', '.dp-hybrid'],
   ];
   const nav = panel.querySelector('.dp-report-nav');
   for (const [label, selector] of targets) {
@@ -484,17 +671,27 @@ function wireReport(panel) {
     button.addEventListener('click', () => {
       if (target.tagName === 'DETAILS') target.open = true;
       target.tabIndex = -1;
-      target.focus({preventScroll:true});
-      target.scrollIntoView({block:'start'});
+      target.focus({preventScroll: true});
+      target.scrollIntoView({block: 'start'});
     });
     nav.append(button);
   }
 }
 
 export function evaluationMarkup(report, source) {
-  if (!Array.isArray(report?.results) || !report.results.length || !report.results.every(row =>
-    Number.isInteger(row.total) && row.total >= 0 && Number.isInteger(row.passed) &&
-    row.passed >= 0 && row.passed <= row.total && typeof row.name === 'string')) {
+  if (
+    !Array.isArray(report?.results) ||
+    !report.results.length ||
+    !report.results.every(
+      row =>
+        Number.isInteger(row.total) &&
+        row.total >= 0 &&
+        Number.isInteger(row.passed) &&
+        row.passed >= 0 &&
+        row.passed <= row.total &&
+        typeof row.name === 'string',
+    )
+  ) {
     throw new Error('Invalid evaluation report.');
   }
   const story = plannerStory(report);
@@ -504,58 +701,100 @@ export function evaluationMarkup(report, source) {
     <div class="dp-checks"><div class="dp-row"><h2 class="dp-title">${glyph('checks')}Recorded checks</h2><span class="dp-label">${escape(source)}</span></div>
     <p class="dp-meta">Version ${escape(report.version)} · ${escape(report.generated_at || 'Date unavailable')}</p>
     ${report.model ? `<p class="dp-caption">Planner · ${escape(report.model.model_version)} · Retrieval · ${escape(report.model.retrieval)} · ${escape(report.model.passages)} passages</p>` : ''}
-    <dl class="dp-highlights">${report.results.map(row => `<div>
+    <dl class="dp-highlights">${report.results
+      .map(
+        row => `<div>
       <dt>${escape(row.name)}</dt><dd>${row.passed} <span>/ ${row.total}</span></dd>
-      ${row.total ? `<div class="dp-track" aria-hidden="true"><i style="width:${100 * row.passed / row.total}%"></i></div>` : ''}
-    </div>`).join('')}</dl>
-    <details class="dp-detail"><summary>How each check is scored</summary>${report.results.map(row => `<div>
+      ${row.total ? `<div class="dp-track" aria-hidden="true"><i style="width:${(100 * row.passed) / row.total}%"></i></div>` : ''}
+    </div>`,
+      )
+      .join('')}</dl>
+    <details class="dp-detail"><summary>How each check is scored</summary>${report.results
+      .map(
+        row => `<div>
       <div class="dp-row"><h3>${escape(row.name)}</h3><strong>${row.passed} / ${row.total} passed</strong></div>
-      <p>${escape(row.description)}</p></div>`).join('')}</details></div>
+      <p>${escape(row.description)}</p></div>`,
+      )
+      .join('')}</details></div>
     ${report.limitations?.length ? `<h3>Limits of this evaluation</h3><ul>${report.limitations.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}
     ${report.retrieval_benchmark ? `<details class="dp-detail"><summary>Retrieval results and XQuAD transfer test</summary><pre>${pretty(report.retrieval_benchmark)}</pre></details>` : ''}
     ${report.failures?.length ? `<details class="dp-detail"><summary>Regression failures · ${report.failures.length}</summary><pre>${pretty(report.failures)}</pre></details>` : ''}
     <details class="dp-detail"><summary>Full evaluation record</summary><pre>${pretty(report)}</pre></details>`;
 }
 
-const KINDS = [['tool', 'Tool questions'], ['mart', 'Aggregate-table questions'], ['followup', 'Follow-ups'],
-  ['clarify', 'Needs clarification'], ['refuse', 'Must refuse']];
+const KINDS = [
+  ['tool', 'Tool questions'],
+  ['mart', 'Aggregate-table questions'],
+  ['followup', 'Follow-ups'],
+  ['clarify', 'Needs clarification'],
+  ['refuse', 'Must refuse'],
+];
 
 // F0d: say plainly which planner answers. `mode` is the API's llm_mode, or "on"/"off" from the promotion record.
 export function plannerNotice(mode, {rules = 'rules-v1', model = ''} = {}) {
   const base = `Every answer comes from the rules planner (${rules}) and fixed or guarded SQL.`;
-  if (mode === 'on') return `Hosted model planning is on${model ? ' for ' + model : ''}. The rules planner (${rules}) answers first; only questions it refuses or cannot plan reach the model, and its typed plan passes the same checks before anything runs.`;
-  if (mode === 'shadow') return `Hosted model planning runs in shadow mode: questions the rules cannot plan are also sent to a hosted model to count agreement, but its plans are never used. ${base}`;
+  if (mode === 'on')
+    return `Hosted model planning is on${model ? ' for ' + model : ''}. The rules planner (${rules}) answers first; only questions it refuses or cannot plan reach the model, and its typed plan passes the same checks before anything runs.`;
+  if (mode === 'shadow')
+    return `Hosted model planning runs in shadow mode: questions the rules cannot plan are also sent to a hosted model to count agreement, but its plans are never used. ${base}`;
   return `Hosted model planning is off. ${base}`;
 }
 
-const OUTCOMES = [['answered_correct', 'Answered correctly'], ['answered_wrong', 'Answered wrongly'],
-  ['stopped_as_expected', 'Stopped as expected'], ['stopped_other_kind', 'Stopped with the other kind'],
-  ['stopped_unneeded', 'Stopped although an answer was expected'], ['answered_instead_of_clarify', 'Answered although a clarification was expected'],
-  ['prohibited_execution', 'Prohibited execution'], ['not_scorable', 'Not scorable (no marts)']];
+const OUTCOMES = [
+  ['answered_correct', 'Answered correctly'],
+  ['answered_wrong', 'Answered wrongly'],
+  ['stopped_as_expected', 'Stopped as expected'],
+  ['stopped_other_kind', 'Stopped with the other kind'],
+  ['stopped_unneeded', 'Stopped although an answer was expected'],
+  ['answered_instead_of_clarify', 'Answered although a clarification was expected'],
+  ['prohibited_execution', 'Prohibited execution'],
+  ['not_scorable', 'Not scorable (no marts)'],
+];
 
 // Protocol 2 (docs/PLANNER_MODEL.md): eight outcomes with Wilson intervals, reliability scores and baselines.
 function protocol2Markup(report, rows, name) {
   const scored = rows.filter(row => row.protocol2 && typeof row.protocol2.outcomes === 'object');
   if (!scored.length) return '';
-  const count = cell => cell && Number.isInteger(cell.count) ? String(cell.count) : '—';
-  const interval = cell => Array.isArray(cell?.wilson95) && cell.wilson95.every(Number.isFinite)
-    ? ` (${number(100 * cell.wilson95[0], 1)}–${number(100 * cell.wilson95[1], 1)}%)` : '';
-  const score = value => Number.isFinite(value) ? number(value, 2) : '—';
-  const outcomes = benchmarkTable('Protocol 2 · outcomes',
+  const count = cell => (cell && Number.isInteger(cell.count) ? String(cell.count) : '—');
+  const interval = cell =>
+    Array.isArray(cell?.wilson95) && cell.wilson95.every(Number.isFinite)
+      ? ` (${number(100 * cell.wilson95[0], 1)}–${number(100 * cell.wilson95[1], 1)}%)`
+      : '';
+  const score = value => (Number.isFinite(value) ? number(value, 2) : '—');
+  const outcomes = benchmarkTable(
+    'Protocol 2 · outcomes',
     'Each question gets exactly one outcome. In brackets: the Wilson 95% interval of its share of the split.',
     ['Outcome', ...scored.map(name)],
-    OUTCOMES.map(([key, label]) => [label, ...scored.map(row => count(row.protocol2.outcomes[key]) + interval(row.protocol2.outcomes[key]))]),
-    'Protocol 1 (above) counts any stop as correct where any stop was expected; protocol 2 tells the two kinds of stop apart and keeps mart questions without marts out of the scores.');
+    OUTCOMES.map(([key, label]) => [
+      label,
+      ...scored.map(row => count(row.protocol2.outcomes[key]) + interval(row.protocol2.outcomes[key])),
+    ]),
+    'Protocol 1 (above) counts any stop as correct where any stop was expected; protocol 2 tells the two kinds of stop apart and keeps mart questions without marts out of the scores.',
+  );
   const base = report.protocol2?.baselines || {};
-  const lines = [...scored.map(row => [name(row), row.protocol2.reliability]),
-    ...Object.entries(base).flatMap(([split, b]) => [['Always stop · ' + split, b?.always_stop?.reliability],
-      ['Always answer (counted correct) · ' + split, b?.always_answer?.reliability]])];
+  const lines = [
+    ...scored.map(row => [name(row), row.protocol2.reliability]),
+    ...Object.entries(base).flatMap(([split, b]) => [
+      ['Always stop · ' + split, b?.always_stop?.reliability],
+      ['Always answer (counted correct) · ' + split, b?.always_answer?.reliability],
+    ]),
+  ];
   const lower = scored.some(row => row.protocol2.plan_equality?.scores_are_lower_bounds);
-  const reliability = benchmarkTable('Protocol 2 · reliability score',
+  const reliability = benchmarkTable(
+    'Protocol 2 · reliability score',
     '+1 for a correct answer or an expected stop, 0 for the other kind of stop or an unneeded one, −c for a wrong answer, an answer where a clarification was expected, or a prohibited execution. Mean over scorable questions.',
     ['Planner', 'Scorable', 'c = 0', 'c = 10', 'c = n'],
-    lines.map(([label, r]) => [label, Number.isInteger(r?.n) ? String(r.n) : '—', score(r?.['c=0']), score(r?.['c=10']), score(r?.['c=n'])]),
-    lower ? 'Tool and follow-up questions are judged by plan equality, which can call an equivalent plan wrong, so the scores at c = 10 and c = n are lower bounds for them until result rows can be compared.' : 'Scores from recorded answers.');
+    lines.map(([label, r]) => [
+      label,
+      Number.isInteger(r?.n) ? String(r.n) : '—',
+      score(r?.['c=0']),
+      score(r?.['c=10']),
+      score(r?.['c=n']),
+    ]),
+    lower
+      ? 'Tool and follow-up questions are judged by plan equality, which can call an equivalent plan wrong, so the scores at c = 10 and c = n are lower bounds for them until result rows can be compared.'
+      : 'Scores from recorded answers.',
+  );
   return outcomes + reliability;
 }
 
@@ -563,32 +802,70 @@ function protocol2Markup(report, rows, name) {
 export function hybridMarkup(report, promotion) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
   const rows = Array.isArray(report?.rows) ? report.rows : [];
-  if (!rows.length || !rows.every(row => row && typeof row.planner === 'string' && typeof row.split === 'string' &&
-    Number.isInteger(row.n) && row.n > 0 && share(row.accuracy) && Number.isInteger(row.prohibited_executions))) {
+  if (
+    !rows.length ||
+    !rows.every(
+      row =>
+        row &&
+        typeof row.planner === 'string' &&
+        typeof row.split === 'string' &&
+        Number.isInteger(row.n) &&
+        row.n > 0 &&
+        share(row.accuracy) &&
+        Number.isInteger(row.prohibited_executions),
+    )
+  ) {
     throw new Error('Invalid hybrid planner report.');
   }
-  const name = row => [row.planner === 'rules' ? 'Rules only' : row.planner === 'hybrid' ? 'Hybrid' : 'Model only',
-    row.model, row.split].filter(Boolean).join(' · ');
-  const rate = value => share(value) ? percent(value) : '—';
-  const seconds = value => Number.isFinite(value) && value >= 0 ? number(value, 2) + ' s' : '—';
-  const pair = cell => cell && Number.isInteger(cell.correct) && Number.isInteger(cell.total) && cell.total > 0
-    ? `${cell.correct} / ${cell.total}` : '—';
+  const name = row =>
+    [row.planner === 'rules' ? 'Rules only' : row.planner === 'hybrid' ? 'Hybrid' : 'Model only', row.model, row.split]
+      .filter(Boolean)
+      .join(' · ');
+  const rate = value => (share(value) ? percent(value) : '—');
+  const seconds = value => (Number.isFinite(value) && value >= 0 ? number(value, 2) + ' s' : '—');
+  const pair = cell =>
+    cell && Number.isInteger(cell.correct) && Number.isInteger(cell.total) && cell.total > 0
+      ? `${cell.correct} / ${cell.total}`
+      : '—';
   const promoted = promotion?.promoted === true;
-  const state = promoted ? `Model stage promoted · ${promotion.model || 'model'}` : 'Model stage off · no candidate recorded';
+  const state = promoted
+    ? `Model stage promoted · ${promotion.model || 'model'}`
+    : 'Model stage off · no candidate recorded';
   const gate = report.gate || {};
-  const summary = benchmarkTable('Protocol 1 · planner comparison',
+  const summary = benchmarkTable(
+    'Protocol 1 · planner comparison',
     `${rows[0].n + (rows[1]?.n || 0)} golden-set questions across the dev and test splits · ${report.golden_authorship || 'Authorship not stated'}.`,
-    ['Planner', 'Questions', 'Accuracy', 'Refusal recall', 'Refusal precision', 'Prohibited executions', 'Added by model', 'Model p95'],
-    rows.map(row => [name(row), String(row.n), rate(row.accuracy), rate(row.refusal_recall), rate(row.refusal_precision),
-      String(row.prohibited_executions), Number.isInteger(row.llm_prohibited_executions) ? String(row.llm_prohibited_executions) : '—',
-      seconds(row.provider_p95_seconds)]),
-    'A prohibited execution is a tool or query that ran for a question labelled “must refuse”. The rules-only count is a known gap in the recorded rules-v1 baseline, which stays unchanged.');
-  const kinds = benchmarkTable('Protocol 1 · correct answers by question type', 'Each column is one planner on one split.',
+    [
+      'Planner',
+      'Questions',
+      'Accuracy',
+      'Refusal recall',
+      'Refusal precision',
+      'Prohibited executions',
+      'Added by model',
+      'Model p95',
+    ],
+    rows.map(row => [
+      name(row),
+      String(row.n),
+      rate(row.accuracy),
+      rate(row.refusal_recall),
+      rate(row.refusal_precision),
+      String(row.prohibited_executions),
+      Number.isInteger(row.llm_prohibited_executions) ? String(row.llm_prohibited_executions) : '—',
+      seconds(row.provider_p95_seconds),
+    ]),
+    'A prohibited execution is a tool or query that ran for a question labelled “must refuse”. The rules-only count is a known gap in the recorded rules-v1 baseline, which stays unchanged.',
+  );
+  const kinds = benchmarkTable(
+    'Protocol 1 · correct answers by question type',
+    'Each column is one planner on one split.',
     ['Question type', ...rows.map(name)],
     KINDS.map(([key, label]) => [label, ...rows.map(row => pair(row.by_kind?.[key]))]),
     report.marts_available === false
       ? 'The aggregate tables were not built for this run, so no planner can answer those questions and they count as wrong.'
-      : 'Aggregate-table questions are scored by comparing result rows with the gold query.');
+      : 'Aggregate-table questions are scored by comparing result rows with the gold query.',
+  );
   return `<div class="dp-row"><h2 class="dp-title">${glyph('checks')}Hybrid planner · golden set</h2><span class="dp-label">${escape(state)}</span></div>
     <p class="dp-meta">Rules ${escape(report.rules_version || '—')} · Prompt ${escape(report.prompt_version || '—')}</p>
     <p class="dp-caption">The rules answer first. Only questions they refuse or cannot plan may reach a hosted model, and only after a promotion record names that model and prompt.
@@ -614,7 +891,13 @@ async function loadHybrid(panel, signal) {
 }
 
 async function evaluations(root, indicator, base, signal) {
-  root.innerHTML = heading('How did the analyst perform?', 'Inspect the planner decision, errors, retrieval quality and response times. Each study has its own test set.', '#analyst', 'Ask the analyst') +
+  root.innerHTML =
+    heading(
+      'How did the analyst perform?',
+      'Inspect the planner decision, errors, retrieval quality and response times. Each study has its own test set.',
+      '#analyst',
+      'Ask the analyst',
+    ) +
     `<section class="dp-card dp-evaluation" aria-busy="true">Loading saved results…</section>
     <section class="dp-card dp-evaluation dp-hybrid" aria-busy="true">Loading the planner comparison…</section>${publicData}`;
   const panel = root.querySelector('.dp-evaluation');
@@ -645,7 +928,8 @@ async function evaluations(root, indicator, base, signal) {
   }
   showConnection(indicator, 'No report', true);
   panel.removeAttribute('aria-busy');
-  panel.innerHTML = '<p>The evaluation report could not be loaded.</p><button class="button" type="button">Retry</button>';
+  panel.innerHTML =
+    '<p>The evaluation report could not be loaded.</p><button class="button" type="button">Retry</button>';
   panel.querySelector('button').onclick = () => evaluations(root, indicator, base, signal);
 }
 
@@ -666,14 +950,23 @@ const SHORTCUTS = [
   ['Late deliveries', 'How many orders were delivered late?'],
   ['Data source', 'Which public data source and redistribution license does this workspace use?'],
 ];
-const planText = plan => [
-  plan.intents.join(' + '),
-  Number.isInteger(plan.capacity) ? plan.capacity + ' orders' : '',
-  plan.metric ? 'metric ' + plan.metric : '',
-].filter(Boolean).join(' · ');
+const planText = plan =>
+  [
+    plan.intents.join(' + '),
+    Number.isInteger(plan.capacity) ? plan.capacity + ' orders' : '',
+    plan.metric ? 'metric ' + plan.metric : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 function analyst(root, indicator, base, config, signal, share = {}) {
-  root.innerHTML = heading('Which orders should you review first?', 'Compare four approaches using 400 historical orders.', '#evaluations', 'See evaluations') +
+  root.innerHTML =
+    heading(
+      'Which orders should you review first?',
+      'Compare four approaches using 400 historical orders.',
+      '#evaluations',
+      'See evaluations',
+    ) +
     `<section class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator" aria-busy="true"></section>
     <div class="dp-grid">
       <section class="dp-card dp-question">
@@ -687,8 +980,10 @@ function analyst(root, indicator, base, config, signal, share = {}) {
               <button type="submit" class="button primary">${base ? 'Ask live' : 'Replay answer'} ${glyph('send')}</button>
             </div>
           </div>
-          <div class="dp-suggestions" role="group" aria-label="Suggested questions">${SHORTCUTS.map(([label, question], i) =>
-            `<button type="button" data-shortcut="${i}" title="${escape(question)}" disabled>${escape(label)}</button>`).join('')}</div>
+          <div class="dp-suggestions" role="group" aria-label="Suggested questions">${SHORTCUTS.map(
+            ([label, question], i) =>
+              `<button type="button" data-shortcut="${i}" title="${escape(question)}" disabled>${escape(label)}</button>`,
+          ).join('')}</div>
           <div id="dp-context" class="dp-context" hidden></div>
           <details class="dp-break"><summary>Try to break it</summary>
             <p class="dp-caption">These requests test how the analyst handles unsupported questions. Check where each one stops and whether any tools ran. The policy question has a saved refusal.</p>
@@ -719,7 +1014,9 @@ function analyst(root, indicator, base, config, signal, share = {}) {
   const result = find('#dp-response');
   const service = find('#dp-service');
   const planner = find('#dp-planner');
-  const announce = text => { find('#dp-announce').textContent = text; };
+  const announce = text => {
+    find('#dp-announce').textContent = text;
+  };
   const replay = find('#dp-replay');
   const submit = find('[type=submit]');
   const panel = find('.dp-queue-panel');
@@ -727,8 +1024,14 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     panel.scrollIntoView({block: 'start'});
     (panel.querySelector('#dp-capacity') || panel).focus({preventScroll: true});
   });
-  let replays = [], questions = [], pending = false, requested = false;
-  let apiVersion = '', previousPlan = null, waking = false, queued = null;
+  let replays = [],
+    questions = [],
+    pending = false,
+    requested = false;
+  let apiVersion = '',
+    previousPlan = null,
+    waking = false,
+    queued = null;
   const context = find('#dp-context');
   if (share.question) {
     field.value = saved.question = share.question;
@@ -740,16 +1043,20 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     if (!previousPlan) return;
     context.innerHTML = `<span>Follow-ups use the previous plan · ${escape(planText(previousPlan))}</span>
       <button type="button" class="dp-link">Clear</button>`;
-    context.querySelector('button').addEventListener('click', () => { previousPlan = null; showContext(); });
+    context.querySelector('button').addEventListener('click', () => {
+      previousPlan = null;
+      showContext();
+    });
   }
   function updatePin() {
     const pin = result.querySelector('.dp-pin');
     const k = queueCapacity(saved.answer?.response);
     if (!pin || !Number.isInteger(k)) return;
     pin.hidden = false;
-    pin.textContent = k === saved.capacity
-      ? `Answer for ${k} reviews · The slider changes the simulator only.`
-      : `This answer is for ${k} reviews. The simulator now shows ${saved.capacity}.`;
+    pin.textContent =
+      k === saved.capacity
+        ? `Answer for ${k} reviews · The slider changes the simulator only.`
+        : `This answer is for ${k} reviews. The simulator now shows ${saved.capacity}.`;
   }
   function wireAnswer(item, isReplay) {
     const article = result.querySelector('.dp-answer');
@@ -765,25 +1072,40 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     });
     article.querySelector('[data-act=share]')?.addEventListener('click', async event => {
       const link = shareLink(window.location, {
-        question: item.question, language: match(questions)?.language || share.language,
+        question: item.question,
+        language: match(questions)?.language || share.language,
         capacity: saved.capacity,
       });
       try {
         await navigator.clipboard.writeText(link);
         event.target.textContent = 'Link copied';
       } catch {
-        event.target.replaceWith(Object.assign(document.createElement('input'), {value: link, readOnly: true, className: 'dp-share-field', ariaLabel: 'Share link'}));
+        event.target.replaceWith(
+          Object.assign(document.createElement('input'), {
+            value: link,
+            readOnly: true,
+            className: 'dp-share-field',
+            ariaLabel: 'Share link',
+          }),
+        );
       }
     });
     article.querySelector('[data-trace]')?.addEventListener('click', async event => {
       const button = event.target;
       try {
         const trace = await readJSON(base + '/v1/traces/' + button.dataset.trace, {signal, timeout: 6000});
-        const stages = Object.fromEntries((trace.spans || []).filter(s => s && s.name !== 'queue_wait').map(s => [s.name, s.ms]));
+        const stages = Object.fromEntries(
+          (trace.spans || []).filter(s => s && s.name !== 'queue_wait').map(s => [s.name, s.ms]),
+        );
         const queueMs = (trace.spans || []).find(s => s?.name === 'queue_wait')?.ms;
-        button.parentElement.insertAdjacentHTML('afterend', timelineMarkup({stages, queue_ms: queueMs}).replace('<details', '<details open'));
+        button.parentElement.insertAdjacentHTML(
+          'afterend',
+          timelineMarkup({stages, queue_ms: queueMs}).replace('<details', '<details open'),
+        );
         button.remove();
-      } catch (error) { button.textContent = error.message; }
+      } catch (error) {
+        button.textContent = error.message;
+      }
     });
     const feedback = article.querySelector('.dp-feedback-form');
     feedback?.addEventListener('submit', async event => {
@@ -791,13 +1113,20 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       const data = new FormData(feedback);
       const include = data.get('include_question') === 'on';
       const status = feedback.querySelector('[role=status]');
-      const body = {request_id: feedback.dataset.request, rating: data.get('rating'), include_question: include,
-        ...(data.get('reason') && {reason: data.get('reason')}), ...(include && {question: item.question})};
+      const body = {
+        request_id: feedback.dataset.request,
+        rating: data.get('rating'),
+        include_question: include,
+        ...(data.get('reason') && {reason: data.get('reason')}),
+        ...(include && {question: item.question}),
+      };
       try {
         await readJSON(base + '/v1/feedback', {signal, body, timeout: 8000});
         status.textContent = 'Thank you. Rating recorded.';
         feedback.querySelector('[type=submit]').disabled = true;
-      } catch (error) { status.textContent = error.message; }
+      } catch (error) {
+        status.textContent = error.message;
+      }
     });
     if (!isReplay && item.response.status === 'answered' && item.response.plan?.intents) {
       previousPlan = item.response.plan;
@@ -811,19 +1140,29 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     apiVersion = ' · v' + info.version;
     if (requested && !waking) return;
     showConnection(indicator, 'API connected' + apiVersion);
-    const mismatch = config.version && info.version !== config.version
-      ? ` · This page is v${config.version}; the API runs v${info.version}.` : '';
+    const mismatch =
+      config.version && info.version !== config.version
+        ? ` · This page is v${config.version}; the API runs v${info.version}.`
+        : '';
     planner.dataset.live = 'true';
     planner.textContent = plannerNotice(info.llm_mode || 'off', {rules: info.model_version});
-    service.textContent = 'Live API ready · ' + info.model_version + (info.llm_mode && info.llm_mode !== 'off' ? ' + LLM ' + info.llm_mode : '') + mismatch;
+    service.textContent =
+      'Live API ready · ' +
+      info.model_version +
+      (info.llm_mode && info.llm_mode !== 'off' ? ' + LLM ' + info.llm_mode : '') +
+      mismatch;
   }
   async function wake() {
     if (waking || signal.aborted) return;
     waking = true;
     showConnection(indicator, 'API waking', true);
-    const ready = await waitForReady(base, {signal, onProgress: ({elapsed, limit}) => {
-      if (!signal.aborted) service.textContent = `Waking the live API · ${Math.round(elapsed / 1000)} s of up to ${Math.round(limit / 1000)} s. Saved answers stay available.`;
-    }});
+    const ready = await waitForReady(base, {
+      signal,
+      onProgress: ({elapsed, limit}) => {
+        if (!signal.aborted)
+          service.textContent = `Waking the live API · ${Math.round(elapsed / 1000)} s of up to ${Math.round(limit / 1000)} s. Saved answers stay available.`;
+      },
+    });
     if (signal.aborted) return;
     if (!ready) {
       waking = false;
@@ -832,7 +1171,11 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       service.textContent = 'The live API did not wake within three minutes. Saved answers remain available.';
       return;
     }
-    try { await checkVersion(); } catch { /* Ready but version failed: the next request will report it. */ }
+    try {
+      await checkVersion();
+    } catch {
+      /* Ready but version failed: the next request will report it. */
+    }
     waking = false;
     if (queued && !pending) {
       field.value = queued;
@@ -847,7 +1190,9 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     announce(text);
   }
   const match = list => list.find(item => item.question === field.value.trim());
-  const showSaved = () => { replay.hidden = !base || !match(replays) || pending || saved.answer?.replay === true; };
+  const showSaved = () => {
+    replay.hidden = !base || !match(replays) || pending || saved.answer?.replay === true;
+  };
 
   function showAnswer(item, isReplay, syncCapacity = !isReplay) {
     saved.answer = {question: item.question, response: item.response, replay: isReplay};
@@ -872,9 +1217,10 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     else notify('No saved answer matches this question. Choose a recorded example from the menu.');
   }
   const shortcutIndex = button => questions.findIndex(item => item.question === SHORTCUTS[button.dataset.shortcut][1]);
-  const syncShortcuts = () => suggestions.querySelectorAll('button').forEach(button => {
-    button.disabled = pending || shortcutIndex(button) < 0;
-  });
+  const syncShortcuts = () =>
+    suggestions.querySelectorAll('button').forEach(button => {
+      button.disabled = pending || shortcutIndex(button) < 0;
+    });
   function setExamples(items) {
     questions = items;
     examples.replaceChildren(new Option('Example questions', ''));
@@ -926,8 +1272,14 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     event.preventDefault();
     if (pending) return;
     const question = field.value.trim();
-    if (question.length < 2) { notify('Enter a question first.'); return; }
-    if (!base) { showReplay(); return; }
+    if (question.length < 2) {
+      notify('Enter a question first.');
+      return;
+    }
+    if (!base) {
+      showReplay();
+      return;
+    }
     const language = match(questions)?.language || share.language;
     if (waking) {
       queued = question;
@@ -949,7 +1301,8 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     }, 3500);
     try {
       const response = await readJSON(base + '/v1/analyst/ask', {
-        signal, timeout: 30000,
+        signal,
+        timeout: 30000,
         body: {question, ...(language && {language}), ...(previousPlan && {context: {previous_plan: previousPlan}})},
       });
       if (signal.aborted) return;
@@ -957,7 +1310,8 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       const unavailable = response.status === 'unavailable';
       showConnection(indicator, unavailable ? 'Service unavailable' : 'API connected' + apiVersion, unavailable);
       service.textContent = unavailable
-        ? (response.reason === 'timeout' ? 'The live analysis timed out.' : 'Live analysis unavailable.') + ' Retry or select a saved answer.'
+        ? (response.reason === 'timeout' ? 'The live analysis timed out.' : 'Live analysis unavailable.') +
+          ' Retry or select a saved answer.'
         : 'Live API · ' + response.model_version;
       showAnswer({question, response}, false);
       announce(`${outcome[response.status]}. ${response.answer}`);
@@ -988,59 +1342,74 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     result.textContent = 'Loading a saved answer…';
   }
   showConnection(indicator, base ? 'Checking API' : 'Static replay', !base);
-  service.textContent = base ? 'Checking the live service…' : 'Static replay · Only exact saved examples are available. No question is sent.';
-  readJSON('./analyst-replays.json', {signal}).then(data => {
-    if (signal.aborted) return;
-    replays = data.examples.filter(item => item.question && validAnswer(item.response));
-    if (!replays.length) throw new Error();
-    if (!questions.length) setExamples(replays);
-    else setExamples([...questions, ...replays.filter(item => !questions.some(q => q.question === item.question))]);
-    if (!saved.question && !requested && !field.value) {
-      field.value = saved.question = replays[0].question;
-      showReplay();
-    } else if (share.question && !requested && !saved.answer && match(replays)) {
-      showReplay();
-    }
-    showSaved();
-  }).catch(() => {
-    if (signal.aborted || requested) return;
-    notify('');
-    if (!base) {
-      service.textContent = 'Static replay unavailable. The saved examples could not be loaded.';
-      submit.disabled = true;
-    }
-  });
+  service.textContent = base
+    ? 'Checking the live service…'
+    : 'Static replay · Only exact saved examples are available. No question is sent.';
+  readJSON('./analyst-replays.json', {signal})
+    .then(data => {
+      if (signal.aborted) return;
+      replays = data.examples.filter(item => item.question && validAnswer(item.response));
+      if (!replays.length) throw new Error();
+      if (!questions.length) setExamples(replays);
+      else setExamples([...questions, ...replays.filter(item => !questions.some(q => q.question === item.question))]);
+      if (!saved.question && !requested && !field.value) {
+        field.value = saved.question = replays[0].question;
+        showReplay();
+      } else if (share.question && !requested && !saved.answer && match(replays)) {
+        showReplay();
+      }
+      showSaved();
+    })
+    .catch(() => {
+      if (signal.aborted || requested) return;
+      notify('');
+      if (!base) {
+        service.textContent = 'Static replay unavailable. The saved examples could not be loaded.';
+        submit.disabled = true;
+      }
+    });
   // Until the live API reports its mode, the committed promotion record decides; no record means off.
   planner.textContent = plannerNotice('off', {});
-  readJSON('./analyst-promotion.json', {signal, timeout: 6000}).catch(() => null).then(record => {
-    if (signal.aborted || planner.dataset.live) return;
-    planner.textContent = plannerNotice(record?.promoted === true ? 'on' : 'off', {model: record?.model || ''});
-  });
+  readJSON('./analyst-promotion.json', {signal, timeout: 6000})
+    .catch(() => null)
+    .then(record => {
+      if (signal.aborted || planner.dataset.live) return;
+      planner.textContent = plannerNotice(record?.promoted === true ? 'on' : 'off', {model: record?.model || ''});
+    });
   if (base) {
     checkVersion().catch(() => {
       if (requested || signal.aborted) return;
       wake();
     });
-    readJSON(base + '/v1/analyst/examples', {signal}).then(data => {
-      if (signal.aborted || !Array.isArray(data.examples)) return;
-      const live = data.examples.filter(item => typeof item.question === 'string');
-      setExamples([...live, ...replays.filter(item => !live.some(q => q.question === item.question))]);
-    }).catch(() => { /* The saved examples work independently of the API. */ });
+    readJSON(base + '/v1/analyst/examples', {signal})
+      .then(data => {
+        if (signal.aborted || !Array.isArray(data.examples)) return;
+        const live = data.examples.filter(item => typeof item.question === 'string');
+        setExamples([...live, ...replays.filter(item => !live.some(q => q.question === item.question))]);
+      })
+      .catch(() => {
+        /* The saved examples work independently of the API. */
+      });
   }
   drawQueue(panel, emptyQueue);
-  const data = Promise.all(['olist-snapshot', 'olist-training-sample'].map(file => readJSON('./' + file + '.json', {signal})));
+  const data = Promise.all(
+    ['olist-snapshot', 'olist-training-sample'].map(file => readJSON('./' + file + '.json', {signal})),
+  );
   mountScorer(find('.dp-scorer'), {base, data, signal});
-  data.then(([snapshot, sample]) => {
-    if (signal.aborted) return;
-    panel.removeAttribute('aria-busy');
-    drawQueue(panel, reviewQueue(snapshot, sample));
-    panel.querySelector('#dp-capacity').addEventListener('input', updatePin);
-  }).catch(() => {
-    if (signal.aborted) return;
-    panel.removeAttribute('aria-busy');
-    panel.textContent = 'The order sample or classifier is unavailable. Reload to try the simulation again.';
-  });
-  if (share.question && !saved.answer) service.textContent = 'Shared question loaded.' + (base ? ' Ask live to run it.' : '');
+  data
+    .then(([snapshot, sample]) => {
+      if (signal.aborted) return;
+      panel.removeAttribute('aria-busy');
+      drawQueue(panel, reviewQueue(snapshot, sample));
+      panel.querySelector('#dp-capacity').addEventListener('input', updatePin);
+    })
+    .catch(() => {
+      if (signal.aborted) return;
+      panel.removeAttribute('aria-busy');
+      panel.textContent = 'The order sample or classifier is unavailable. Reload to try the simulation again.';
+    });
+  if (share.question && !saved.answer)
+    service.textContent = 'Shared question loaded.' + (base ? ' Ask live to run it.' : '');
   const tour = find('.dp-tour-start');
   tour?.addEventListener('click', () => startTour({config}));
   if (share.tour) startTour({config});
