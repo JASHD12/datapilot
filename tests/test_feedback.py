@@ -2,6 +2,7 @@
 
 import json
 import threading
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -87,7 +88,16 @@ def test_admission_queue_waits_then_sheds(public):
     analyst = public.app.state.analyst
     analyst.queue_wait = 2.0
     assert analyst.slots.acquire(blocking=False) and analyst.slots.acquire(blocking=False)
-    threading.Timer(0.2, analyst.slots.release).start()
+
+    def release_once_queued():
+        # Counting from the request's arrival in the queue: on a slow machine it can arrive late.
+        deadline = time.monotonic() + 30
+        while not analyst.waiting and time.monotonic() < deadline:
+            time.sleep(0.005)
+        time.sleep(0.2)
+        analyst.slots.release()
+
+    threading.Thread(target=release_once_queued, daemon=True).start()
     waited = public.post("/v1/analyst/ask", json={"question": QUESTION})
     assert waited.status_code == 200 and waited.json()["timings"]["queue_ms"] >= 150
     analyst.queue_wait = 0.05

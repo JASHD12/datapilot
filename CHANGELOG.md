@@ -18,6 +18,9 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 - The software path of the first screen starts with a tool call over MCP instead of the status page.
 
+### Fixed
+- The admission queue test releases its slot only after the request is waiting, so a slow machine no longer fails it.
+
 ## [0.9.0] · Live demos
 
 ### Added
