@@ -5,6 +5,9 @@ const LANGUAGES = new Set(['en', 'pt', 'de', 'hi']);
 /**
  * Poll `${base}/ready` until the service answers ready, with backoff from 2 s to 10 s.
  * Resolves true when ready, false after `limitMs` or when `signal` aborts.
+ * @param {string} base
+ * @param {{signal?: AbortSignal, onProgress?: (progress: {attempt: number, elapsed: number, limit: number}) => void,
+ *   limitMs?: number, fetchImpl?: typeof fetch, sleep?: (ms: number) => Promise<unknown>, now?: () => number}} [options]
  */
 export async function waitForReady(
   base,
@@ -46,10 +49,13 @@ export async function waitForReady(
   return false;
 }
 
-/** Read `#analyst?q=…&k=…&lang=…&tour=1`. Unknown or out-of-range values are dropped. */
+/** Read `#analyst?q=…&k=…&lang=…&tour=1`. Unknown or out-of-range values are dropped.
+ * @param {string} hash
+ */
 export function parseShare(hash) {
   const index = hash.indexOf('?');
   const params = new URLSearchParams(index >= 0 ? hash.slice(index + 1) : '');
+  /** @type {import('./types.d.ts').Share} */
   const result = {};
   const q = (params.get('q') || '').trim();
   if (q.length >= 2 && q.length <= 512) result.question = q;

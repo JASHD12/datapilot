@@ -1,11 +1,7 @@
 /** A five-step guided tour that drives the real interface. State lives in sessionStorage only. */
+import {$, $$, esc, nearest} from './ui.js?v=0.7.0-7c5aa6f1';
 
 const KEY = 'datapilot-tour-step';
-const escape = value =>
-  String(value ?? '').replace(
-    /[&<>"']/g,
-    ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch],
-  );
 
 async function waitFor(selector, timeout = 8000) {
   const started = Date.now();
@@ -35,7 +31,9 @@ function openRecording(question) {
 export const STEPS = [
   {
     title: 'See the recorded answer',
-    text: 'This saved run ranks 40 orders. The answer cites the historical sample. You can try your own question when the live API is ready.',
+    text:
+      'This saved run ranks 40 orders. The answer cites the historical sample. You can try your own question when ' +
+      'the live API is ready.',
     files: ['src/datapilot/analyst/engine.py', 'src/datapilot/analyst/planner.py'],
     run: () => openRecording('What happens if we review 40 orders?'),
   },
@@ -47,7 +45,8 @@ export const STEPS = [
       if (!document.querySelector('.dp-answer [data-step="3"]'))
         await openRecording('What happens if we review 40 orders?');
       const summary = await waitFor('.dp-answer details summary');
-      const details = [...document.querySelectorAll('.dp-answer details')].find(d => /Tool trace/.test(d.textContent));
+      const all = $$('.dp-answer details');
+      const details = all.find(d => /Tool trace/.test(d.textContent));
       if (details) {
         details.open = true;
         details.scrollIntoView({block: 'center'});
@@ -56,7 +55,9 @@ export const STEPS = [
   },
   {
     title: 'Change the review capacity',
-    text: 'The simulator now reviews 80 orders. Compare the shortest promise with the logistic model. The saved answer still describes 40 reviews.',
+    text:
+      'The simulator now reviews 80 orders. Compare the shortest promise with the logistic model. The saved answer ' +
+      'still describes 40 reviews.',
     files: ['frontend/review-queue.js', 'docs/BENCHMARKS.md'],
     run: async () => {
       await onAnalyst();
@@ -80,6 +81,7 @@ export const STEPS = [
   },
 ];
 
+/** @param {{config?: import('./types.d.ts').SiteConfig, steps?: typeof STEPS}} [options] */
 export function startTour({config = {}, steps = STEPS} = {}) {
   document.querySelector('.dp-tour')?.remove();
   let index = Math.min(Number(sessionStorage.getItem(KEY)) || 0, steps.length - 1);
@@ -103,15 +105,25 @@ export function startTour({config = {}, steps = STEPS} = {}) {
     const step = steps[index];
     panel.innerHTML = `<div class="dp-row"><span class="dp-label">Tour · ${index + 1} of ${steps.length}</span>
       <button type="button" class="dp-link" data-tour="close" aria-label="Close the tour">Close</button></div>
-      <h2 id="dp-tour-title">${escape(step.title)}</h2><p>${escape(step.text)}</p>
-      ${repo ? `<p class="dp-caption">Source · ${step.files.map(f => `<a href="${escape(repo)}/blob/main/${escape(f)}" target="_blank" rel="noopener noreferrer">${escape(f.split('/').pop())}</a>`).join(' · ')}</p>` : ''}
+      <h2 id="dp-tour-title">${esc(step.title)}</h2><p>${esc(step.text)}</p>
+      ${
+        repo
+          ? `<p class="dp-caption">Source · ${step.files
+              .map(
+                f =>
+                  `<a href="${esc(repo)}/blob/main/${esc(f)}" target="_blank"
+                    rel="noopener noreferrer">${esc(f.split('/').pop())}</a>`,
+              )
+              .join(' · ')}</p>`
+          : ''
+      }
       <div class="dp-row"><button type="button" class="button" data-tour="back" ${index ? '' : 'disabled'}>Back</button>
       ${
         index < steps.length - 1
           ? '<button type="button" class="button primary" data-tour="next">Next</button>'
           : '<a class="button primary" href="#status" data-tour="done">Open status</a>'
       }</div>`;
-    panel.querySelector('[data-tour=next], [data-tour=done]')?.focus();
+    $('[data-tour=next], [data-tour=done]', panel)?.focus();
     if (run) {
       const advance = panel.querySelector('[data-tour=next]');
       if (advance) advance.setAttribute('aria-disabled', 'true');
@@ -123,7 +135,7 @@ export function startTour({config = {}, steps = STEPS} = {}) {
     }
   }
   panel.addEventListener('click', event => {
-    const button = event.target.closest('[data-tour]');
+    const button = nearest(event, '[data-tour]');
     if (button?.getAttribute('aria-disabled') === 'true') return;
     const action = button?.dataset.tour;
     if (action === 'close' || action === 'done') close();

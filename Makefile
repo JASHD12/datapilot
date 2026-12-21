@@ -49,4 +49,6 @@ check: lint typecheck test
 	$(PY) scripts/evaluate_planner_hybrid.py --check
 	$(PY) scripts/power_analysis.py --check
 	$(PY) scripts/train_planner.py verify
+	npm run lint
+	npm run typecheck
 	npm run test:browser

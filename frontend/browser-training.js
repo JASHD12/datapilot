@@ -361,7 +361,8 @@ function runComparison(message) {
     selected_model: 'Random forest',
     selection_method: 'Fixed illustrative model; the held-out metrics do not select or tune it.',
     sample_note:
-      'New models were trained in this browser on the bounded public demonstration sample. These are not the full-cohort benchmark results.',
+      'New models were trained in this browser on the bounded public demonstration sample. These are not the ' +
+      'full-cohort benchmark results.',
     split: {
       ...(dataset.split && typeof dataset.split === 'object' ? dataset.split : {}),
       method: dataset.split?.method || 'Predefined sampled holdout',
@@ -400,13 +401,11 @@ function runComparison(message) {
     feature_importance: dataset.features
       .map((feature, i) => ({feature, importance: forest.importance[i] / importanceTotal}))
       .sort((a, b) => b.importance - a.importance),
-    predictions: actual
-      .slice(0, 10)
-      .map((value, i) => ({
-        row: i,
-        actual: value,
-        predicted: classification ? (forestScores[i] >= 0.5 ? 1 : 0) : forestScores[i],
-      })),
+    predictions: actual.slice(0, 10).map((value, i) => ({
+      row: i,
+      actual: value,
+      predicted: classification ? (forestScores[i] >= 0.5 ? 1 : 0) : forestScores[i],
+    })),
     runtime_ms: Math.round((performance.now() - started) * 100) / 100,
     provenance: {
       execution: 'Web Worker on the visitor device',
@@ -438,7 +437,8 @@ function runComparison(message) {
       'Repeated viewing of the same holdout is exploratory; it must not be used to tune a model and then claim an untouched final test.',
       ...(classification
         ? [
-            `The holdout contains ${actual.filter(value => value === 1).length} positive cases out of ${actual.length}; rare-class metrics can be unstable.`,
+            `The holdout contains ${actual.filter(value => value === 1).length} positive cases out of ${actual.length};` +
+              ` rare-class metrics can be unstable.`,
           ]
         : []),
       ...(Array.isArray(dataset.limitations)

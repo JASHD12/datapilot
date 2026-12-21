@@ -19,13 +19,18 @@ MANIFEST = "release-manifest.json"
 # Each public asset is intentional. A stray JSON, CSV, uploaded document or debug script must stay local.
 WEB_FILES = frozenset(
     """
-    DATA_LICENSE.txt FONT_LICENSE.txt index.html delivery-route.svg styles.css analyst.css app.js analyst.js review-queue.js
-    font-dm-sans.woff2 font-plus-jakarta-sans.woff2 font-ibm-plex-mono-400.woff2 font-ibm-plex-mono-500.woff2
-    font-ibm-plex-mono-600.woff2
-    browser-training.js generation-core.js generation.js semantic-search.js site-config.json
-    demo-snapshot.json olist-snapshot.json olist-training-sample.json generation-study.json
-    retrieval-study.json review-study.json analyst-evaluation.json analyst-replays.json analyst-retrieval.json
-    analyst-marts.json analyst-promotion.json analyst-hybrid.json analyst-wake.json live.js scorer.js status.js tour.js og-image.png
+    DATA_LICENSE.txt FONT_LICENSE.txt index.html delivery-route.svg og-image.png styles.css analyst.css
+    font-dm-sans.woff2 font-plus-jakarta-sans.woff2 font-ibm-plex-mono-400.woff2
+    font-ibm-plex-mono-500.woff2 font-ibm-plex-mono-600.woff2 site-config.json demo-snapshot.json
+    olist-snapshot.json olist-training-sample.json generation-study.json retrieval-study.json
+    review-study.json analyst-evaluation.json analyst-replays.json analyst-retrieval.json analyst-marts.json
+    analyst-promotion.json analyst-hybrid.json analyst-wake.json
+    analyst-answer.js analyst-examples.js analyst-ui.js analyst.js api-client.js app.js browser-training.js
+    charts.js evidence-report.js finder.js generation-core.js generation-live.js generation.js live.js
+    page-data.js page-evaluations.js page-evidence.js page-models.js page-project.js page-studies.js
+    planner-comparison.js queue-panel.js review-queue.js roles.js sample-training.js scorer.js
+    semantic-search.js state.js status.js study-exports.js study-generation.js study-parts.js
+    study-retrieval.js tour.js ui.js views.js workspace.js
 """.split()
 )
 SPACE_FILES = frozenset(

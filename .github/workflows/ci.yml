@@ -90,6 +90,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: for file in frontend/*.js cloudflare/*.js; do node --check "$file"; done
+      - run: npm run lint
+      - run: npm run typecheck
       - run: npm run test:browser
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

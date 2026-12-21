@@ -39,6 +39,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - A difference between the site's and the API's version no longer counts as a failed probe. Availability, the probe marks and `consecutive_failures` mean that the API answered; rows written with "version mismatch" before this fix count as answered. A version that cannot be read is "unknown".
 
 ### Changed
+- The browser code is split into small modules. `app.js` (1,178 lines before) keeps start-up and routing, and a page's code loads when the page is opened. The rendered HTML of every route is identical to the version before. ESLint and a type check of the JSDoc types run in `make check` and CI (development dependencies `eslint`, `prettier` and `typescript`; ADR 0004 has a note).
 - The pages no longer jump while they load. On the test phone profile, layout shift fell from 0.60 to 0.00 on the analyst page and from 0.66 to 0.00 on the evaluations page. The simulator, the suggestions and the order form are drawn at once and fill in when their data arrives.
 - The public API compresses text responses with gzip.
 - "About this project" opens without waiting for the workspace data, and public pages no longer request `/api/workspace`, which only the local app has.

@@ -1,11 +1,7 @@
 /** Score one order, or a 50-row sample of the public holdout, with the exported late-delivery model. */
-import {linearPredict} from './review-queue.js?v=0.7.0-e2c1e1e5';
+import {esc} from './ui.js?v=0.7.0-7c5aa6f1';
+import {linearPredict} from './review-queue.js?v=0.7.0-7c5aa6f1';
 
-const escape = value =>
-  String(value ?? '').replace(
-    /[&<>"']/g,
-    ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch],
-  );
 const fmt = (value, digits = 3) => Number(value).toLocaleString('en-US', {maximumFractionDigits: digits});
 const FIELDS = [
   ['order_value', 'Order value (BRL)', 0, 1000000, 0.01, 120],
@@ -31,6 +27,7 @@ export function sampleCSV(task, n = 50) {
   return [columns.join(','), ...rows].join('\n') + '\n';
 }
 
+/** @param {string} url @param {{signal: AbortSignal, json?: unknown, form?: FormData}} request */
 async function post(url, {signal, json, form}) {
   const response = await fetch(url, {
     method: 'POST',
@@ -64,7 +61,8 @@ export function mountScorer(root, {base, data, signal}) {
   });
   root.innerHTML = `<div class="dp-row"><h2 class="dp-title">Score an order</h2>
       <span class="dp-label">${base ? 'Live API' : 'In your browser'}</span></div>
-    <p class="dp-caption">The same four-input logistic model as the review queue. The score is uncalibrated; the rank shows where this order would sit among the 400 sample orders.</p>
+    <p class="dp-caption">The same four-input logistic model as the review queue. The score is uncalibrated; the rank
+      shows where this order would sit among the 400 sample orders.</p>
     <form class="dp-score-form">${FIELDS.map(
       ([key, label, min, max, step, value]) => `<label>${label}
       <input name="${key}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${value}" required></label>`,
@@ -75,7 +73,8 @@ export function mountScorer(root, {base, data, signal}) {
       base
         ? `<details class="dp-detail"><summary>Score 50 sample orders as a CSV file</summary>
       <p class="dp-caption">Sends the first 50 public holdout rows (inputs only) to <code>/v1/predict/batch/csv</code>.</p>
-      <button type="button" class="button" data-batch>Score the sample file</button><div class="dp-batch-result" aria-live="polite"></div></details>`
+      <button type="button" class="button" data-batch>Score the sample file</button><div class="dp-batch-result"
+        aria-live="polite"></div></details>`
         : ''
     }`;
   const form = root.querySelector('form');
@@ -91,17 +90,21 @@ export function mountScorer(root, {base, data, signal}) {
       if (!signal.aborted) out.textContent = error.message;
       return;
     }
-    let html = `<p><strong>${fmt(position.score)}</strong> score · rank <strong>${position.rank}</strong> of ${position.of} in the sample queue</p>`;
+    const rank = `rank <strong>${position.rank}</strong> of ${position.of} in the sample queue`;
+    let html = `<p><strong>${fmt(position.score)}</strong> score · ${rank}</p>`;
     if (base) {
       out.textContent = 'Scoring…';
       try {
         const api = await post(base + '/v1/predict/late-delivery', {signal, json: values});
-        html = `<p><strong>${fmt(api.late_probability)}</strong> API score · ${escape(api.risk_band)} band · rank <strong>${position.rank}</strong> of ${position.of} in the sample queue</p>
-          <ul class="dp-reasons">${(api.reasons || []).map(r => `<li>${escape(r.feature)} ${escape(r.direction)} the score (${fmt(r.contribution)})</li>`).join('')}</ul>
-          ${(api.warnings || []).map(w => `<p class="dp-caption">⚠ ${escape(w)}</p>`).join('')}
-          <p class="dp-caption">${escape(api.note || '')} Model ${escape(api.model?.name || '')} · ${escape(api.model?.bundle_version || '')}.</p>`;
+        const version = `Model ${esc(api.model?.name || '')} · ${esc(api.model?.bundle_version || '')}.`;
+        html = `<p><strong>${fmt(api.late_probability)}</strong> API score · ${esc(api.risk_band)} band · ${rank}</p>
+          <ul class="dp-reasons">${(api.reasons || [])
+            .map(r => `<li>${esc(r.feature)} ${esc(r.direction)} the score (${fmt(r.contribution)})</li>`)
+            .join('')}</ul>
+          ${(api.warnings || []).map(w => `<p class="dp-caption">⚠ ${esc(w)}</p>`).join('')}
+          <p class="dp-caption">${esc(api.note || '')} ${version}</p>`;
       } catch (error) {
-        html += `<p class="dp-caption">${escape(error.message)} Showing the browser computation.</p>`;
+        html += `<p class="dp-caption">${esc(error.message)} Showing the browser computation.</p>`;
       }
     }
     if (!signal.aborted) out.innerHTML = html;
@@ -122,13 +125,17 @@ export function mountScorer(root, {base, data, signal}) {
       );
       const download = [lines[0] + ',late_probability,risk_band,predicted_days', ...rows].join('\n') + '\n';
       const url = URL.createObjectURL(new Blob([download], {type: 'text/csv'}));
-      target.innerHTML = `<p>${result.count} orders scored · model ${escape(result.model_version)}</p>
-        <div class="dp-table-wrap"><table class="dp-result-table"><thead><tr><th>Row</th><th>Score</th><th>Band</th><th>Predicted days</th></tr></thead>
+      target.innerHTML = `<p>${result.count} orders scored · model ${esc(result.model_version)}</p>
+        <div class="dp-table-wrap"><table
+ class="dp-result-table"><thead><tr><th>Row</th><th>Score</th><th>Band</th><th>Predicted days</th></tr></thead>
         <tbody>${result.predictions
           .slice(0, 10)
           .map(
             (p, i) =>
-              `<tr><td>${i + 1}</td><td>${fmt(p.late_probability)}</td><td>${escape(p.risk_band)}</td><td>${fmt(p.predicted_days, 1)}</td></tr>`,
+              `<tr><td>${i + 1}</td><td>${fmt(p.late_probability)}</td><td>${esc(p.risk_band)}</td><td>${fmt(
+                p.predicted_days,
+                1,
+              )}</td></tr>`,
           )
           .join('')}</tbody></table></div>
         <a href="${url}" download="datapilot-scored-orders.csv">Download all ${result.count} rows as CSV</a>`;

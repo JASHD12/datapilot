@@ -11,7 +11,10 @@
     "test:browser": "node scripts/test_browser_training.mjs && node scripts/test_semantic_search.mjs && node scripts/test_generation.mjs --require-artifact && node scripts/test_analyst_browser.mjs",
     "benchmark:generation": "node scripts/benchmark_generation.mjs",
     "build:worker": "node scripts/build_generation_worker.mjs",
-    "format": "prettier --write \"frontend/*.js\""
+    "format": "prettier --write \"frontend/*.js\"",
+    "lint": "eslint frontend cloudflare scripts && prettier --check \"frontend/*.js\"",
+    "typecheck": "node scripts/typecheck_web.mjs",
+    "test:quality": "node scripts/check_web_quality.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
