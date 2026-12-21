@@ -1,5 +1,5 @@
-import {mountAnalyst, parseShare} from './analyst.js?v=0.7.0-r2';
-import {linearPredict} from './review-queue.js?v=0.7.0-r2';
+import {mountAnalyst, parseShare} from './analyst.js?v=0.7.0-2fd9cb00';
+import {linearPredict} from './review-queue.js?v=0.7.0-2fd9cb00';
 
 (() => {
   const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -600,7 +600,7 @@ import {linearPredict} from './review-queue.js?v=0.7.0-r2';
     state.studies.status='loading';state.studies.errors={};
     const kinds=['review','retrieval','generation'];
     const outcomes=await Promise.allSettled(kinds.map(async kind=>{
-      const response=await fetch(`./${kind}-study.json?v=0.4.0`);
+      const response=await fetch(`./${kind}-study.json?v=0.7.0-2fd9cb00`);
       if(!response.ok)throw new Error('The experiment artifact could not be downloaded.');
       const data=await response.json();
       if(data.schema_version!==1)throw new Error('This experiment uses an unsupported artifact version.');
@@ -776,9 +776,9 @@ import {linearPredict} from './review-queue.js?v=0.7.0-r2';
     state.semantic={...state.semantic,status:'loading',progress:'Opening the optional browser encoder…',error:null,result:null,modelInfo:null};render();
     let timer;
     try {
-      const module=await import('./semantic-search.js?v=0.3.0');
+      const module=await import('./semantic-search.js');
       if(id!==semanticRequestId)return;
-      semanticClient=new module.SemanticSearch(new URL('./retrieval-study.json?v=0.3.0',document.baseURI).href);
+      semanticClient=new module.SemanticSearch(new URL('./retrieval-study.json?v=0.7.0-2fd9cb00',document.baseURI).href);
       const info=await Promise.race([semanticClient.load(progress=>updateSemanticProgress(progress,id)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Model loading exceeded the three-minute browser limit.')),180000);})]);
       if(id!==semanticRequestId)return;
       state.semantic.status='ready';state.semantic.progress='Model ready. Query encoding runs in this browser.';state.semantic.modelInfo=info;
@@ -827,7 +827,7 @@ import {linearPredict} from './review-queue.js?v=0.7.0-r2';
     state.generation={...state.generation,status:'loading',progress:'Checking the live service…',error:null,result:null,retrieval:null,modelInfo:null};render();
     let timer;
     try {
-      const module=await import('./generation.js?v=0.4.0');
+      const module=await import('./generation.js?v=0.7.0-2fd9cb00');
       if(id!==generationRequestId)return;
       generationClient=new module.GenerationClient();
       const info=await Promise.race([generationClient.load(progress=>updateGenerationProgress(progress,id)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('The service check exceeded 15 seconds.')),15000);})]);
@@ -974,12 +974,13 @@ import {linearPredict} from './review-queue.js?v=0.7.0-r2';
       unmountAnalyst = mountAnalyst(main, $('#connection-indicator'), state.route, state.config, share);
       return;
     }
-    if (!state.workspace) {
+    if (!state.workspace && state.route !== 'project') {
       main.innerHTML = '<div class="loading-state"><span class="loader"></span><p>Opening your workspace…</p></div>';
       if (!loadingWorkspace) loadWorkspace();
       return;
     }
-    markConnection();
+    if (state.workspace) markConnection();
+    else showProjectConnection();
     if (state.route === 'studies') readStudyFilters();
     const renderPage = {project, explore, models, forecast, segments, reviews, knowledge, ask, studies}[state.route];
     main.innerHTML = `<div class="workbench">${renderPage()}</div>`;
@@ -1004,6 +1005,12 @@ import {linearPredict} from './review-queue.js?v=0.7.0-r2';
     return payload;
   }
   async function post(path, data = {}) { return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); }
+  // The project page is static and needs no workspace.
+  function showProjectConnection() {
+    const indicator=$('#connection-indicator'); indicator.className='connection replay';
+    indicator.innerHTML='<span class="status-dot"></span>Project overview';
+    $('#replay-banner').hidden=true;
+  }
   function markConnection() {
     const indicator=$('#connection-indicator'); indicator.className=`connection${state.replay?' replay':''}`;
     indicator.innerHTML=`<span class="status-dot"></span>${state.replay ? source().kind === 'public' ? 'Public Olist demo' : 'Synthetic replay' : 'Local API connected'}`;
@@ -1038,7 +1045,7 @@ import {linearPredict} from './review-queue.js?v=0.7.0-r2';
       const dataset=samplePayload.tasks?.[task];
       if(!dataset||dataset.target!==target)throw new Error('The public sample supports only its fixed delivery targets.');
       if(samplePayload.source?.archive_sha256!==source().archive_sha256)throw new Error('The sample does not match this workspace source.');
-      worker=new Worker(new URL('./browser-training.js?v=0.3.0',document.baseURI));
+      worker=new Worker(new URL('./browser-training.js?v=0.7.0-2fd9cb00',document.baseURI));
       sampleWorker=worker;
       const result=await new Promise((resolve,reject)=>{
         timer=setTimeout(()=>reject(new Error('Training exceeded the 30-second demo limit.')),30000);
@@ -1169,7 +1176,8 @@ import {linearPredict} from './review-queue.js?v=0.7.0-r2';
   // workbench lazily, without blocking the analyst or requesting private data.
   async function loadWorkspace() {
     loadingWorkspace = true;
-    try { state.workspace=await api('/api/workspace'); state.apiWorkspace=state.workspace; }
+    // Only the local app has this route. Its /site-config.json says so.
+    try { if(!state.config.workspace_api)throw new Error('No workspace API'); state.workspace=await api('/api/workspace'); state.apiWorkspace=state.workspace; }
     catch { try { let snapshot=await fetch('./olist-snapshot.json');if(!snapshot.ok)snapshot=await fetch('./demo-snapshot.json');if(!snapshot.ok)throw new Error('Snapshot not found');state.workspace=await snapshot.json();state.replay=true; }catch { loadingWorkspace=false; if (unmountAnalyst) return; $('#connection-indicator').className='connection offline';$('#connection-indicator').textContent='Not connected';main.innerHTML='<div class="error-page"><div class="eyebrow">WORKSPACE UNAVAILABLE</div><h1>Start the local application.</h1><p>The Python API and saved demonstration are unavailable at this address. From the project directory, install the dependencies and run <code>datapilot serve</code>.</p><p>To prepare a demonstration, run <code>python scripts/build_olist_demo.py --help</code>.</p><button class="button primary" data-action="reload">Try again</button></div>';main.querySelector('[data-action=reload]').addEventListener('click',()=>location.reload());return; } }
     loadingWorkspace = false;
     if (!unmountAnalyst) render();

@@ -1,5 +1,5 @@
 /** Score one order, or a 50-row sample of the public holdout, with the exported late-delivery model. */
-import {linearPredict} from './review-queue.js?v=0.7.0';
+import {linearPredict} from './review-queue.js?v=0.7.0-2fd9cb00';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
@@ -40,10 +40,15 @@ async function post(url, {signal, json, form}) {
   return response.json();
 }
 
-export function mountScorer(root, {base, snapshot, sample, signal}) {
-  const model = snapshot.browser_models?.classification;
-  const task = sample.tasks?.classification;
-  if (!root || !model || !task) return;
+/** Draw the form at once. `data` resolves to the snapshot and the sample, which only a submitted form needs. */
+export function mountScorer(root, {base, data, signal}) {
+  const loaded = data.then(([snapshot, sample]) => {
+    const model = snapshot.browser_models?.classification;
+    const task = sample.tasks?.classification;
+    if (!model || !task) throw new Error();
+    return {model, task};
+  }).catch(() => { throw new Error('The order scorer needs the order sample, which could not be loaded.'); });
+  loaded.catch(() => { /* Reported when a form is submitted. */ });
   root.innerHTML = `<div class="dp-row"><h2 class="dp-title">Score an order</h2>
       <span class="dp-label">${base ? 'Live API' : 'In your browser'}</span></div>
     <p class="dp-caption">The same four-input logistic model as the review queue. The score is uncalibrated; the rank shows where this order would sit among the 400 sample orders.</p>
@@ -59,7 +64,14 @@ export function mountScorer(root, {base, snapshot, sample, signal}) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const values = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, Number(v)]));
-    const position = queueRank(model, task, values);
+    let position;
+    try {
+      const {model, task} = await loaded;
+      position = queueRank(model, task, values);
+    } catch (error) {
+      if (!signal.aborted) out.textContent = error.message;
+      return;
+    }
     let html = `<p><strong>${fmt(position.score)}</strong> score · rank <strong>${position.rank}</strong> of ${position.of} in the sample queue</p>`;
     if (base) {
       out.textContent = 'Scoring…';
@@ -81,7 +93,7 @@ export function mountScorer(root, {base, snapshot, sample, signal}) {
     button.disabled = true;
     target.textContent = 'Scoring 50 orders…';
     try {
-      const csv = sampleCSV(task);
+      const csv = sampleCSV((await loaded).task);
       const form = new FormData();
       form.append('file', new Blob([csv], {type: 'text/csv'}), 'sample-orders.csv');
       const result = await post(base + '/v1/predict/batch/csv', {signal, form});

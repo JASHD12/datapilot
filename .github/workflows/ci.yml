@@ -45,6 +45,7 @@ jobs:
       - run: python scripts/build_demo.py --check
       - run: python scripts/build_public.py --check
       - run: python scripts/build_browser_sample.py --check
+      - run: python scripts/stamp_assets.py --check
       - run: python scripts/check_research.py
       - run: python scripts/evaluate_analyst.py --check
       - run: python scripts/evaluate_planner_hybrid.py --check
@@ -97,6 +98,8 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node scripts/test_analyst_browser.mjs --browser
+      - name: Check layout shift, load time, size and accessibility
+        run: node scripts/check_web_quality.mjs
       - run: python scripts/package_release.py web --out dist && node --check dist/_worker.js
       - run: python scripts/package_release.py web --out dist --verify
 

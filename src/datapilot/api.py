@@ -204,7 +204,8 @@ def create_app(state_dir: Path | None = None) -> FastAPI:
     @app.get("/site-config.json")
     def config():
         path = ROOT / "frontend" / "site-config.json"
-        return json.loads(path.read_text()) if path.exists() else {"github_url": None}
+        data = json.loads(path.read_text()) if path.exists() else {"github_url": None}
+        return data | {"workspace_api": True}  # Public builds have no /api/workspace, so the page must not ask.
 
     # Mount last: API paths are resolved before the frontend.
     app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")

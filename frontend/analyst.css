@@ -605,3 +605,14 @@ main {padding:28px var(--gutter) 40px;max-width:1512px}
 :root[data-theme=dark] .dp-queue input[type=range] {--track:linear-gradient(to right,var(--blue) var(--reviewed),#405b89 var(--reviewed))}
 :root[data-theme=dark] .dp-tour {box-shadow:0 8px 32px #0007}
 :root[data-theme=dark] .dp-tour .dp-caption {color:var(--muted)}
+
+/* Loading states keep the height of what replaces them, so nothing below them moves. */
+.dp-queue-panel[aria-busy=true] {position:relative}
+.dp-queue-panel[aria-busy=true]>* {visibility:hidden}
+.dp-queue-panel[aria-busy=true]::before {content:"Loading the review sample…";position:absolute;top:var(--card-pad);left:var(--card-pad);color:var(--caption)}
+.dp-evaluation[aria-busy=true] {min-height:100vh}
+#dp-response[aria-busy=true] {min-height:400px}
+
+/* Links and controls outside running text are at least 24 px tall. */
+.dp-heading-link,.dp-link,.dp-break summary {min-height:24px}
+.dp-links a,.dp-method>a,.dp-evaluation :is(div,section,details)>a,.dp-evaluation>a {min-height:24px;display:inline-flex;align-items:center}

@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from prometheus_client import Counter, Gauge
 from pydantic import BaseModel, ConfigDict, Field
 from slowapi import Limiter
+from starlette.middleware.gzip import GZipMiddleware
 
 from .. import __version__
 from ..serving.security import client_address
@@ -328,5 +329,7 @@ Use public examples only and keep personal information out of questions.
 """,
     )
     install_serving(app)
+    # Outermost. Starlette leaves fonts, images and event streams as they are.
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
     app.mount("/", StaticFiles(directory=frontend_dir(), html=True), name="frontend")
     return app

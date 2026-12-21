@@ -26,7 +26,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | F7 | Owner notes leave the public tree | Blocked | H7 |
 | G0 | Records of the 2026-12 plan, CodeQL versions together, README statements corrected | Done | – |
 | G1 | SQL guard as an allow-list | Done | – |
-| G2 | Page speed and stability, one asset stamp, quality check in CI | Open | – |
+| G2 | Page speed and stability, one asset stamp, quality check in CI | Done | – |
 | G3 | Frontend split into modules, with lint and type check (B9) | Open | – |
 | G4 | First screen with four role paths | Open (contact row waits) | H14 for the contact row |
 | G5 | Nightly evaluation, deploys and a "verify this number" list on the site | Open | – |

@@ -1,6 +1,11 @@
+import json
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from datapilot.api import create_app
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def client(tmp_path):
@@ -65,3 +70,8 @@ def test_workbench_uploads_have_their_own_limits(tmp_path):
     assert uploaded.status_code == 200, uploaded.text[:500]
     too_large = api.post("/api/datasets/upload", files={"file": ("large.csv", b"x" * (8 * 1024 * 1024 + 1))})
     assert too_large.status_code == 413 and "8 MB" in too_large.json()["detail"]
+
+
+def test_only_the_local_app_announces_a_workspace(tmp_path):
+    assert client(tmp_path).get("/site-config.json").json()["workspace_api"] is True
+    assert "workspace_api" not in json.loads((ROOT / "frontend" / "site-config.json").read_text())

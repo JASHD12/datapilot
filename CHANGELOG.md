@@ -8,6 +8,8 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - The SQL guard is now an allow-list of syntax and functions instead of a deny-list. It resolves each table name in its own scope, so a CTE can no longer open a table outside the allow-list by sharing its name. It refuses deep nesting, functions that build long strings or lists, recursive CTEs and results that are not finite numbers; before, these could raise an uncaught error or use several hundred MB. SQL from a model may name at most three tables. No visitor could reach the guard before this change: the model route is off and no marts are present.
 
 ### Added
+- `scripts/check_web_quality.mjs` measures the four main routes on a phone and a desktop profile and fails CI on layout shift above 0.1, main content later than 2.5 s, a first route above 300 KB, a missing file or a serious axe finding. It adds the development dependency `@axe-core/playwright`.
+- `scripts/stamp_assets.py --check`: all browser modules and styles share one cache stamp made of the version and a digest of the code. There were four, set by hand, and `review-queue.js` loaded twice. The two modules pinned by the recorded generation study keep their bytes.
 - `docs/HANDOVER_PLAN-2026-12.md`, the approved plan for a first screen by role, live demos and access for a visitor's own tools; tasks G0 to G15 and owner items H14 to H16 in `docs/TASKS.md`.
 - Front page and analyst pages reworked with a page finder (Ctrl or Cmd + K) and a colour theme switch. `scripts/check_frontend_release.py` checks that the deployed UI files match the staged release and that the site and the API report its version; Deploy web and Deploy API run it. The CI browser job runs the Playwright suite in Chromium. The API's docs page has a worked example. The API allows `https://datapilot-analyst.pages.dev` as a second site origin (`e17584d`).
 - Deploy web checks for the Cloudflare secrets first. Without them it packages the site as an artifact and skips the upload, so a green run is not a deploy (`e17584d`; `docs/RUNBOOK.md`).
@@ -36,6 +38,10 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - A difference between the site's and the API's version no longer counts as a failed probe. Availability, the probe marks and `consecutive_failures` mean that the API answered; rows written with "version mismatch" before this fix count as answered. A version that cannot be read is "unknown".
 
 ### Changed
+- The pages no longer jump while they load. On the test phone profile, layout shift fell from 0.60 to 0.00 on the analyst page and from 0.66 to 0.00 on the evaluations page. The simulator, the suggestions and the order form are drawn at once and fill in when their data arrives.
+- The public API compresses text responses with gzip.
+- "About this project" opens without waiting for the workspace data, and public pages no longer request `/api/workspace`, which only the local app has.
+- Screen readers hear short status messages instead of every change of the main area. Links and buttons outside running text are at least 24 px tall, and the page finder's name matches its visible label.
 - The README points to the redesigned Cloudflare Pages demo at `datapilot-analyst.pages.dev`. The demo uses the live Hugging Face API, and the uptime probe checks the new address.
 - Every outside action in the workflows is pinned to a full commit id with its release in a comment (the commit each major tag pointed at on 2026-12-17, so nothing that runs changed); `tests/test_workflow_pins.py` fails `make check` on a tag or short id. Dependabot keeps updating the pins.
 - The status page shows counts first ("X of Y probes answered", and how many the committed cron scheduled). It shows an availability share only when a window holds at least 20 probes and at least half of the scheduled ones (`scripts/probe_status.py`, rule recorded in `docs/DECISIONS.md`).

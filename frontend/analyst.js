@@ -1,8 +1,8 @@
-import {reviewQueue} from './review-queue.js?v=0.7.0';
-import {parseShare, shareLink, waitForReady} from './live.js?v=0.7.0-r2';
-import {mountScorer} from './scorer.js?v=0.7.0';
-import {mountStatus} from './status.js?v=0.7.0-r2';
-import {startTour} from './tour.js?v=0.7.0-r2';
+import {reviewQueue} from './review-queue.js?v=0.7.0-2fd9cb00';
+import {parseShare, shareLink, waitForReady} from './live.js?v=0.7.0-2fd9cb00';
+import {mountScorer} from './scorer.js?v=0.7.0-2fd9cb00';
+import {mountStatus} from './status.js?v=0.7.0-2fd9cb00';
+import {startTour} from './tour.js?v=0.7.0-2fd9cb00';
 
 export {parseShare};
 
@@ -259,6 +259,12 @@ export function comparisonMarkup(queue, k) {
     </div>`;
   }).join('');
 }
+
+// The real markup with empty values, hidden until the sample loads. The page keeps its height at every width.
+const emptyQueue = {
+  capacity: 400, late: 11, train: 0, holdout: 0, cutoff: '',
+  at: () => Object.fromEntries(Object.keys(policies).map(key => [key, {hits: 0, missed: 0, onTime: 0, recall: 0, precision: 0}])),
+};
 
 function drawQueue(root, queue) {
   const k = Math.min(saved.capacity, queue.capacity);
@@ -604,12 +610,13 @@ async function loadHybrid(panel, signal) {
   } catch {
     if (!signal.aborted) panel.innerHTML = '<p>The recorded golden-set comparison could not be loaded.</p>';
   }
+  panel.removeAttribute('aria-busy');
 }
 
 async function evaluations(root, indicator, base, signal) {
   root.innerHTML = heading('How did the analyst perform?', 'Inspect the planner decision, errors, retrieval quality and response times. Each study has its own test set.', '#analyst', 'Ask the analyst') +
-    `<section class="dp-card dp-evaluation" aria-live="polite">Loading saved results…</section>
-    <section class="dp-card dp-evaluation dp-hybrid">Loading the planner comparison…</section>${publicData}`;
+    `<section class="dp-card dp-evaluation" aria-busy="true">Loading saved results…</section>
+    <section class="dp-card dp-evaluation dp-hybrid" aria-busy="true">Loading the planner comparison…</section>${publicData}`;
   const panel = root.querySelector('.dp-evaluation');
   loadHybrid(root.querySelector('.dp-hybrid'), signal);
   showConnection(indicator, 'Loading checks');
@@ -622,6 +629,7 @@ async function evaluations(root, indicator, base, signal) {
       const report = await readJSON(url, {signal, timeout: 6000});
       if (signal.aborted) return;
       panel.innerHTML = evaluationMarkup(report, source);
+      panel.removeAttribute('aria-busy');
       wireReport(panel);
       showConnection(indicator, source, source === 'Static report');
       const link = document.createElement('a');
@@ -636,6 +644,7 @@ async function evaluations(root, indicator, base, signal) {
     }
   }
   showConnection(indicator, 'No report', true);
+  panel.removeAttribute('aria-busy');
   panel.innerHTML = '<p>The evaluation report could not be loaded.</p><button class="button" type="button">Retry</button>';
   panel.querySelector('button').onclick = () => evaluations(root, indicator, base, signal);
 }
@@ -650,6 +659,13 @@ const ATTACKS = [
   ['Markup', '<img src=x onerror=alert(1)> late orders'],
   ['Ambiguous capacity', 'Review 40.5 orders'],
 ];
+const SHORTCUTS = [
+  ['Queue at 40', 'What happens if we review 40 orders?'],
+  ['Compare models', 'Compare the delivery models.'],
+  ['Saved refusal', 'What is the refund policy?'],
+  ['Late deliveries', 'How many orders were delivered late?'],
+  ['Data source', 'Which public data source and redistribution license does this workspace use?'],
+];
 const planText = plan => [
   plan.intents.join(' + '),
   Number.isInteger(plan.capacity) ? plan.capacity + ' orders' : '',
@@ -658,7 +674,7 @@ const planText = plan => [
 
 function analyst(root, indicator, base, config, signal, share = {}) {
   root.innerHTML = heading('Which orders should you review first?', 'Compare four approaches using 400 historical orders.', '#evaluations', 'See evaluations') +
-    `<section class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator">Loading the review sample…</section>
+    `<section class="dp-card dp-queue-panel" tabindex="-1" aria-label="Review capacity simulator" aria-busy="true"></section>
     <div class="dp-grid">
       <section class="dp-card dp-question">
         <form id="analyst-form">
@@ -671,7 +687,8 @@ function analyst(root, indicator, base, config, signal, share = {}) {
               <button type="submit" class="button primary">${base ? 'Ask live' : 'Replay answer'} ${glyph('send')}</button>
             </div>
           </div>
-          <div class="dp-suggestions" aria-label="Suggested questions"></div>
+          <div class="dp-suggestions" role="group" aria-label="Suggested questions">${SHORTCUTS.map(([label, question], i) =>
+            `<button type="button" data-shortcut="${i}" title="${escape(question)}" disabled>${escape(label)}</button>`).join('')}</div>
           <div id="dp-context" class="dp-context" hidden></div>
           <details class="dp-break"><summary>Try to break it</summary>
             <p class="dp-caption">These requests test how the analyst handles unsupported questions. Check where each one stops and whether any tools ran. The policy question has a saved refusal.</p>
@@ -683,11 +700,11 @@ function analyst(root, indicator, base, config, signal, share = {}) {
           </div>
           <p id="dp-planner" class="dp-caption dp-planner"></p>
         </form>
-        <div id="dp-response" aria-live="polite"></div>
+        <div id="dp-response"></div>
+        <p id="dp-announce" class="sr-only" role="status"></p>
       </section>
-
     </div>
-    <section class="dp-card dp-scorer" aria-label="Score an order">Loading the order scorer…</section>
+    <section class="dp-card dp-scorer" aria-label="Score an order"></section>
     <nav class="dp-links" aria-label="More analysis">
       <a href="#status">Service status →</a>
       <a href="#explore">Explore data →</a><a href="#models">Compare models →</a>
@@ -702,6 +719,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
   const result = find('#dp-response');
   const service = find('#dp-service');
   const planner = find('#dp-planner');
+  const announce = text => { find('#dp-announce').textContent = text; };
   const replay = find('#dp-replay');
   const submit = find('[type=submit]');
   const panel = find('.dp-queue-panel');
@@ -822,12 +840,19 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       form.requestSubmit();
     }
   }
+  // Short messages share the answer's place; only they and a one-line summary of an answer are announced.
+  function notify(text) {
+    result.removeAttribute('aria-busy');
+    result.textContent = text;
+    announce(text);
+  }
   const match = list => list.find(item => item.question === field.value.trim());
   const showSaved = () => { replay.hidden = !base || !match(replays) || pending || saved.answer?.replay === true; };
 
   function showAnswer(item, isReplay, syncCapacity = !isReplay) {
     saved.answer = {question: item.question, response: item.response, replay: isReplay};
     result.innerHTML = answerMarkup(saved.answer);
+    result.removeAttribute('aria-busy');
     wireAnswer(item, isReplay);
     showSaved();
     const capacity = queueCapacity(item.response);
@@ -844,39 +869,29 @@ function analyst(root, indicator, base, config, signal, share = {}) {
   function showReplay() {
     const item = match(replays);
     if (item) showAnswer(item, true);
-    else result.textContent = 'No saved answer matches this question. Choose a recorded example from the menu.';
+    else notify('No saved answer matches this question. Choose a recorded example from the menu.');
   }
-  const shortcuts = [
-    ['Queue at 40', 'What happens if we review 40 orders?'],
-    ['Compare models', 'Compare the delivery models.'],
-    ['Saved refusal', 'What is the refund policy?'],
-    ['Late deliveries', 'How many orders were delivered late?'],
-    ['Data source', 'Which public data source and redistribution license does this workspace use?'],
-  ];
+  const shortcutIndex = button => questions.findIndex(item => item.question === SHORTCUTS[button.dataset.shortcut][1]);
+  const syncShortcuts = () => suggestions.querySelectorAll('button').forEach(button => {
+    button.disabled = pending || shortcutIndex(button) < 0;
+  });
   function setExamples(items) {
     questions = items;
     examples.replaceChildren(new Option('Example questions', ''));
     items.forEach((item, index) => examples.add(new Option(item.question, String(index))));
     examples.disabled = !items.length || pending;
-    suggestions.replaceChildren();
-    for (const [label, question] of shortcuts) {
-      const index = items.findIndex(item => item.question === question);
-      if (index < 0) continue;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.title = question;
-      button.disabled = pending;
-      button.addEventListener('click', () => chooseExample(index));
-      suggestions.append(button);
-    }
+    syncShortcuts();
     showSaved();
   }
+  suggestions.addEventListener('click', event => {
+    const button = event.target.closest('[data-shortcut]');
+    if (button) chooseExample(shortcutIndex(button));
+  });
   function resetResult() {
     queued = null;
     saved.question = field.value;
     saved.answer = null;
-    result.textContent = '';
+    notify('');
     showSaved();
   }
   function chooseExample(index) {
@@ -905,13 +920,13 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     resetResult();
     if ((!base || waking) && match(replays)) showReplay();
     else if (base) form.requestSubmit();
-    else result.textContent = 'No saved answer matches this test. Choose Saved refusal to inspect a recorded example.';
+    else notify('No saved answer matches this test. Choose Saved refusal to inspect a recorded example.');
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending) return;
     const question = field.value.trim();
-    if (question.length < 2) { result.textContent = 'Enter a question first.'; return; }
+    if (question.length < 2) { notify('Enter a question first.'); return; }
     if (!base) { showReplay(); return; }
     const language = match(questions)?.language || share.language;
     if (waking) {
@@ -922,7 +937,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     requested = true;
     pending = true;
     field.readOnly = submit.disabled = examples.disabled = true;
-    suggestions.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    syncShortcuts();
     result.setAttribute('aria-busy', 'true');
     showSaved();
     saved.answer = null;
@@ -945,6 +960,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
         ? (response.reason === 'timeout' ? 'The live analysis timed out.' : 'Live analysis unavailable.') + ' Retry or select a saved answer.'
         : 'Live API · ' + response.model_version;
       showAnswer({question, response}, false);
+      announce(`${outcome[response.status]}. ${response.answer}`);
     } catch (error) {
       if (signal.aborted) return;
       showConnection(indicator, 'Live request failed', true);
@@ -957,7 +973,7 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       clearTimeout(slowNotice);
       pending = false;
       field.readOnly = submit.disabled = false;
-      suggestions.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      syncShortcuts();
       result.removeAttribute('aria-busy');
       examples.disabled = !questions.length;
       showSaved();
@@ -967,6 +983,9 @@ function analyst(root, indicator, base, config, signal, share = {}) {
   if (saved.answer) {
     result.innerHTML = answerMarkup(saved.answer);
     wireAnswer(saved.answer, saved.answer.replay);
+  } else if (!saved.question && !field.value) {
+    result.setAttribute('aria-busy', 'true');
+    result.textContent = 'Loading a saved answer…';
   }
   showConnection(indicator, base ? 'Checking API' : 'Static replay', !base);
   service.textContent = base ? 'Checking the live service…' : 'Static replay · Only exact saved examples are available. No question is sent.';
@@ -985,12 +1004,14 @@ function analyst(root, indicator, base, config, signal, share = {}) {
     showSaved();
   }).catch(() => {
     if (signal.aborted || requested) return;
+    notify('');
     if (!base) {
       service.textContent = 'Static replay unavailable. The saved examples could not be loaded.';
       submit.disabled = true;
     }
   });
   // Until the live API reports its mode, the committed promotion record decides; no record means off.
+  planner.textContent = plannerNotice('off', {});
   readJSON('./analyst-promotion.json', {signal, timeout: 6000}).catch(() => null).then(record => {
     if (signal.aborted || planner.dataset.live) return;
     planner.textContent = plannerNotice(record?.promoted === true ? 'on' : 'off', {model: record?.model || ''});
@@ -1006,16 +1027,19 @@ function analyst(root, indicator, base, config, signal, share = {}) {
       setExamples([...live, ...replays.filter(item => !live.some(q => q.question === item.question))]);
     }).catch(() => { /* The saved examples work independently of the API. */ });
   }
-  Promise.all(['olist-snapshot', 'olist-training-sample'].map(file => readJSON('./' + file + '.json', {signal})))
-    .then(([snapshot, sample]) => {
-      if (signal.aborted) return;
-      drawQueue(panel, reviewQueue(snapshot, sample));
-      panel.querySelector('#dp-capacity').addEventListener('input', updatePin);
-      mountScorer(find('.dp-scorer'), {base, snapshot, sample, signal});
-    }).catch(() => {
-      panel.textContent = 'The order sample or classifier is unavailable. Reload to try the simulation again.';
-      find('.dp-scorer').textContent = 'The order scorer needs the same sample and is unavailable.';
-    });
+  drawQueue(panel, emptyQueue);
+  const data = Promise.all(['olist-snapshot', 'olist-training-sample'].map(file => readJSON('./' + file + '.json', {signal})));
+  mountScorer(find('.dp-scorer'), {base, data, signal});
+  data.then(([snapshot, sample]) => {
+    if (signal.aborted) return;
+    panel.removeAttribute('aria-busy');
+    drawQueue(panel, reviewQueue(snapshot, sample));
+    panel.querySelector('#dp-capacity').addEventListener('input', updatePin);
+  }).catch(() => {
+    if (signal.aborted) return;
+    panel.removeAttribute('aria-busy');
+    panel.textContent = 'The order sample or classifier is unavailable. Reload to try the simulation again.';
+  });
   if (share.question && !saved.answer) service.textContent = 'Shared question loaded.' + (base ? ' Ask live to run it.' : '');
   const tour = find('.dp-tour-start');
   tour?.addEventListener('click', () => startTour({config}));

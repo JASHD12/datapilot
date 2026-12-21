@@ -43,6 +43,7 @@ check: lint typecheck test
 	$(PY) scripts/build_demo.py --check
 	$(PY) scripts/build_public.py --check
 	$(PY) scripts/build_browser_sample.py --check
+	$(PY) scripts/stamp_assets.py --check
 	$(PY) scripts/check_research.py
 	$(PY) scripts/evaluate_analyst.py --check
 	$(PY) scripts/evaluate_planner_hybrid.py --check
