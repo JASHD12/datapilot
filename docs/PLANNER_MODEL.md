@@ -194,6 +194,20 @@ Read these with care:
 - **What the size can show.** With 100 test questions, a true difference in correct answers below 9.0 points (planners that disagree on 10 % of the questions) to 18.5 points (40 %) is not distinguishable by the exact McNemar test at 80 % power. With 67 dev questions it is 15.5 points at 20 % disagreement and 22.5 at 40 %; at 10 % disagreement no difference that such a disagreement allows is found with 80 % power.
 - No second planner is recorded, so no comparison is reported.
 
+### Closest supported questions after a stop (2026-12-21)
+
+When `rules-v1` stops a question outside the blocklist, the API can offer up to three supported questions. They come
+from 62 phrasings written from the tool definitions, matched with the E5 encoder or with BM25. The protocol is in
+`scripts/evaluate_suggestions.py` and was committed before the test split was scored; each method was scored on it once.
+
+| Method | Dev: right tool offered | Test: right tool offered | Test: offers on unsupported questions | State |
+|---|---|---|---|---|
+| E5, threshold 0.863 | 10 of 11 | 7 of 8 | 3 of 7 | On |
+| BM25, threshold 10.4 | 3 of 11 | 1 of 8 | 0 of 7 | Off |
+
+Eight test questions are few: a Wilson 95 % interval for 7 of 8 runs from 0.53 to 0.98. The labels are an AI-assisted
+draft that the owner has not reviewed. The report is `frontend/analyst-suggestions.json`.
+
 ### Record and promote (owner)
 
 ```bash

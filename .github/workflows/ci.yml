@@ -51,6 +51,7 @@ jobs:
       - run: python scripts/stamp_assets.py --check
       - run: python scripts/check_research.py
       - run: python scripts/evaluate_analyst.py --check
+      - run: python scripts/evaluate_suggestions.py --check
       - run: python scripts/evaluate_planner_hybrid.py --check
       - run: python scripts/power_analysis.py --check
       - run: python scripts/train_planner.py verify

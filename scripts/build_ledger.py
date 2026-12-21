@@ -146,7 +146,10 @@ NUMBERS: list[tuple[str, str, dict, dict, str, dict[str, list[str]]]] = [
         rerank("accepted"),
         {},
         "2026-12-15",
-        {"README.md": ["Reranking accepted {} of 14 answerable questions"]},
+        {
+            "README.md": ["Reranking accepted {} of 14 answerable questions"],
+            "frontend/demo-search.js": ["<strong>{} of 14</strong>"],
+        },
     ),
     (
         "rerank-rejected",
@@ -154,7 +157,18 @@ NUMBERS: list[tuple[str, str, dict, dict, str, dict[str, list[str]]]] = [
         rerank("rejected"),
         {},
         "2026-12-15",
-        {"README.md": ["It rejected {} of 10 unsupported questions"]},
+        {
+            "README.md": ["It rejected {} of 10 unsupported questions"],
+            "frontend/demo-search.js": ["<strong>{} of 10</strong>"],
+        },
+    ),
+    (
+        "suggestions-right-tool",
+        "Stopped but answerable test questions (of 8) whose right tool is among the suggestions",
+        path("analyst-suggestions.json", "methods", "e5", "test", "hits"),
+        {},
+        "2026-12-21",
+        {"frontend/analyst-answer.js": ["among them for {} of 8 stopped questions"]},
     ),
     *(
         (

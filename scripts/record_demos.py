@@ -8,7 +8,9 @@ the pinned retrieval models, which CI does not have: without them `--check` comp
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Callable
@@ -60,7 +62,53 @@ def record_tables() -> dict:
     return {"tables": sandbox.schema(), "results": [{"query": sql, "result": sandbox.run(sql)} for sql in queries]}
 
 
-RECORDERS: dict[str, Callable[[], dict]] = {"break": record_break, "tables": record_tables}
+SEARCHES = [
+    "Which public data source and redistribution license does this workspace use?",
+    "What medication should I take for a severe headache?",
+    "Which reviews report that an item had not arrived when the review was written?",
+    "Has the seller already approved a replacement for my defective item?",
+]
+
+
+def record_search() -> dict | None:
+    """Each search stage for four study questions, after `explain` agreed with `rank` on all test questions."""
+    from datapilot.analyst.tools import Study
+
+    directory = os.environ.get("DATAPILOT_RETRIEVAL_DIR")
+    if not directory:
+        return None
+    study = Study(FRONTEND, Path(directory))
+    cases = json.loads((FRONTEND / "retrieval-study.json").read_text())["cases"]
+    tests = [case for case in cases if case["split"] == "test"]
+    if len(tests) != 24 or not set(SEARCHES) <= {case["query"] for case in tests}:
+        raise ValueError("The study questions changed.")
+    for case in tests:
+        order, score = study.index.rank(case["query"], study.method)
+        explained = study.index.explain(case["query"], study.method, study.threshold)
+        if [study.index.passages[i]["id"] for i in order] != [p["id"] for p in explained["passages"][:3]] or (
+            abs(score - explained["score"]) > 1e-6
+        ):
+            raise ValueError(f"explain and rank disagree on {case['id']}")
+    results = [{"question": q, "result": study.index.explain(q, study.method, study.threshold)} for q in SEARCHES]
+    return {"sources": search_sources(), "agreed_with_rank": len(tests), "results": results}
+
+
+def search_sources() -> dict:
+    """What the search records depend on."""
+    study = json.loads((FRONTEND / "analyst-retrieval.json").read_text())
+    names = ("selected", "corpus_sha256", "encoder_revision", "reranker_revision")
+    return {
+        **{name: study[name] for name in names},
+        "threshold": study["methods"][study["selected"]]["threshold"],
+        "code_sha256": hashlib.sha256((ROOT / "src/datapilot/analyst/retrieval.py").read_bytes()).hexdigest(),
+    }
+
+
+RECORDERS: dict[str, Callable[[], dict | None]] = {
+    "break": record_break,
+    "tables": record_tables,
+    "search": record_search,
+}
 
 
 def stable(value: Any) -> Any:
@@ -78,13 +126,17 @@ def main() -> None:
     today = datetime.now(UTC).date().isoformat()
     # Compare what JSON keeps, so a tuple equals a list.
     built = {name: json.loads(json.dumps(record())) for name, record in RECORDERS.items()}
+    if built["search"] is None and check and saved.get("search", {}).get("sources") == search_sources():
+        built["search"] = saved["search"]
+    if missing := [name for name, record in built.items() if record is None]:
+        sys.exit(f"Set DATAPILOT_RETRIEVAL_DIR to the pinned models to record: {', '.join(missing)}")
     if check:
         changed = [name for name in built if stable(built[name]) != stable(saved.get(name))]
         if changed or set(saved) != set(built):
             sys.exit(f"Outdated demo records: {', '.join(changed) or 'names'}. Run python scripts/record_demos.py")
         print(f"{len(built)} demo records repeat.")
         return
-    records = {name: {"recorded_at": today, **record} for name, record in built.items()}
+    records = {name: {"recorded_at": today, **record} for name, record in built.items() if record}
     RECORDS.write_text(json.dumps(records, indent=1, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Wrote {RECORDS.relative_to(ROOT)}")
 

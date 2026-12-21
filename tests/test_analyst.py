@@ -43,6 +43,8 @@ def test_public_routes_and_privacy(public, capfd):
     assert trace["arguments"] == {"capacity": 40} and trace["parameters"] == [40] * 4
     assert q not in str(trace) and "?" in trace["sql"]
     assert json.loads(data["citations"][0]["text"]) == trace["result"]
+    shown = public.post("/v1/analyst/evidence", json={"question": q})
+    assert shown.status_code == 200 and q not in shown.text
     metrics = public.get("/metrics").text
     assert "datapilot_analyst_outcomes_total" in metrics
     assert q not in metrics and q not in capfd.readouterr().out

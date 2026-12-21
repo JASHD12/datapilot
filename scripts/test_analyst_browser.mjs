@@ -5,8 +5,9 @@ import {mkdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {plannerNotice} from '../frontend/analyst-examples.js';
-import {answerMarkup, decisionMarkup, timelineMarkup} from '../frontend/analyst-answer.js';
+import {answerMarkup, decisionMarkup, suggestionMarkup, timelineMarkup} from '../frontend/analyst-answer.js';
 import {caseRow, summarize} from '../frontend/demo-break.js';
+import {searchMarkup} from '../frontend/demo-search.js';
 import {resultMarkup} from '../frontend/demo-tables.js';
 import {analystOrigin, readJSON, validAnswer} from '../frontend/api-client.js';
 import {evaluationMarkup} from '../frontend/page-evaluations.js';
@@ -321,6 +322,16 @@ const deploys = ['{"at":"2026-12-20T18:13:23+00:00","sha":"' + 'e'.repeat(40) + 
   const refused = resultMarkup({status:'rejected', stage:'guard', reason:text, ms:1});
   assert.match(refused, /Refused by the guard/);
   assert.doesNotMatch(rows + refused, /<img/);
+  const search = json('demo-records.json').search.results;
+  assert.deepEqual(search.map(item => item.result.accepted), [true, false, false, true]);
+  assert.match(searchMarkup(search[0].result), /Accepted[\s\S]*from fused/);
+  const hostile = structuredClone(search[1].result);
+  hostile.passages[0].title = hostile.passages[0].text = text;
+  assert.doesNotMatch(searchMarkup(hostile), /<img/);
+  assert.equal(suggestionMarkup({}), '');
+  const close = suggestionMarkup({suggestions:[{question:text, tool:'queue'}]});
+  assert.match(close, /&lt;img/);
+  assert.doesNotMatch(close, /<img/);
 }
 
 const replays = json('analyst-replays.json').examples;
@@ -388,6 +399,8 @@ if (process.argv.includes('--browser')) {
           requests++;
           bodies.push(JSON.parse(route.request().postData()));
           const asked = bodies.at(-1).question;
+          if (asked === 'Review 40.5 orders' && !demo) return respond({json:{...refusal, status:'clarify',
+            decision:{stage:'rules', code:'needs_clarification'}, suggestions:[{question:'Review 40 orders', tool:'queue'}]}});
           if (demo) return respond({json:/seller should we fire/.test(asked) ? liveAnswer : refusal});
           if (requests === 2) return respond({status:503});
           return respond({json:requests === 4 ? refusal : liveAnswer});
@@ -606,6 +619,23 @@ if (process.argv.includes('--browser')) {
     assert.match(await page.locator('#dp-miss').innerText(), /Answered/);
     assert.equal(await page.evaluate(() => window.__xss), undefined);
     demo = false;
+    // The search inspector: four recorded study questions.
+    await page.goto(site.href + '#demos?demo=search');
+    await page.locator('.dp-guard').filter({hasText:'Accepted'}).waitFor();
+    await page.getByRole('button', {name:'Rightly rejected'}).click();
+    await page.locator('.dp-guard').filter({hasText:'Rejected'}).waitFor();
+    assert.equal(await page.locator('.dp-ranks tbody tr').count(), 10);
+    // A stopped question offers supported ones. Nothing is sent until the visitor picks one.
+    await page.goto(site.href + '#analyst');
+    await page.locator('#dp-service').filter({hasText:'Live API ready'}).waitFor();
+    await page.locator('#analyst-question').fill('Review 40.5 orders');
+    await page.getByRole('button', {name:'Ask live'}).click();
+    await page.locator('[data-suggest]').waitFor();
+    const stoppedAt = requests;
+    await page.locator('[data-suggest]').click();
+    await page.locator('[data-answer-mode=live][data-status=answered]').waitFor();
+    assert.equal(requests, stoppedAt + 1);
+    assert.equal(bodies.at(-1).question, 'Review 40 orders');
     // The SQL demo: recorded results for prepared queries, a live run on request, and the query in the link only.
     await page.goto(site.href + '#demos?demo=tables&sql=' + encodeURIComponent('SELECT 7 AS n FROM sample_v1'));
     await page.locator('#dp-sql-result').filter({hasText:'no recorded result'}).waitFor();

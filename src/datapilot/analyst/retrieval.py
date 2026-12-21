@@ -138,3 +138,54 @@ class EvidenceIndex:
             logits = self.reranker.score(query, [self.texts[i] for i in order[:10]])
             return [order[i] for i in ranked_indices(logits)[:3]], float(logits.max())
         return order[:3], float(scores.max())
+
+    def explain(self, query: str, method: str, threshold: float) -> dict[str, Any]:
+        """Every score and rank behind `rank`, for the ten passages that reach the last stage."""
+        lexical = self.lexical.score(query)
+        keyword = ranked_indices(lexical)
+        stages: dict[str, tuple[list[int], np.ndarray]] = {"keyword": (keyword, lexical)}
+        final = keyword
+        if method != "bm25":
+            if self.encoder is None or self.vectors is None or method not in METHODS:
+                raise ValueError("Unconfigured search method")
+            dense = self.vectors @ self.encoder.encode([query], "query")[0]
+            fused = hybrid_scores(lexical, dense)
+            stages["embedding"] = (ranked_indices(dense), dense)
+            stages["fused"] = (ranked_indices(fused), fused)
+            final = stages["embedding" if method == "e5" else "fused"][0]
+        shown = final[:10]
+        if method == "rerank":
+            if self.reranker is None:
+                raise ValueError("Missing reranker")
+            logits = self.reranker.score(query, [self.texts[i] for i in shown])
+            order = ranked_indices(logits)
+            stages["rerank"] = ([shown[i] for i in order], _spread(shown, logits, len(self.texts)))
+            shown = stages["rerank"][0]
+        last = {"bm25": "keyword", "e5": "embedding", "rrf": "fused", "rerank": "rerank"}[method]
+        score = float(max(stages[last][1][i] for i in shown))
+        places = {name: {index: place for place, index in enumerate(order, 1)} for name, (order, _) in stages.items()}
+        return {
+            "method": method,
+            "threshold": threshold,
+            "score": score,
+            "accepted": bool(score >= threshold),
+            "stages": list(stages),
+            "passages": [
+                {
+                    **{key: self.passages[i][key] for key in ("id", "title", "source", "text")},
+                    "scores": {name: float(scores[i]) for name, (_, scores) in stages.items()},
+                    # A passage without a single word of the question has no keyword rank.
+                    "ranks": {
+                        name: None if name == "keyword" and lexical[i] == 0 else places[name][i] for name in stages
+                    },
+                }
+                for i in shown
+            ],
+        }
+
+
+def _spread(positions: list[int], values: np.ndarray, size: int) -> np.ndarray:
+    """Scores of some passages at their place among all of them."""
+    result = np.full(size, -np.inf)
+    result[positions] = values
+    return result

@@ -216,6 +216,23 @@
    }
   },
   {
+   "id": "suggestions-right-tool",
+   "label": "Stopped but answerable test questions (of 8) whose right tool is among the suggestions",
+   "value": "7",
+   "date": "2026-12-21",
+   "report": "frontend/analyst-suggestions.json",
+   "check": {
+    "kind": "path",
+    "file": "analyst-suggestions.json",
+    "path": [
+     "methods",
+     "e5",
+     "test",
+     "hits"
+    ]
+   }
+  },
+  {
    "id": "xquad-en",
    "label": "E5 Recall@3 on 1,190 English XQuAD questions",
    "value": "98.8%",

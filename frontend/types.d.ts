@@ -61,6 +61,8 @@ export interface Answer {
   tools: ToolTrace[];
   plan?: Plan;
   decision?: {stage: string; code: string};
+  /** Supported questions close to one that the rules stopped. */
+  suggestions?: {question: string; tool: string}[];
   timings?: {total_ms?: number; queue_ms?: number; stages?: Record<string, number>};
   request_id?: string;
   model_version?: string;

@@ -1,7 +1,7 @@
 /** Markup for one answer: facts, tables, charts, evidence and the decision path. */
-import {number, pretty} from './analyst-ui.js?v=0.8.0-22389b92';
-import {outcome} from './api-client.js?v=0.8.0-22389b92';
-import {esc} from './ui.js?v=0.8.0-22389b92';
+import {number, pretty} from './analyst-ui.js?v=0.8.0-8bb7f32f';
+import {outcome} from './api-client.js?v=0.8.0-8bb7f32f';
+import {esc} from './ui.js?v=0.8.0-8bb7f32f';
 
 function factMarkup(facts) {
   if (!facts.length) return '';
@@ -49,6 +49,18 @@ export function decisionMarkup(response) {
     ${route ? ` · route ${esc(route)}` : ''}${
       stopped ? ` · ${tools ? tools + ' tool' + (tools === 1 ? '' : 's') + ' ran' : 'no tool ran'}` : ''
     }</p>`;
+}
+
+/** Supported questions that are close to a stopped one. Nothing runs until the visitor picks one. */
+export function suggestionMarkup(response) {
+  const list = Array.isArray(response.suggestions) ? response.suggestions.slice(0, 3) : [];
+  if (!list.length) return '';
+  return `<div class="dp-close" role="group" aria-label="Closest supported questions"><h4>Closest supported questions</h4>
+    <div class="dp-suggestions">${list
+      .map(({question}) => `<button type="button" data-suggest="${esc(question)}">${esc(question)}</button>`)
+      .join('')}</div>
+    <p class="dp-caption">Matched by meaning, so they may miss what you want. In a test, the right
+      tool was among them for 7 of 8 stopped questions.</p></div>`;
 }
 
 /** Per-stage milliseconds as a small bar timeline. */
@@ -204,6 +216,7 @@ export function answerMarkup({question, response, replay}) {
     <p class="dp-pin" hidden></p>
     <div class="dp-answer-text">${esc(answer)}</div>
     ${decisionMarkup(response)}
+    ${suggestionMarkup(response)}
     ${factMarkup(facts)}
     ${insideMarkup(question, response)}
     ${chartMarkup(response.table, response.chart)}${tableMarkup(response.table)}

@@ -29,6 +29,7 @@ from .planner import RULES_VERSION, Plan
 from .prompts import PROMPT_VERSION, prompt_digest
 from .router import HybridRouter
 from .sandbox import MAX_CHARS, TABLES, SqlSandbox
+from .suggestions import Suggester, may_suggest
 from .tools import Study
 
 EXAMPLES = [
@@ -62,6 +63,11 @@ class Question(BaseModel):
     question: str = Field(min_length=2, max_length=512, examples=[EXAMPLES[0]["question"]])
     language: Literal["en", "pt", "de", "hi"] = "en"
     context: Context | None = None
+
+
+class Evidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    question: str = Field(min_length=2, max_length=512, examples=["Which license does the data use?"])
 
 
 class Sql(BaseModel):
@@ -98,6 +104,9 @@ class Analyst:
             self.model_version = planner.version
         else:
             self.engine = Engine(self.study, router=self.router)
+        report = json.loads((frontend / "analyst-suggestions.json").read_text())
+        thresholds = {name: row["tuned_threshold"] if row["on"] else None for name, row in report["methods"].items()}
+        self.suggester = Suggester(self.study.index.encoder, thresholds)
         self.slots = threading.BoundedSemaphore(2)
         self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="analyst")
         self.ready = True
@@ -133,6 +142,11 @@ class Analyst:
         previous = body.context.previous_plan if body.context else None
         result = self.engine.run(body.question, body.language, started + self.timeout, previous, visitor)
         stages = result.pop("stage_ms", {})
+        if may_suggest(result):
+            began = time.monotonic()
+            if close := self.suggester.suggest(body.question):
+                result["suggestions"] = close
+            stages["suggest"] = round((time.monotonic() - began) * 1000, 3)
         return {
             **result,
             "request_id": request_id,
@@ -144,6 +158,11 @@ class Analyst:
             else "Free-tier provider quota. Hosting and hardware excluded.",
             "timings": {"total_ms": round((time.monotonic() - started) * 1000, 3), "stages": stages},
         }
+
+    def explain(self, body: Evidence) -> dict:
+        started = time.monotonic()
+        result = self.study.index.explain(body.question, self.study.method, self.study.threshold)
+        return {**result, "ms": round((time.monotonic() - started) * 1000, 3)}
 
     async def admit(self) -> tuple[bool, float]:
         """Take a slot, waiting up to ``queue_wait`` seconds if at most ``queue_size`` others wait."""
@@ -251,6 +270,24 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
             "rate_limit_keys_last_hour": app.state.client_keys.tracker.count(),
             "scope": "This process since it started. Counters reset on restart; history lives on the status branch.",
         }
+
+    @app.post("/v1/analyst/evidence", tags=["analyst"])
+    @limiter.limit(settings.analyst_rate_limit)
+    async def evidence(request: Request, body: Evidence) -> JSONResponse:
+        """Scores and ranks of the ten closest passages at each search stage, and the threshold decision."""
+        admitted, _ = await analyst.admit() if analyst.ready else (False, 0.0)
+        if not admitted:
+            return JSONResponse({"detail": "The service is busy."}, status_code=503, headers={"Retry-After": "5"})
+        try:
+            future = analyst.pool.submit(analyst.explain, body)
+        except RuntimeError:
+            analyst.slots.release()
+            return JSONResponse({"detail": "The service is stopping."}, status_code=503)
+        future.add_done_callback(lambda _: analyst.slots.release())
+        try:
+            return JSONResponse(await asyncio.wait_for(asyncio.wrap_future(future), timeout=analyst.timeout))
+        except Exception:
+            return JSONResponse({"detail": "The search failed."}, status_code=503, headers={"Retry-After": "5"})
 
     @app.post("/v1/analyst/ask", tags=["analyst"])
     @limiter.limit(settings.analyst_rate_limit)

@@ -31,3 +31,11 @@ def test_prepared_queries_run_and_hostile_ones_do_not():
     assert outcomes == ["ok"] * 6 + ["rejected"] * 10
     first = record["results"][0]["result"]["rows"]
     assert first == [{"shortest_promise": 6, "logistic_model": 1, "highest_freight": 1}]
+
+
+def test_search_record_shows_a_hit_a_rejection_a_miss_and_a_wrong_acceptance():
+    record = json.loads(demos.RECORDS.read_text())["search"]
+    assert [item["result"]["accepted"] for item in record["results"]] == [True, False, False, True]
+    for item in record["results"]:
+        ranks = [passage["ranks"]["rerank"] for passage in item["result"]["passages"]]
+        assert ranks == list(range(1, 11))

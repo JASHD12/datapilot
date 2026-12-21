@@ -1,7 +1,7 @@
 /** Live grounded answers from the hosted model, and the markup of one generated answer. */
-import {render, state} from './state.js?v=0.8.0-22389b92';
-import {semanticProgress} from './study-parts.js?v=0.8.0-22389b92';
-import {$, button, details, download, empty, esc, number, panel, revealResult, toast} from './ui.js?v=0.8.0-22389b92';
+import {render, state} from './state.js?v=0.8.0-8bb7f32f';
+import {semanticProgress} from './study-parts.js?v=0.8.0-8bb7f32f';
+import {$, button, details, download, empty, esc, number, panel, revealResult, toast} from './ui.js?v=0.8.0-8bb7f32f';
 
 let generationClient = null;
 
@@ -168,7 +168,7 @@ export async function loadGeneration() {
   render();
   let timer;
   try {
-    const module = await import('./generation.js?v=0.8.0-22389b92');
+    const module = await import('./generation.js?v=0.8.0-8bb7f32f');
     if (id !== generationRequestId) return;
     generationClient = new module.GenerationClient();
     const info = await Promise.race([

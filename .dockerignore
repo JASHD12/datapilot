@@ -7,6 +7,7 @@
 !frontend/FONT_LICENSE.txt
 !frontend/analyst-evaluation.json
 !frontend/analyst-hybrid.json
+!frontend/analyst-suggestions.json
 !frontend/analyst-wake.json
 !frontend/evidence-ledger.json
 !frontend/analyst-marts.json
@@ -34,6 +35,7 @@
 !frontend/demo-break.js
 !frontend/demo-parts.js
 !frontend/demo-records.json
+!frontend/demo-search.js
 !frontend/demo-tables.js
 !frontend/demos.js
 !frontend/evidence-report.js
@@ -101,6 +103,7 @@
 !src/datapilot/analyst/retrieval.py
 !src/datapilot/analyst/router.py
 !src/datapilot/analyst/sandbox.py
+!src/datapilot/analyst/suggestions.py
 !src/datapilot/analyst/tools.py
 !src/datapilot/data.py
 !src/datapilot/ml.py

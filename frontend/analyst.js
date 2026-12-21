@@ -1,14 +1,14 @@
 /** The analyst page. */
-import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.8.0-22389b92';
-import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.8.0-22389b92';
-import {copyLink, glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.8.0-22389b92';
-import {outcome, readJSON, validAnswer} from './api-client.js?v=0.8.0-22389b92';
-import {shareLink, waitForReady} from './live.js?v=0.8.0-22389b92';
-import {drawQueue, emptyQueue} from './queue-panel.js?v=0.8.0-22389b92';
-import {reviewQueue} from './review-queue.js?v=0.8.0-22389b92';
-import {mountScorer} from './scorer.js?v=0.8.0-22389b92';
-import {startTour} from './tour.js?v=0.8.0-22389b92';
-import {esc, nearest} from './ui.js?v=0.8.0-22389b92';
+import {answerMarkup, queueCapacity, timelineMarkup} from './analyst-answer.js?v=0.8.0-8bb7f32f';
+import {ATTACKS, SHORTCUTS, planText, plannerNotice} from './analyst-examples.js?v=0.8.0-8bb7f32f';
+import {copyLink, glyph, publicData, saved, showConnection} from './analyst-ui.js?v=0.8.0-8bb7f32f';
+import {outcome, readJSON, validAnswer} from './api-client.js?v=0.8.0-8bb7f32f';
+import {shareLink, waitForReady} from './live.js?v=0.8.0-8bb7f32f';
+import {drawQueue, emptyQueue} from './queue-panel.js?v=0.8.0-8bb7f32f';
+import {reviewQueue} from './review-queue.js?v=0.8.0-8bb7f32f';
+import {mountScorer} from './scorer.js?v=0.8.0-8bb7f32f';
+import {startTour} from './tour.js?v=0.8.0-8bb7f32f';
+import {esc, nearest} from './ui.js?v=0.8.0-8bb7f32f';
 
 /**
  * Draw the question form, the answer, the review simulator and the order scorer.
@@ -125,6 +125,13 @@ export function mount(root, {indicator, base, config, signal, share = {}}) {
         button.setAttribute('aria-pressed', button === current);
         article.querySelector('#' + button.getAttribute('aria-controls')).hidden = button !== current;
       }
+    });
+    article.querySelector('.dp-close')?.addEventListener('click', event => {
+      const choice = nearest(event, '[data-suggest]');
+      if (!choice || pending) return;
+      field.value = choice.dataset.suggest;
+      resetResult();
+      form.requestSubmit();
     });
     article.querySelector('[data-act=share]')?.addEventListener('click', event => {
       const link = shareLink(window.location, {

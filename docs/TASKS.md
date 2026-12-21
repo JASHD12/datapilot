@@ -33,8 +33,8 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G6 | Break-it run | Done | – |
 | G7 | Simulator with uncertainty | Done | – |
 | G8 | SQL sandbox | Done | – |
-| G9 | Retrieval inspector | Open | – |
-| G10 | Closest supported questions after a refusal | Open | – |
+| G9 | Retrieval inspector | Done | – |
+| G10 | Closest supported questions after a refusal | Done | – |
 | G11 | Typed API and snippets (B10) | Open | – |
 | G12 | MCP endpoint (B10) | Open | – |
 | G13 | Live model answers | Blocked | H9 |
