@@ -15,6 +15,7 @@ import itertools
 import json
 import threading
 import time
+from collections import Counter
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -27,6 +28,9 @@ import numpy as np
 
 STEPS = (1, 2, 4, 8, 16)
 BACKOFF = 5.0  # the Retry-After header of a 503
+# The server closes an idle connection after 5 s. A client that waits just as long can reuse one while it closes
+# and gets no answer, which says nothing about capacity (run 50931432589, 2 of 1,243 requests).
+IDLE = 2.0
 # The workload of scripts/benchmark_analyst_http.py, 20% each, with the status each must get.
 WORKLOAD = (
     ("What happens if we review 40 orders?", "answered"),
@@ -113,6 +117,7 @@ def summarize(clients: int, samples: Sequence[dict[str, Any]], elapsed: float) -
         "busy_503": busy,
         "busy_share": round(busy / len(samples), 4) if samples else None,
         "errors": sum(s["error"] is not None for s in samples),
+        "error_kinds": dict(Counter(s["error"] for s in samples if s["error"])),
     }
 
 
@@ -124,7 +129,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     url = require_local(args.url)
-    limits = httpx.Limits(max_connections=max(STEPS), max_keepalive_connections=max(STEPS))
+    limits = httpx.Limits(max_connections=max(STEPS), max_keepalive_connections=max(STEPS), keepalive_expiry=IDLE)
     with httpx.Client(base_url=url, timeout=60, trust_env=False, limits=limits) as client:
         ready = client.get("/ready").json()
         if not ready["ready"]:
