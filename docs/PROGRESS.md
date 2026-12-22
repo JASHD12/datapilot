@@ -2,6 +2,16 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-22 · The public site is on 0.10.0
+
+- **Live addresses.** Site `https://datapilot-analyst.pages.dev` and API `https://jash700-datapilot-api.hf.space`: both v0.10.0, from `3a96086`.
+- **What happened.** The owner added the two Cloudflare secrets (H1 step 2). **Deploy web** run 51120553483 is the first in which the workflow uploaded the site itself. Later merges that change the site now publish it without a manual upload.
+- **Checks that passed.** In that run, the comparison of the served files with the build, on both addresses. **Uptime** run 51121038997 at 17:19 UTC: one version for site and API. Issue #56 is closed.
+- **Commits.** None on `main`. This report waits on the branch `claude/adoring-keller-rafiuv` for the next pull request.
+- **Known limits.** The Pages address was not opened in a browser from here, because this environment cannot reach it. Two sentences are out of date and go into the next pull request: "Today" in [RUNBOOK.md](RUNBOOK.md) and "State on 2026-12-20" in [TASKS.md](TASKS.md).
+- **Running costs.** None.
+- **Owner approvals still open.** H9, H14, H15, H16, and the others in [TASKS.md](TASKS.md). Pull requests #36, #51 and #52.
+
 ## 2026-12-22 · Release 0.10.0 and the capacity test
 
 - **Live addresses.** API `https://jash700-datapilot-api.hf.space`: v0.10.0. Site `https://datapilot-analyst.pages.dev`: still v0.7.0, because the Cloudflare secrets are missing. The owner chose to merge without them; issue #56 records the difference.
