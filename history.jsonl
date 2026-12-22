@@ -26,3 +26,4 @@
 {"at": "2026-12-21T09:38:46+00:00", "ok": true, "site_ok": true, "ready_ms": 73, "release_id": "d7a0953804972c5d1ed1cb112ba6ae376321da5da2039a89782881596bdfbf5e", "ask_ms": 195, "api_version": "0.7.0", "site_version": "0.6.0"}
 {"at": "2026-12-21T17:13:44+00:00", "ok": true, "site_ok": true, "ready_ms": 193, "release_id": "d7a0953804972c5d1ed1cb112ba6ae376321da5da2039a89782881596bdfbf5e", "ask_ms": 66, "api_version": "0.7.0", "site_version": "0.7.0"}
 {"at": "2026-12-21T19:32:44+00:00", "ok": true, "site_ok": true, "ready_ms": 47, "release_id": "5c449dc187c9e97fcaee50cd809261372890deeb07908d75e157148905ce25b0", "ask_ms": 524, "api_version": "0.7.0", "site_version": "0.7.0"}
+{"at": "2026-12-22T00:16:51+00:00", "ok": true, "site_ok": true, "ready_ms": 221, "release_id": "c76fddd6ca1de904fcb83c7b7553f1d14f264fd38c0e1840c9a2957bb98d7e15", "ask_ms": 79, "api_version": "0.10.0", "site_version": "0.7.0"}
