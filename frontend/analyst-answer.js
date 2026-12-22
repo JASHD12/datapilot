@@ -1,8 +1,8 @@
 /** Markup for one answer: facts, tables, charts, evidence and the decision path. */
-import {number, pretty} from './analyst-ui.js?v=0.10.0-5c61732c';
-import {outcome} from './api-client.js?v=0.10.0-5c61732c';
-import {PUBLIC_API, snippetMarkup} from './snippets.js?v=0.10.0-5c61732c';
-import {esc} from './ui.js?v=0.10.0-5c61732c';
+import {number, pretty} from './analyst-ui.js?v=0.10.0-5ea342dd';
+import {outcome} from './api-client.js?v=0.10.0-5ea342dd';
+import {PUBLIC_API, snippetMarkup} from './snippets.js?v=0.10.0-5ea342dd';
+import {esc} from './ui.js?v=0.10.0-5ea342dd';
 
 function factMarkup(facts) {
   if (!facts.length) return '';

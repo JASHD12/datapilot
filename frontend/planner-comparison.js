@@ -1,7 +1,7 @@
 /** Recorded comparison of the rules with the hybrid planner on the golden questions. */
-import {benchmarkTable, glyph, number, percent, pretty} from './analyst-ui.js?v=0.10.0-5c61732c';
-import {readJSON} from './api-client.js?v=0.10.0-5c61732c';
-import {esc} from './ui.js?v=0.10.0-5c61732c';
+import {benchmarkTable, glyph, number, percent, pretty} from './analyst-ui.js?v=0.10.0-5ea342dd';
+import {readJSON} from './api-client.js?v=0.10.0-5ea342dd';
+import {esc} from './ui.js?v=0.10.0-5ea342dd';
 
 const KINDS = [
   ['tool', 'Tool questions'],

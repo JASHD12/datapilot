@@ -55,6 +55,7 @@ def test_a_step_separates_answers_busy_and_errors():
         samples, elapsed = capacity.run_step(client, 2, 0.2, backoff=0.01)
     step = capacity.summarize(2, samples, elapsed)
     assert (step["busy_503"], step["errors"]) == (1, 1)
+    assert step["error_kinds"] == {"http_500": 1}
     assert step["answers"] == step["requests"] - 2 > 0
     assert step["queue_p95_ms"] == 2.0 and step["p50_ms"] <= step["p95_ms"]
 
@@ -63,6 +64,10 @@ def test_the_visitor_limit_ends_a_step():
     with client_for(lambda i: 429) as client:
         samples, _ = capacity.run_step(client, 3, 5)
     assert [s["error"] for s in samples] == ["http_429"] * 3
+
+
+def test_idle_connections_end_before_the_server_closes_them():
+    assert capacity.IDLE < 5 <= capacity.BACKOFF  # 5 s is uvicorn's keep-alive.
 
 
 def test_a_step_without_answers_has_no_latency():

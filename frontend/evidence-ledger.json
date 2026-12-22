@@ -413,6 +413,64 @@
    }
   },
   {
+   "id": "capacity-1",
+   "label": "Answers per second with 1 client(s), container with 2 CPUs on a GitHub runner",
+   "value": "7.81",
+   "date": "2026-12-22",
+   "report": "docs/benchmarks/analyst-capacity.json",
+   "check": {
+    "kind": "path",
+    "file": "docs/benchmarks/analyst-capacity.json",
+    "path": [
+     "steps",
+     {
+      "clients": 1
+     },
+     "answers_per_second"
+    ]
+   },
+   "digits": 2
+  },
+  {
+   "id": "capacity-16",
+   "label": "Answers per second with 16 client(s), container with 2 CPUs on a GitHub runner",
+   "value": "7.26",
+   "date": "2026-12-22",
+   "report": "docs/benchmarks/analyst-capacity.json",
+   "check": {
+    "kind": "path",
+    "file": "docs/benchmarks/analyst-capacity.json",
+    "path": [
+     "steps",
+     {
+      "clients": 16
+     },
+     "answers_per_second"
+    ]
+   },
+   "digits": 2
+  },
+  {
+   "id": "capacity-busy",
+   "label": "Requests turned away with a 503 at 16 clients, same test",
+   "value": "21.1%",
+   "date": "2026-12-22",
+   "report": "docs/benchmarks/analyst-capacity.json",
+   "check": {
+    "kind": "path",
+    "file": "docs/benchmarks/analyst-capacity.json",
+    "path": [
+     "steps",
+     {
+      "clients": 16
+     },
+     "busy_share"
+    ]
+   },
+   "digits": 1,
+   "percent": true
+  },
+  {
    "id": "wake-median",
    "label": "Median seconds until a restarted service answers, 3 trials",
    "value": "11.2",

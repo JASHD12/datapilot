@@ -2,6 +2,20 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-22 · Release 0.10.0 and the capacity test
+
+- **Live addresses.** API `https://jash700-datapilot-api.hf.space`: v0.10.0. Site `https://datapilot-analyst.pages.dev`: still v0.7.0, because the Cloudflare secrets are missing. The owner chose to merge without them; issue #56 records the difference.
+- **Commits.** Pull request #55, merged as `9e221e4` with a merge commit, so that the formatting commit in `.git-blame-ignore-revs` stays on `main`. The deploy created the tag and release `v0.10.0`.
+- **Checks that passed.** Deploy API run 50931357084. From here: the smoke test and the code snippets against the public API, and in a browser on the Space address the four role paths, the search, planner and model demos, at 1366 and 390 px, without errors. Uptime run 50933366257.
+- **Result files.** `docs/benchmarks/analyst-capacity.json` (run 50933362680).
+- **Failures on the way.** The first capacity run (50931432589) was not used: two requests failed in the client, not in the API. The defect was reproduced and fixed before the second run. Both runs show the same throughput, about 7 to 9 answers a second.
+- **Known limits.**
+  - Deploy web packaged the site but did not upload it. The Pages address was not opened from here, because this environment cannot reach it.
+  - The report's steps were copied from the run's log, because the environment cannot download workflow artifacts.
+  - Capacity was measured once, on a GitHub runner. The Space was not load-tested.
+- **Running costs.** None.
+- **Owner approvals still open.** The two Cloudflare secrets, then **Deploy web** on `main`. The rest as in the report below. Dependabot closed #50 and #53 itself.
+
 ## 2026-12-21 · Live demos by role: G0 to G15, versions 0.8.0, 0.9.0 and 0.10.0
 
 - **Live addresses.** Unchanged and still v0.7.0: site `https://datapilot-analyst.pages.dev`, API `https://jash700-datapilot-api.hf.space`. Nothing here is deployed or merged.

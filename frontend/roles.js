@@ -142,7 +142,8 @@ export const pathsByRole = {
       'The warm HTTPS benchmark recorded no errors across 200 paced requests. Five prompts were tested with one and two ' +
       'clients. Latency includes network time.',
     limit:
-      'This workload cannot establish sustained capacity or cold-start performance. Test mixed traffic and recovery under load separately.',
+      'This run says nothing about many users at once. In a separate test on a GitHub runner with 2 CPUs, the container gave ' +
+      '7.81 answers a second to one client and 7.26 to sixteen. The public Space was not load-tested.',
     demo: ['#status', 'Inspect service health'],
     source: ['src/datapilot/agent/sql_guard.py', 'SQL guard'],
     test: 'tests/test_sql_guard.py',

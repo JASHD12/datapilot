@@ -39,7 +39,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G12 | MCP endpoint (B10) | Done | – |
 | G13 | Live model answers | Built; shows saved answers until the model is connected | H9 |
 | G14 | Planner error explorer | Done | – |
-| G15 | Capacity test (E3) | Built; no run recorded | The workflow on `main`, then one start by hand |
+| G15 | Capacity test (E3) | Done; run of 2026-12-22 recorded | – |
 
 G0 to G15 are specified in [HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md), approved on 2026-12-21, and are done in that order.
 

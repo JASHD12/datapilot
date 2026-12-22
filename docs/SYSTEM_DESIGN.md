@@ -40,9 +40,23 @@ A warm request spends almost all its time in the graph; the hosted benchmark mea
 
 The model stage adds one provider call: 8 s timeout, one retry, about 200 output tokens. Its p95 must stay ≤ 4 s on the dev split before promotion ([gate](PLANNER_MODEL.md#golden-set-and-gate)).
 
-## Capacity estimate (not measured)
+## Capacity (measured on a GitHub runner, not on the Space)
 
-Two worker slots, each request CPU-bound for roughly 50–200 ms on the rules path. That suggests on the order of 10–20 requests per second before queueing, far above the per-visitor limit of 60 per minute. The binding limits are elsewhere: the free model API's daily cap (500 calls by default, 30 per visitor) and the Space's shared CPU. `scripts/benchmark_capacity.py` steps a local container through 1 to 16 clients, and the workflow **Capacity test** runs it with 2 CPUs and 16 GB; it is started by hand and refuses every address that is not local. No run is recorded yet, so this paragraph stays an estimate until `docs/benchmarks/analyst-capacity.json` exists.
+| Clients | Answers per second | p50, ms | p95, ms | Queue wait p95, ms | Turned away with 503 |
+|---|---|---|---|---|---|
+| 1 | 7.81 | 5.6 | 603.2 | 0.0 | 0.0 % |
+| 2 | 7.78 | 8.5 | 1,271.7 | 0.0 | 0.0 % |
+| 4 | 7.59 | 34.5 | 1,506.4 | 1,287.0 | 0.0 % |
+| 8 | 7.13 | 53.1 | 2,785.1 | 2,572.4 | 5.6 % |
+| 16 | 7.26 | 34.1 | 3,357.3 | 2,547.2 | 21.1 % |
+
+Each client sent its next question as soon as the last was answered, and waited 5 s after a 503. One question in five is an evidence search with the two models; the other four take rules and SQL only, which is why p50 stays low. The container had 2 CPUs and 16 GB, and the client ran on the same machine ([report](benchmarks/analyst-capacity.json), 30 s for each step, 2026-12-22, one run).
+
+- **One client already gets all the throughput there is.** More clients do not add answers. They wait longer, and from 8 clients on some are turned away.
+- **The earlier estimate was too high.** It said 10 to 20 requests per second, from 50 to 200 ms for each request on the rules path. It left out the evidence search.
+- **What it means for visitors.** The limit of 60 questions a minute for each visitor is one a second, so about seven visitors at their limit would fill a machine like this one. The Space has different hardware and was not load-tested.
+
+The workflow **Capacity test** repeats the run; it is started by hand. `scripts/benchmark_capacity.py` refuses every address that is not local. An earlier run was not used because of a defect in the client; the report gives the reason and its throughput. The free model API has its own daily cap (500 calls by default, 30 per visitor).
 
 ## Failure modes
 
