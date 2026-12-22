@@ -43,9 +43,22 @@ def test_public_routes_and_privacy(public, capfd):
     assert trace["arguments"] == {"capacity": 40} and trace["parameters"] == [40] * 4
     assert q not in str(trace) and "?" in trace["sql"]
     assert json.loads(data["citations"][0]["text"]) == trace["result"]
+    shown = public.post("/v1/analyst/evidence", json={"question": q})
+    assert shown.status_code == 200 and q not in shown.text
     metrics = public.get("/metrics").text
     assert "datapilot_analyst_outcomes_total" in metrics
     assert q not in metrics and q not in capfd.readouterr().out
+
+
+def test_text_is_compressed_and_fonts_are_not(public):
+    for path, expected in (("/app.js", "gzip"), ("/v1/analyst/examples", "gzip"), ("/font-dm-sans.woff2", None)):
+        response = public.get(path, headers={"Accept-Encoding": "gzip"})
+        assert response.status_code == 200 and response.headers.get("content-encoding") == expected, path
+    script = public.get("/app.js", headers={"Accept-Encoding": "gzip"})
+    plain = public.get("/app.js", headers={"Accept-Encoding": "identity"})
+    assert "content-encoding" not in plain.headers and plain.content == script.content
+    assert script.num_bytes_downloaded < len(plain.content) / 2
+    assert "content-security-policy" in script.headers
 
 
 @pytest.mark.parametrize(

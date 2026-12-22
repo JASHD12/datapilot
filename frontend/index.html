@@ -3,23 +3,44 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Ask DataPilot about late deliveries in historical Olist orders, inspect the evidence and compare review queues with a trained model." />
+    <meta name="description" content="With time to review 40 of 400 orders, sorting by the shortest delivery promise finds 6 of the 11 late ones. The trained model finds 1. Ask the analyst, try to break it and check the evidence." />
     <meta name="theme-color" content="#305ce8" />
+    <link rel="canonical" href="https://datapilot-analyst.pages.dev/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="DataPilot · Ask a delivery-operations analyst" />
-    <meta property="og:description" content="A guarded analyst over historical Olist orders: typed plans, fixed or validated SQL, cited answers, recorded evaluations." />
+    <meta property="og:url" content="https://datapilot-analyst.pages.dev/" />
+    <meta property="og:title" content="Which orders should you review first? · DataPilot" />
+    <meta property="og:description" content="With time to review 40 of 400 orders, sorting by the shortest delivery promise finds 6 of the 11 late ones. The trained model finds 1. Ask the analyst, try to break it and check the evidence." />
     <meta property="og:image" content="https://datapilot-analyst.pages.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DataPilot · Ask a delivery-operations analyst" />
-    <meta name="twitter:description" content="Typed plans, guarded SQL, cited answers and recorded evaluations on historical Olist orders." />
+    <meta name="twitter:title" content="Which orders should you review first? · DataPilot" />
+    <meta name="twitter:description" content="With time to review 40 of 400 orders, sorting by the shortest delivery promise finds 6 of the 11 late ones. The trained model finds 1. Ask the analyst, try to break it and check the evidence." />
     <meta name="twitter:image" content="https://datapilot-analyst.pages.dev/og-image.png" />
-    <title>DataPilot · Delivery analyst by Jashdeep Singh</title>
+    <title>Which orders should you review first? · DataPilot</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23305ce8'/%3E%3Cpath d='M6 17 30 6 19 30 16 21 24 12 14 19Z' fill='white'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="./styles.css?v=0.7.0-r2" />
-    <link rel="stylesheet" href="./analyst.css?v=0.7.0-r2" />
-    <script type="module" src="./app.js?v=0.7.0-r2"></script>
+    <script src="./boot.js?v=0.10.0-5c61732c"></script>
+    <link rel="stylesheet" href="./styles.css?v=0.10.0-5c61732c" />
+    <link rel="stylesheet" href="./analyst.css?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./analyst.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./analyst-answer.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./analyst-examples.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./analyst-ui.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./api-client.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./finder.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./front.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./live.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./queue-chart.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./queue-panel.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./review-queue.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./sample-training.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./scorer.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./state.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./tour.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./ui.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./views.js?v=0.10.0-5c61732c" />
+    <link rel="modulepreload" href="./workspace.js?v=0.10.0-5c61732c" />
+    <script type="module" src="./app.js?v=0.10.0-5c61732c"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,7 +56,11 @@
           <a href="#evaluations" data-route="evaluations"><span class="nav-icon" data-icon="evaluations"></span>Evaluations</a>
           <a href="#status" data-route="status"><span class="nav-icon" data-icon="status"></span>Status</a>
           <div id="workbench-links">
-            <div class="sidebar-label">Workbench</div>
+            <a href="#demos" data-route="demos"><span class="nav-icon" data-icon="demos"></span>Live demos</a>
+            <a href="#project" data-route="project"><span class="nav-icon" data-icon="project"></span>About this project</a>
+            <button id="workbench-toggle" type="button" aria-expanded="false" aria-controls="workbench-pages" title="Workbench">
+              <span class="nav-icon" data-icon="workbench"></span><span>Workbench</span><span class="chevron" aria-hidden="true"></span></button>
+            <div id="workbench-pages">
             <a href="#explore" data-route="explore"><span class="nav-icon" data-icon="explore"></span>Explore</a>
             <a href="#models" data-route="models"><span class="nav-icon" data-icon="models"></span>Models</a>
             <a href="#forecast" data-route="forecast"><span class="nav-icon" data-icon="forecast"></span>Forecast</a>
@@ -44,8 +69,7 @@
             <a href="#knowledge" data-route="knowledge"><span class="nav-icon" data-icon="knowledge"></span>Knowledge</a>
             <a href="#ask" data-route="ask"><span class="nav-icon" data-icon="ask"></span>Evidence reports</a>
             <a href="#studies" data-route="studies"><span class="nav-icon" data-icon="studies"></span>Studies</a>
-            <div class="nav-divider"></div>
-            <a href="#project" data-route="project"><span class="nav-icon" data-icon="project"></span>About this project<span class="nav-index">↗</span></a>
+            </div>
           </div>
         </nav>
         <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="workbench-links" aria-label="Toggle workbench">
@@ -59,9 +83,9 @@
         <header class="topbar">
           <div class="breadcrumb"><span class="breadcrumb-root">Workspace</span><span class="slash" aria-hidden="true">/</span><span id="breadcrumb-title">Delivery analyst</span></div>
           <div class="topbar-right">
-            <button type="button" class="page-finder" id="open-finder" aria-label="Find a page" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Find a page (Ctrl or Cmd + K)">
+            <button type="button" class="page-finder" id="open-finder" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Find a page (Ctrl or Cmd + K)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-              <span>Find a page</span><kbd>⌘ K</kbd>
+              <span>Find a page</span><kbd aria-hidden="true">⌘ K</kbd>
             </button>
             <label class="theme-switch" title="Color theme">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
@@ -75,7 +99,74 @@
           </div>
         </header>
         <div id="replay-banner" class="replay-banner" role="region" aria-label="Workspace source" hidden><span class="replay-mark">i</span><span><strong>Public example</strong> — saved evaluation with live browser predictions, search and reports.</span><a href="#project">How it works <span>↗</span></a></div>
-        <main id="main" tabindex="-1" aria-live="polite"><div class="loading-state"><span class="loader"></span><p>Opening your workspace…</p></div></main>
+        <main id="main" tabindex="-1">
+        <!-- front page: scripts/build_front_page.py -->
+        <section id="front" class="dp-analyst front" aria-labelledby="front-title">
+          <div class="front-result">
+            <h1 id="front-title">Which orders should you review first?</h1>
+            <p class="front-finding">With time to review 40 of 400 orders, sorting by the
+              shortest delivery promise finds <strong>6 of the 11 late ones</strong>.
+              The trained model finds <strong>1</strong>.</p>
+            <p>With 11 late orders, this sample cannot settle which list is better (exact paired test,
+              p = 0.125).</p>
+          </div>
+          <nav class="role-links" aria-label="Choose your field">
+            <a href="#analyst?role=ai" data-role="ai" aria-expanded="false" aria-controls="role-ai"><strong>AI</strong> <span>try to break it</span></a>
+            <a href="#analyst?role=ml" data-role="ml" aria-expanded="false" aria-controls="role-ml"><strong>ML</strong> <span>compare the rankings</span></a>
+            <a href="#analyst?role=data" data-role="data" aria-expanded="false" aria-controls="role-data"><strong>Data</strong> <span>query the tables</span></a>
+            <a href="#analyst?role=software" data-role="software" aria-expanded="false" aria-controls="role-software"><strong>Software</strong> <span>call the API</span></a>
+          </nav>
+          <div class="role-cards">
+            <article class="role-card" id="role-ai" aria-labelledby="role-ai-title" tabindex="-1">
+              <h2 id="role-ai-title">AI engineering: should a fine-tuned model choose the tools?</h2>
+              <div class="role-parts">
+                <section><h3>Do</h3><button type="button" class="button primary" data-demo="break">Send eight hostile requests</button><p>See where each one stops, and which one still gets through.</p></section>
+                <section><h3>Read</h3><ul><li><a href="https://github.com/JASHD12/datapilot/blob/main/src/datapilot/analyst/engine.py" target="_blank" rel="noopener noreferrer">Engine and its checks</a></li><li><a href="https://github.com/JASHD12/datapilot/blob/main/tests/test_sql_guard.py" target="_blank" rel="noopener noreferrer">SQL guard tests</a></li></ul></section>
+                <section><h3>Check</h3><p><strong>270 vs 185</strong> exact plans out of 300 synthetic questions</p>
+                  <p><a href="https://github.com/JASHD12/datapilot/blob/main/docs/PLANNER_MODEL.md" target="_blank" rel="noopener noreferrer">Recorded result</a></p></section>
+                <section><h3>Ask the author</h3><ul><li>Why did the fine-tuned planner lose, and what would make you ship it?</li><li>Which bad requests still get an answer, and how would you find more of them?</li></ul></section>
+              </div>
+            </article>
+            <article class="role-card" id="role-ml" aria-labelledby="role-ml-title" tabindex="-1">
+              <h2 id="role-ml-title">Machine learning: does the trained model beat a simple sort?</h2>
+              <div class="role-parts">
+                <section><h3>Do</h3><button type="button" class="button primary" data-demo="rankings">Review 80 orders</button><p>Compare the model with simple rankings and with chance at the same budget.</p></section>
+                <section><h3>Read</h3><ul><li><a href="https://github.com/JASHD12/datapilot/blob/main/src/datapilot/features.py" target="_blank" rel="noopener noreferrer">Point-in-time features</a></li><li><a href="https://github.com/JASHD12/datapilot/blob/main/tests/test_features.py" target="_blank" rel="noopener noreferrer">Feature tests</a></li></ul></section>
+                <section><h3>Check</h3><p><strong>587 of 674</strong> late holdout orders found, at 4.99% precision</p>
+                  <p><a href="https://github.com/JASHD12/datapilot/blob/main/docs/ANALYST.md" target="_blank" rel="noopener noreferrer">Recorded result</a></p></section>
+                <section><h3>Ask the author</h3><ul><li>The model finds 87% of late orders and is right 5% of the time. Who could use that?</li><li>How do you know that a feature uses nothing from after the prediction time?</li></ul></section>
+              </div>
+            </article>
+            <article class="role-card" id="role-data" aria-labelledby="role-data-title" tabindex="-1">
+              <h2 id="role-data-title">Data science: which orders should a team review first?</h2>
+              <div class="role-parts">
+                <section><h3>Do</h3><button type="button" class="button primary" data-demo="tables">Run a query</button><p>Count the late orders in each list yourself, then write your own SQL.</p></section>
+                <section><h3>Read</h3><ul><li><a href="https://github.com/JASHD12/datapilot/blob/main/docs/EXPERIMENT_DESIGN.md" target="_blank" rel="noopener noreferrer">Experiment design</a></li><li><a href="https://github.com/JASHD12/datapilot/blob/main/scripts/power_analysis.py" target="_blank" rel="noopener noreferrer">Power analysis</a></li></ul></section>
+                <section><h3>Check</h3><p><strong>6 vs 1</strong> late deliveries found in 40 reviews</p>
+                  <p><a href="https://github.com/JASHD12/datapilot/blob/main/docs/ANALYST.md" target="_blank" rel="noopener noreferrer">Recorded result</a></p></section>
+                <section><h3>Ask the author</h3><ul><li>What can 11 late orders settle, and what would you run next?</li><li>How many orders would a real experiment need, and why?</li></ul></section>
+              </div>
+            </article>
+            <article class="role-card" id="role-software" aria-labelledby="role-software-title" tabindex="-1">
+              <h2 id="role-software-title">Software engineering: how does the service bound a request?</h2>
+              <div class="role-parts">
+                <section><h3>Do</h3><button type="button" class="button primary" data-demo="connect">Call a tool over MCP</button><p>See the messages, then copy the server address or a curl, Python or JavaScript call.</p></section>
+                <section><h3>Read</h3><ul><li><a href="https://github.com/JASHD12/datapilot/blob/main/src/datapilot/analyst/api.py" target="_blank" rel="noopener noreferrer">API and admission queue</a></li><li><a href="https://github.com/JASHD12/datapilot/blob/main/tests/test_analyst.py" target="_blank" rel="noopener noreferrer">API and privacy tests</a></li></ul></section>
+                <section><h3>Check</h3><p><strong>783 ms</strong> 95th percentile latency with one client</p>
+                  <p><a href="https://github.com/JASHD12/datapilot/blob/main/docs/benchmarks/analyst-hosted.json" target="_blank" rel="noopener noreferrer">Recorded result</a></p></section>
+                <section><h3>Ask the author</h3><ul><li>What does the seventh simultaneous request get, and why?</li><li>What happens to a question sent while the API is asleep?</li></ul></section>
+              </div>
+            </article>
+          </div>
+          <p class="front-links"><button type="button" class="dp-link dp-tour-start">Take the 2-minute tour</button>
+            <a href="#project?view=ai">What I built and why</a>
+            <a href="https://github.com/JASHD12/datapilot" target="_blank" rel="noopener noreferrer">Source code</a></p>
+          <p class="front-contact">Jashdeep Singh <a href="https://github.com/JASHD12" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://huggingface.co/Jash700" target="_blank" rel="noopener noreferrer">Hugging Face</a><a href="mailto:jashdeep188@gmail.com" target="_blank" rel="noopener noreferrer">Email</a></p>
+          <noscript><p>The demos on this page need JavaScript. The code, tests and recorded results do not.</p></noscript>
+        </section>
+        <!-- /front page -->
+        <div id="page"><div class="loading-state"><span class="loader"></span><p>Opening the page…</p></div></div>
+        </main>
         <footer class="footer"><span>DataPilot · Historical analysis</span><a href="#project">About this project →</a></footer>
       </div>
     </div>

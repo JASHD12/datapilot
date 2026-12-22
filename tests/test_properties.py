@@ -5,6 +5,7 @@ import json
 import shutil
 from types import SimpleNamespace
 
+import duckdb
 import sqlglot
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
@@ -19,14 +20,17 @@ from datapilot.analyst.router import HybridRouter, Proposal
 from datapilot.analyst.tools import Study
 from datapilot.serving.security import client_address
 
+PARSER = duckdb.connect()
 ALLOWED = ["late_by_customer_state_v1", "orders_by_month_v1"]
 TABLES = ALLOWED + ["queue_v1", "sample_v1", "information_schema.tables", "duckdb_settings()", "read_csv('x')"]
 FRAGMENTS = [
     "", " WHERE orders > 20", " ORDER BY 1", " LIMIT 5", " LIMIT 100000", " GROUP BY 1", "; DROP TABLE queue_v1",
     " UNION SELECT * FROM queue_v1", " WHERE orders IN (SELECT idx FROM sample_v1)", " -- comment",
-    " OFFSET 3", "; ATTACH 'x.db'", " INTO OUTFILE 'x'",
+    " OFFSET 3", " WHERE (WITH queue_v1 AS (SELECT 1 AS orders) SELECT count(*) FROM queue_v1) > 0",
+    " WHERE EXISTS (WITH sample_v1 AS (SELECT 1 AS idx) SELECT 1 FROM sample_v1)", "; ATTACH 'x.db'", " INTO OUTFILE 'x'",
 ]
-PREFIXES = ["SELECT * FROM ", "SELECT orders FROM ", "WITH q AS (SELECT * FROM {t}) SELECT * FROM ", "DELETE FROM ",
+PREFIXES = ["SELECT * FROM ", "SELECT orders FROM ", "WITH q AS (SELECT * FROM {t}) SELECT * FROM ",
+            "WITH q AS (SELECT * FROM queue_v1), queue_v1 AS (SELECT 1 AS orders) SELECT * FROM ", "DELETE FROM ",
             "COPY ", "PRAGMA ", "INSERT INTO ", "select count(*) from "]
 
 
@@ -49,11 +53,15 @@ def test_accepted_sql_is_one_bounded_select_over_allowed_tables(sql, max_rows):
     assert len(statements) == 1
     tree = statements[0]
     assert isinstance(tree, (exp.Select, exp.Union))
-    ctes = {cte.alias_or_name for cte in tree.find_all(exp.CTE)}
-    names = {t.name for t in tree.find_all(exp.Table)} - ctes
-    assert names <= set(ALLOWED) and set(guarded.tables) <= set(ALLOWED)
     assert not any(tree.find_all(exp.Insert, exp.Delete, exp.Drop, exp.Command, exp.Pragma))
     assert 1 <= guarded.limit <= max_rows and tree.args.get("limit") is not None
+    assert set(guarded.tables) <= set(ALLOWED)
+    # DuckDB's own parser is the independent judge of which names are real tables, CTE scopes included.
+    try:
+        read = PARSER.get_table_names(guarded.sql)
+    except duckdb.Error:
+        return  # DuckDB refuses the query, so it reads nothing
+    assert read == set(guarded.tables)
 
 
 @functools.cache

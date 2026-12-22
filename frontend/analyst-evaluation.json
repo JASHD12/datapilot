@@ -1,6 +1,6 @@
 {
-  "version": "0.7.0",
-  "generated_at": "2026-12-16T18:11:40+00:00",
+  "version": "0.10.0",
+  "generated_at": "2026-12-21T22:16:09+00:00",
   "results": [
     {
       "name": "Review capacity",
@@ -46,15 +46,15 @@
     }
   ],
   "model": {
-    "version": "0.7.0",
+    "version": "0.10.0",
     "model_version": "rules-v1",
     "retrieval": "rerank",
     "passages": 99,
     "tool_schema": "v1",
     "max_tools": 4,
     "timeout_seconds": 30.0,
-    "llm_mode": "off",
     "marts": false,
+    "llm_mode": "off",
     "prompt_sha256": "e70d96074d4d44b36d11c9b83fd2d91523132bde08c8bf9fc4e7f6cd0235182a"
   },
   "retrieval_benchmark": {
@@ -648,6 +648,5 @@
     "Automated checks only. The capacity sweep shares one 400-order sample and five question templates.",
     "Scripted checks measure specific behaviors. They do not estimate open-ended accuracy or business impact.",
     "The retrieval benchmark uses a small AI-assisted relevance set. XQuAD tests paragraph retrieval in a separate domain."
-  ],
-  "provenance": "Rule-based checks regenerated for this version on a machine without the retrieval models. Retrieval figures and search replays are unchanged from the last full publish."
+  ]
 }

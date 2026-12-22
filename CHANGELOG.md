@@ -4,7 +4,48 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.10.0] · Access for your own tools
+
 ### Added
+- Typed API (G11): `/v1/analyst/ask`, `/ready`, `/v1/evaluations/latest`, `/v1/traces/{trace_id}` and `POST /v1/feedback` describe every field of their responses in the API documentation. The bytes on the wire do not change; a test checks that the saved and live answers contain nothing the schema leaves out.
+- "Use this from your code" under each answer: the same request as curl, Python and JavaScript, with nothing to install. `scripts/check_snippets.mjs` runs them, also with quotes, `$` and backslashes in the question; CI repeats it against the container.
+- MCP endpoint (G12): `/mcp` offers the six study tools, order scoring and SQL over the study tables to AI clients, read-only, with the slots and limits of the API. `DATAPILOT_MCP` is off in the code and on in the image ([ADR 6](docs/adr/0006-read-only-mcp-endpoint.md)). The page "Connect your tools" shows one real exchange. New dependency: `mcp`, which adds 12 packages to the lock file and changes no other.
+- Planner error explorer (G14): the 300 recorded test questions, filtered by question family and by who was right, with the expected plan next to both outputs. `scripts/build_planner_errors.py --check` rebuilds the file from the committed predictions with the scorer of the study.
+- "Model with evidence" (G13): one question answered twice by a language model, from memory and from retrieved passages, with the automatic citation checks. It shows the saved runs of 2026-11-12. The form for a new question appears only where `/api/generation-health` reports a connected model, which needs the `AI` binding on the Pages project. No person has reviewed the answers, and the page says so.
+- Capacity test (G15): `scripts/benchmark_capacity.py` steps a local container through 1, 2, 4, 8 and 16 clients and refuses every other address. The workflow **Capacity test** starts by hand only. No run is recorded yet.
+- The release smoke test also checks that the SQL and MCP routes are gone when their switches are off, and CI runs the container both ways.
+
+### Changed
+- The software path of the first screen starts with a tool call over MCP instead of the status page.
+
+### Fixed
+- The admission queue test releases its slot only after the request is waiting, so a slow machine no longer fails it.
+
+## [0.9.0] · Live demos
+
+### Added
+- "Live demos", a page whose demos load when opened and run only when started. Without a live API each shows a recorded, dated result from `frontend/demo-records.json`, written by `scripts/record_demos.py`; `--check` repeats the records in CI.
+- Break-it run (G6): eight hostile or unclear requests, and the visitor's own, sent one after another, with the outcome, the deciding stage, the tools that ran and the time. It also shows a request that still gets an answer although the test set expects a refusal.
+- Simulator with uncertainty (G7): the three rankings at every budget next to the exact 95 % range of a random list, the chance that a random list finds as many late orders, reviews per late order, and the exact paired test between two chosen lists. The chart has a table, and a link opens the same view.
+- SQL sandbox (G8): `POST /v1/analyst/sql` runs one visitor-written `SELECT` over the six study tables that already ship with the site, in a locked database and a slot of its own, with 10 requests a minute for each visitor. The page has six example queries, ten that must be refused, and shows what the guard decided. The switch `DATAPILOT_SQL_SANDBOX` is off in the code and on in the image ([ADR 5](docs/adr/0005-visitor-sql-over-published-tables.md)). The release smoke test runs one accepted and one refused query.
+- Retrieval inspector (G9): `POST /v1/analyst/evidence` returns the ten passages of the last search stage with their rank and score at each stage, the threshold and the decision. `EvidenceIndex.explain` agreed with the search itself on all 24 test questions with the pinned models. The page starts with a hit, a correct rejection, a miss and a wrong acceptance.
+- Closest supported questions (G10): a question the rules stop outside the blocklist can get up to three supported ones to click; nothing runs without a click. In the single test score, declared beforehand, the right tool was among them for 7 of 8 stopped questions with the E5 model, and 3 of 7 unsupported questions also got an offer. Keyword matching found 1 of 8 and stays off, so an API without the models offers nothing.
+
+### Changed
+- The three rankings have colours that stay apart with a colour vision deficiency, in both themes.
+
+## [0.8.0] · First screen by field and live proof
+
+### Security
+- The SQL guard is now an allow-list of syntax and functions instead of a deny-list. It resolves each table name in its own scope, so a CTE can no longer open a table outside the allow-list by sharing its name. It refuses deep nesting, functions that build long strings or lists, recursive CTEs and results that are not finite numbers; before, these could raise an uncaught error or use several hundred MB. SQL from a model may name at most three tables. No visitor could reach the guard before this change: the model route is off and no marts are present.
+
+### Added
+- A first screen for four fields (G4): the result with its limit, then AI, ML, data and software paths. Each opens a card with a demo, the code, a recorded number and two questions for the author. It is static HTML, written by `scripts/build_front_page.py` from the committed sample, `roles.js` and `site-config.json`, so it shows before any script runs and without JavaScript; it also prints on one page. The page title, social card and heading now say the same, and the page names its canonical address.
+- Live proof on the status page (G5): the last nightly evaluation next to its recorded baseline, the last five API deploys, and "Verify a number", which computes 23 of the 24 published numbers again in the browser. `scripts/build_ledger.py --check` fails when the README or the site quotes a number that its report does not contain.
+- `scripts/snapshot_routes.mjs` saves the rendered HTML of every route, so a refactoring can be compared before and after. Browser code is formatted with `prettier` (`npm run format`).
+- `scripts/check_web_quality.mjs` measures the four main routes on a phone and a desktop profile and fails CI on layout shift above 0.1, main content later than 2.5 s, a first route above 300 KB, a missing file or a serious axe finding. It adds the development dependency `@axe-core/playwright`.
+- `scripts/stamp_assets.py --check`: all browser modules and styles share one cache stamp made of the version and a digest of the code. There were four, set by hand, and `review-queue.js` loaded twice. The two modules pinned by the recorded generation study keep their bytes.
+- `docs/HANDOVER_PLAN-2026-12.md`, the approved plan for a first screen by role, live demos and access for a visitor's own tools; tasks G0 to G15 and owner items H14 to H16 in `docs/TASKS.md`.
 - Front page and analyst pages reworked with a page finder (Ctrl or Cmd + K) and a colour theme switch. `scripts/check_frontend_release.py` checks that the deployed UI files match the staged release and that the site and the API report its version; Deploy web and Deploy API run it. The CI browser job runs the Playwright suite in Chromium. The API's docs page has a worked example. The API allows `https://datapilot-analyst.pages.dev` as a second site origin (`e17584d`).
 - Deploy web checks for the Cloudflare secrets first. Without them it packages the site as an artifact and skips the upload, so a green run is not a deploy (`e17584d`; `docs/RUNBOOK.md`).
 - Measured wake time (A2): after a restart, the Space answered again in a median of 11.2 s (maximum 17.2 s; 3 trials, run 50280773750). It is recorded in `docs/benchmarks/analyst-wake.json`, quoted in the README and shown on the status page. Waking from sleep after inactivity was not measured.
@@ -23,6 +64,8 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - `tests/test_readme_numbers.py` recomputes the README's figures from the committed study and snapshot, and turns on a check of the full-holdout lead once `training/reports/delivery-v2.json` exists.
 
 ### Fixed
+- README: the tour and status links use the site's address, and the text no longer says that deploys go through staging or that probes run every 15 minutes.
+- CodeQL's `init` and `analyze` move to v4.39.7 together, and Dependabot groups them; updating one alone fails the check.
 - The check after a Pages deploy fetched the site with Python's default `urllib` User-Agent, which `pages.dev` answers with 403 (Cloudflare's Browser Integrity Check). It now sends its own User-Agent, so a successful deploy can no longer fail its own check.
 - The wake benchmark counted an answer from the process it had just asked to restart, so its first run timed the script's own 5 s pause (5.1 s in all three trials). It now waits for a process with a new start time (`/v1/ops/summary`) and records both start times. The first run's figure is not used.
 - The nightly live evaluation compared the Space's reranker with a local keyword search, so a search question the reranker refused was reported as a regression (issue #38). The local side now installs the image's ONNX dependencies and uses the same pinned, hash-checked retrieval models (cached by their pins); an item whose live search used another method is listed as not comparable.
@@ -30,6 +73,12 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 - A difference between the site's and the API's version no longer counts as a failed probe. Availability, the probe marks and `consecutive_failures` mean that the API answered; rows written with "version mismatch" before this fix count as answered. A version that cannot be read is "unknown".
 
 ### Changed
+- The question form comes before the review simulator. A link that carries only a capacity scrolls to the simulator. The eight workbench pages are in one group that starts closed; their links are unchanged.
+- The browser code is split into small modules. `app.js` (1,178 lines before) keeps start-up and routing, and a page's code loads when the page is opened. The rendered HTML of every route is identical to the version before. ESLint and a type check of the JSDoc types run in `make check` and CI (development dependencies `eslint`, `prettier` and `typescript`; ADR 0004 has a note).
+- The pages no longer jump while they load. On the test phone profile, layout shift fell from 0.60 to 0.00 on the analyst page and from 0.66 to 0.00 on the evaluations page. The simulator, the suggestions and the order form are drawn at once and fill in when their data arrives.
+- The public API compresses text responses with gzip.
+- "About this project" opens without waiting for the workspace data, and public pages no longer request `/api/workspace`, which only the local app has.
+- Screen readers hear short status messages instead of every change of the main area. Links and buttons outside running text are at least 24 px tall, and the page finder's name matches its visible label.
 - The README points to the redesigned Cloudflare Pages demo at `datapilot-analyst.pages.dev`. The demo uses the live Hugging Face API, and the uptime probe checks the new address.
 - Every outside action in the workflows is pinned to a full commit id with its release in a comment (the commit each major tag pointed at on 2026-12-17, so nothing that runs changed); `tests/test_workflow_pins.py` fails `make check` on a tag or short id. Dependabot keeps updating the pins.
 - The status page shows counts first ("X of Y probes answered", and how many the committed cron scheduled). It shows an availability share only when a window holds at least 20 probes and at least half of the scheduled ones (`scripts/probe_status.py`, rule recorded in `docs/DECISIONS.md`).

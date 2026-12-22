@@ -2,8 +2,13 @@
   "github_url": "https://github.com/JASHD12/datapilot",
   "author": "Jashdeep Singh",
   "project": "DataPilot",
-  "version": "0.7.0",
+  "version": "0.10.0",
   "live_url": "https://datapilot-analyst.pages.dev",
   "analyst_api_url": "",
+  "contact": {
+    "GitHub": "https://github.com/JASHD12",
+    "Hugging Face": "https://huggingface.co/Jash700",
+    "Email": "mailto:jashdeep188@gmail.com"
+  },
   "status_summary_url": "https://raw.githubusercontent.com/JASHD12/datapilot/status/summary.json"
 }

@@ -45,8 +45,14 @@ jobs:
       - run: python scripts/build_demo.py --check
       - run: python scripts/build_public.py --check
       - run: python scripts/build_browser_sample.py --check
+      - run: python scripts/build_front_page.py --check
+      - run: python scripts/record_demos.py --check
+      - run: python scripts/build_planner_errors.py --check
+      - run: python scripts/build_ledger.py --check
+      - run: python scripts/stamp_assets.py --check
       - run: python scripts/check_research.py
       - run: python scripts/evaluate_analyst.py --check
+      - run: python scripts/evaluate_suggestions.py --check
       - run: python scripts/evaluate_planner_hybrid.py --check
       - run: python scripts/power_analysis.py --check
       - run: python scripts/train_planner.py verify
@@ -89,7 +95,10 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: for file in frontend/*.js cloudflare/*.js; do node --check "$file"; done
+      - run: npm run lint
+      - run: npm run typecheck
       - run: npm run test:browser
+      - run: node scripts/check_snippets.mjs
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -97,6 +106,8 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node scripts/test_analyst_browser.mjs --browser
+      - name: Check layout shift, load time, size and accessibility
+        run: node scripts/check_web_quality.mjs
       - run: python scripts/package_release.py web --out dist && node --check dist/_worker.js
       - run: python scripts/package_release.py web --out dist --verify
 
@@ -120,5 +131,10 @@ jobs:
         run: |
           docker run -d --name analyst -p 127.0.0.1:7860:7860 datapilot:ci
           python scripts/smoke_release.py --url http://127.0.0.1:7860 --manifest artifacts/space/release-manifest.json --wait 180
+          node scripts/check_snippets.mjs --url http://127.0.0.1:7860
+      - name: Verify the container with the SQL and MCP switches off
+        run: |
+          docker run -d --name closed -e DATAPILOT_SQL_SANDBOX=0 -e DATAPILOT_MCP=0 -p 127.0.0.1:7861:7860 datapilot:ci
+          python scripts/smoke_release.py --url http://127.0.0.1:7861 --manifest artifacts/space/release-manifest.json --wait 180
       - if: failure()
         run: docker logs analyst || true

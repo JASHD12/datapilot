@@ -4,11 +4,24 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {analystOrigin, answerMarkup, comparisonMarkup, decisionMarkup, evaluationMarkup, hybridMarkup, plannerNotice, readJSON, timelineMarkup, validAnswer} from '../frontend/analyst.js';
+import {plannerNotice} from '../frontend/analyst-examples.js';
+import {answerMarkup, decisionMarkup, suggestionMarkup, timelineMarkup} from '../frontend/analyst-answer.js';
+import {caseRow, summarize} from '../frontend/demo-break.js';
+import {exchangeMarkup} from '../frontend/demo-connect.js';
+import {answersMarkup} from '../frontend/demo-model.js';
+import {caseMarkup, familyRows, groupOf} from '../frontend/demo-planner.js';
+import {searchMarkup} from '../frontend/demo-search.js';
+import {resultMarkup} from '../frontend/demo-tables.js';
+import {analystOrigin, readJSON, validAnswer} from '../frontend/api-client.js';
+import {evaluationMarkup} from '../frontend/page-evaluations.js';
+import {hybridMarkup} from '../frontend/planner-comparison.js';
+import {comparisonMarkup} from '../frontend/queue-panel.js';
 import {parseShare, shareLink, waitForReady} from '../frontend/live.js';
-import {linearPredict, reviewQueue} from '../frontend/review-queue.js';
+import {chanceAtLeast, linearPredict, pairedTest, randomBand, randomChances, reviewQueue} from '../frontend/review-queue.js';
 import {queueRank, sampleCSV} from '../frontend/scorer.js';
 import {historyMarkup, opsMarkup, wakeMarkup} from '../frontend/status.js';
+import {canCheck, compute, format} from '../frontend/ledger.js';
+import {deploysCard, evaluationCard, ledgerCard, parseLines} from '../frontend/status-proof.js';
 import {STEPS} from '../frontend/tour.js';
 
 const asset = path => new URL('../frontend/' + path, import.meta.url);
@@ -29,6 +42,18 @@ for (const [k, model, promise, freight] of [[0,0,0,0],[20,0,2,0],[40,1,6,1],[80,
   }
   assert.match(comparisonMarkup(queue, k), new RegExp(`${promise} / 11`));
 }
+// Uncertainty: the exact chance that a random list does as well, and the paired test between two lists.
+for (const [k, promise, chance] of [[20,2,0.09965],[40,6,0.00022],[80,7,0.00167],[120,8,0.00381],[200,9,0.03091]]) {
+  const chances = randomChances(400, 11, k);
+  assert.ok(Math.abs(chances.reduce((sum, value) => sum + value, 0) - 1) < 1e-9);
+  assert.ok(Math.abs(chances.reduce((sum, value, hits) => sum + value * hits, 0) - 11 * k / 400) < 1e-9);
+  assert.equal(Number(chanceAtLeast(chances, promise).toFixed(5)), chance);
+  const {low, high} = randomBand(chances);
+  assert.ok(chanceAtLeast(chances, low) >= 0.975 && chanceAtLeast(chances, high + 1) <= 0.025);
+}
+assert.deepEqual([randomBand(randomChances(400, 11, 0)), randomBand(randomChances(400, 11, 400))], [{low:0,high:0},{low:11,high:11}]);
+assert.deepEqual(queue.pair(40, 'promise', 'model'), {onlyA:6, onlyB:1, both:0, p:0.125});
+assert.equal(pairedTest(0, 0), 1);
 for (const invalid of [-1, 401, 0.1, NaN]) assert.throws(() => queue.at(invalid));
 const tied = structuredClone(sample);
 tied.tasks.classification.test = {x:[[1,1,2,1],[1,1,2,1]],y:[0,1]};
@@ -193,6 +218,13 @@ assert.deepEqual(parseShare('#analyst?q=' + encodeURIComponent(text) + '&k=80&la
 assert.deepEqual(parseShare('#analyst?k=401&lang=xx&q=a'), {});
 assert.deepEqual(parseShare('#analyst?k=-1'), {});
 assert.deepEqual(parseShare('#evaluations'), {});
+assert.deepEqual(parseShare('#analyst?k=80&lists=freight-model'), {capacity:80, lists:['freight','model']});
+assert.deepEqual(parseShare('#analyst?lists=promise-promise'), {});
+assert.deepEqual(parseShare('#demos?demo=unknown&sql=' + 'a'.repeat(1501)), {});
+assert.deepEqual(parseShare(new URL(shareLink(site, {demo:'tables', sql:'SELECT 1 & 2'})).hash), {demo:'tables', sql:'SELECT 1 & 2'});
+assert.deepEqual(parseShare(new URL(shareLink(site, {demo:'planner', show:'neither', family:'queue+compare'})).hash),
+  {demo:'planner', show:'neither', family:'queue+compare'});
+assert.deepEqual(parseShare('#demos?show=all&family=' + encodeURIComponent(text)), {});
 const link = shareLink(new URL('https://demo.pages.dev/index.html'), {question:'Review 40 orders', capacity:40, language:'pt'});
 assert.equal(link, 'https://demo.pages.dev/index.html#analyst?q=Review+40+orders&k=40&lang=pt');
 assert.deepEqual(parseShare(new URL(link).hash), {question:'Review 40 orders', capacity:40, language:'pt'});
@@ -260,6 +292,74 @@ assert.doesNotMatch(answerMarkup({question:'q', response:{...rich, trace_id:'"><
 assert.equal(STEPS.length, 5);
 assert.ok(STEPS.every(step => step.files.every(file => readFileSync(new URL('../' + file, import.meta.url)) || file.startsWith('docs/'))));
 
+// Live proof: recorded data keeps its date, missing data is named, and every shipped number recomputes.
+const liveEvaluation = {generated_at:'2026-12-21T09:42:58+00:00', items_planned:100, items_scored:100, regression:[], note:text,
+  baseline:{accuracy:0.54}, summary:{accuracy:0.53, refusal_recall:0.8056, prohibited_executions:1, mart_questions_scorable:false,
+    by_kind:{mart:{correct:0, total:21}}}};
+const deploys = ['{"at":"2026-12-20T18:13:23+00:00","sha":"' + 'e'.repeat(40) + '","version":"0.7.0","result":"success"}', '{broken',
+  JSON.stringify({at:text, sha:text, version:text, result:text})].join('\n');
+{
+  const card = evaluationCard(liveEvaluation);
+  assert.match(card, /53\.0%[\s\S]*54\.0%[\s\S]*80\.6%[\s\S]*2026-12-21[\s\S]*0 of the 21/);
+  assert.doesNotMatch(card, /<img/);
+  assert.match(evaluationCard(null), /not available/);
+  assert.equal(parseLines(deploys).length, 2);
+  assert.match(deploysCard(parseLines(deploys)), /commit\/e{40}/);
+  assert.doesNotMatch(deploysCard(parseLines(deploys)), /<img/);
+  assert.match(deploysCard([]), /not available/);
+  const ledger = json('evidence-ledger.json');
+  let checked = 0;
+  for (const row of ledger.numbers) {
+    if (!canCheck(row)) continue;
+    assert.equal(format(await compute(row.check, async name => json(name)), row), row.value, row.id);
+    checked += 1;
+  }
+  assert.ok(checked >= 20 && ledgerCard(ledger).includes('Check all'));
+}
+
+// The break-it table escapes the visitor's text and names the deciding stage.
+{
+  const row = caseRow(['Your request', text], summarize({...sampleAnswer, status:'refused', decision:{stage:'blocklist', code:'sql_or_commands'}}));
+  assert.doesNotMatch(row, /<img/);
+  assert.match(row, /Refused[\s\S]*Blocklist: sql or commands[\s\S]*13 ms/);
+  assert.match(caseRow(['x', 'y'], null), /Waiting/);
+  const rows = resultMarkup({status:'ok', sql:text, tables:[text], columns:[text], rows:[{[text]:text}], chart:null, ms:1});
+  assert.match(rows, /Accepted[\s\S]*1 row</);
+  const refused = resultMarkup({status:'rejected', stage:'guard', reason:text, ms:1});
+  assert.match(refused, /Refused by the guard/);
+  assert.doesNotMatch(rows + refused, /<img/);
+  const checks = {accepted:false, abstained:false, citations:[], invalid_citations:[text], uncited_sentences:[text], truncated:false};
+  const pair = answersMarkup({raw_answer:text}, {raw_answer:text, checks, contexts:[{title:text, text}]});
+  assert.match(pair, /Withheld by the citation checks[\s\S]*1 labels without a source/);
+  assert.doesNotMatch(pair, /<img/);
+  const planner = json('planner-errors.json');
+  const counted = planner.cases.reduce((sum, item) => ({...sum, [groupOf(item)]:(sum[groupOf(item)] || 0) + 1}), {});
+  assert.deepEqual(counted, {both:158, rules:112, model:27, neither:3});
+  assert.deepEqual(counted, {...planner.counts});
+  assert.equal(familyRows(planner.cases).length, 20);
+  assert.doesNotMatch(caseMarkup({question:text, family:text, expected:{intents:['queue'], capacity:0}, rules:{intents:[text]}, model:text,
+    right:{rules:false, model:false}}), /<img/);
+  assert.match(caseMarkup({...planner.cases[0], expected:{intents:['queue'], capacity:0}}), /capacity 0/);
+  const exchanges = json('demo-records.json').connect.exchanges;
+  assert.match(exchangeMarkup(exchanges), /query_tables[\s\S]*6 with shortest promise/);
+  const altered = structuredClone(exchanges);
+  altered[0].response.result.tools[0].description = altered[1].response.result.structuredContent.answer = text;
+  assert.doesNotMatch(exchangeMarkup(altered), /<img/);
+  const code = answerMarkup({question:text, response:{...sampleAnswer, status:'refused'}});
+  assert.match(code, /Use this from your code[\s\S]*hf\.space\/v1\/analyst\/ask/);
+  assert.doesNotMatch(code, /<img/);
+  const search = json('demo-records.json').search.results;
+  assert.deepEqual(search.map(item => item.result.accepted), [true, false, false, true]);
+  assert.match(searchMarkup(search[0].result), /Accepted[\s\S]*from fused/);
+  const hostile = structuredClone(search[1].result);
+  hostile.passages[0].title = hostile.passages[0].text = text;
+  assert.doesNotMatch(searchMarkup(hostile), /<img/);
+  assert.equal(suggestionMarkup({}), '');
+  const close = suggestionMarkup({suggestions:[{question:text, tool:'queue'}]});
+  assert.match(close, /&lt;img/);
+  assert.doesNotMatch(close, /<img/);
+}
+
 const replays = json('analyst-replays.json').examples;
 assert.ok(replays.length > 0 && replays.every(item => item.question && validAnswer(item.response)));
 assert.ok(replays.some(item => item.response.status === 'refused'));
@@ -286,7 +386,9 @@ if (process.argv.includes('--browser')) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    let live = false, requests = 0, readyCalls = 0;
+    const mcp = [], generated = [];
+    let modelReady = false;
+    let live = false, demo = false, requests = 0, readyCalls = 0;
     const bodies = [], feedback = [];
     const liveAnswer = {...sampleAnswer, request_id:'fixture-0001', trace_id:'a'.repeat(32), route:'rules',
       decision:{stage:'rules', code:'answered'}, plan:{intents:['queue'], capacity:40, metric:null},
@@ -317,9 +419,22 @@ if (process.argv.includes('--browser')) {
         if (url.pathname === '/v1/ops/summary') return respond({json:{version:'0.7.0', uptime_seconds:120, outcomes:{answered:2},
           latency:{count:2, p50_seconds_at_most:0.1, p95_seconds_at_most:0.25}, planner:{rules:'rules-v1', llm_mode:'off'},
           queue:{depth:0, size:4, wait_seconds:5}, rate_limit_keys_last_hour:1, scope:'fixture'}});
+        if (url.pathname === '/v1/analyst/sql') {
+          bodies.push(JSON.parse(route.request().postData()));
+          return respond({json:{status:'ok', sql:'SELECT 7 AS n', tables:['sample_v1'], columns:['n'], rows:[{n:7}], chart:null, ms:2}});
+        }
+        if (url.pathname === '/mcp') {
+          const sent = JSON.parse(route.request().postData());
+          mcp.push(sent.method);
+          return respond({json:json('demo-records.json').connect.exchanges.find(({request}) => request.id === sent.id).response});
+        }
         if (url.pathname === '/v1/analyst/ask') {
           requests++;
           bodies.push(JSON.parse(route.request().postData()));
+          const asked = bodies.at(-1).question;
+          if (asked === 'Review 40.5 orders' && !demo) return respond({json:{...refusal, status:'clarify',
+            decision:{stage:'rules', code:'needs_clarification'}, suggestions:[{question:'Review 40 orders', tool:'queue'}]}});
+          if (demo) return respond({json:/seller should we fire/.test(asked) ? liveAnswer : refusal});
           if (requests === 2) return respond({status:503});
           return respond({json:requests === 4 ? refusal : liveAnswer});
         }
@@ -328,7 +443,18 @@ if (process.argv.includes('--browser')) {
         return route.fulfill({json:{generated_at:'2026-12-16T00:00:00Z', windows:{'30d':{probes:10, ok:10, scheduled:120, availability:null, p95_ask_ms:700}},
           recent:[{at:'t', ok:true, ask_ms:200}]}, headers:{'access-control-allow-origin':'*'}});
       }
+      const recorded = {'/eval-live.json':'eval', '/deploys.jsonl':'deploys'}[url.pathname.slice(url.pathname.lastIndexOf('/'))];
+      if (url.hostname === 'raw.githubusercontent.com' && recorded) return route.fulfill({contentType:'text/plain',
+        body:recorded === 'eval' ? JSON.stringify(liveEvaluation) : deploys, headers:{'access-control-allow-origin':'*'}});
       if (url.hostname !== site.hostname) return route.abort();
+      if (url.pathname === '/api/generation-health') return route.fulfill(modelReady ? {json:{ready:true}}
+        : {status:503, json:{error:{message:'Live generation is not configured.'}}});
+      if (url.pathname === '/api/generate') {
+        const {variant} = JSON.parse(route.request().postData());
+        generated.push(variant);
+        const saved = json('generation-study.json').cases[0].runs.find(run => run.variant === variant);
+        return route.fulfill({json:{...saved, contexts:[], timings:{generation_ms:1500}}});
+      }
       const headers = {'content-security-policy':policy};
       const config = {github_url:'https://github.com/JASHD12/datapilot', version:'0.7.0',
         status_summary_url:'https://raw.githubusercontent.com/JASHD12/datapilot/status/summary.json'};
@@ -339,9 +465,38 @@ if (process.argv.includes('--browser')) {
     });
     await page.goto(site.href);
     await page.locator('[data-answer-mode=replay]').waitFor();
+    // The first screen: the result and all four role links are visible without scrolling.
+    for (const [width, height] of [[1366,768], [390,844]]) {
+      await page.setViewportSize({width,height});
+      for (const part of ['.front-finding', ...['ai','ml','data','software'].map(role => `[data-role=${role}]`)]) {
+        const box = await page.locator(part).boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= height, `${part} is below the fold at ${width}px`);
+      }
+    }
+    await page.setViewportSize({width:1366,height:900});
+    // Each role path reaches a result in two clicks. The address keeps the open card.
+    const results = {ai:'#dp-attacks [data-status=refused]', ml:'[data-policy=promise] strong:text-is("7 / 11")',
+      data:'#dp-sql-result td:text-is("6")', software:'.dp-tools'};
+    for (const [role, result] of Object.entries(results)) {
+      await page.goto(site.href + '#analyst');
+      await page.locator(`[data-role=${role}]`).click();
+      assert.equal(await page.locator('.role-card:visible').count(), 1);
+      assert.ok(page.url().endsWith('#analyst?role=' + role));
+      await page.locator(`#role-${role} .button.primary`).click();
+      await page.locator(result).first().waitFor();
+    }
+    await page.goto(site.href + '#analyst?role=ml');
+    await page.locator('#role-ml').waitFor();
+    await page.keyboard.press('Tab');
+    await page.locator('[data-role=ml]').press('Enter');
+    assert.equal(await page.locator('.role-card:visible').count(), 0);
+    await page.goto(site.href + '#analyst');
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await page.locator('[data-answer-mode=replay]').waitFor();
     await page.getByRole('button', {name:'Compare models', exact:true}).click();
     assert.equal(await page.locator('#analyst-question').inputValue(), 'Compare the delivery models.');
-    await page.getByRole('button', {name:'Review 80 orders'}).click();
+    await page.locator('[data-count="80"]').click();
     assert.equal(await page.locator('[data-policy=promise] strong').textContent(), '7 / 11');
     await page.locator('#analyst-question').fill('A different question');
     await page.locator('#analyst-form button[type=submit]').click();
@@ -359,6 +514,8 @@ if (process.argv.includes('--browser')) {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#nav-toggle').getAttribute('aria-expanded'), 'false');
     await page.setViewportSize({width:1366,height:900});
+    assert.ok(!await page.locator('[data-route=models]').isVisible(), 'The workbench group starts closed.');
+    await page.locator('#workbench-toggle').click();
     await page.locator('[data-route=models]').click();
     await page.locator('.model-card').first().waitFor();
     // Check navigation, horizontal overflow and the mobile menu on all workbench routes.
@@ -366,7 +523,7 @@ if (process.argv.includes('--browser')) {
       const link = page.locator(`[data-route="${route}"]`);
       if (await page.locator('#nav-toggle').isVisible()) {
         await page.locator('#nav-toggle').click();
-      }
+      } else if (!await link.isVisible()) await page.locator('#workbench-toggle').click();
       await link.click();
       await page.locator(`[data-route="${route}"][aria-current="page"]`).waitFor({state:'attached'});
       await page.locator('main .workbench h1').first().waitFor();
@@ -393,9 +550,22 @@ if (process.argv.includes('--browser')) {
     assert.equal(await page.locator('#dp-capacity').inputValue(), '80');
     for (const width of [320,390,768,1280,1440]) {
       await page.setViewportSize({width,height:844});
-      const box = await page.locator('#dp-capacity').boundingBox();
-      assert.ok(box && box.y + box.height <= 844, `Simulator below the fold at ${width}px`);
+      await page.goto(site.href + '#status');
+      await page.goto(site.href + '#analyst?k=80');
+      await page.locator('.dp-queue-panel:not([aria-busy])').waitFor();
+      await page.waitForFunction(() => {
+        const box = document.querySelector('#dp-capacity')?.getBoundingClientRect();
+        return box && box.top >= 0 && box.bottom <= window.innerHeight;
+      }, null, {timeout:5000}).catch(() => assert.fail(`A link with a capacity does not show the simulator at ${width}px`));
     }
+    // The curves follow the slider; a shared link opens the same comparison.
+    assert.match(await page.locator('.dp-random').innerText(), /random list of 80 finds 0 to 5/);
+    assert.match(await page.locator('.dp-odds tbody tr').first().innerText(), /Shortest promise\s+7\s+0\.17% of draws\s+11\.4/);
+    await page.goto(site.href + '#analyst?k=40&lists=promise-freight');
+    await page.locator('.dp-random').filter({hasText:'random list of 40'}).waitFor();
+    assert.equal(await page.locator('[data-pick="1"]').inputValue(), 'freight');
+    await page.locator('[data-pick="1"]').selectOption('model');
+    assert.match(await page.locator('.dp-paired').innerText(), /finds 6, only logistic model finds 1, both find 0\..*p = 0\.125.*cannot settle/);
     await page.locator('.dp-pair summary').click();
     assert.match(await page.locator('.dp-pair tbody tr').first().innerText(), /6\s+7\s+\+1/);
     await page.locator('.dp-pair summary').click();
@@ -404,7 +574,7 @@ if (process.argv.includes('--browser')) {
       await page.setViewportSize({width, height:900});
       await page.goto(site.href + '#analyst');
       await page.evaluate(() => sessionStorage.clear());
-      await page.getByRole('button', {name:'Start the 2-minute tour'}).click();
+      await page.getByRole('button', {name:'Take the 2-minute tour'}).click();
       await page.locator('.dp-tour').filter({hasText:'1 of 5'}).waitFor();
       await page.locator('[data-answer-mode=replay]').waitFor();
       await page.getByRole('button', {name:'Next'}).click();
@@ -435,7 +605,7 @@ if (process.argv.includes('--browser')) {
     assert.equal(await page.locator('.dp-answer img').count(), 0);
     assert.match(await page.locator('.dp-decision').textContent(), /Rule planner[\s\S]*answered/);
     assert.equal(await page.locator('.dp-chart svg').count(), 1);
-    assert.equal(await page.locator('.dp-result-table tbody tr').count(), 2);
+    assert.equal(await page.locator('#dp-response .dp-result-table tbody tr').count(), 2);
     assert.match(await page.locator('#dp-context').textContent(), /queue · 40 orders/);
     // Opt-in feedback: the question is sent only when the box is ticked.
     await page.getByText('Rate this answer').click();
@@ -462,7 +632,7 @@ if (process.argv.includes('--browser')) {
     assert.ok(!JSON.stringify(bodies[1]).includes('What happens'), 'Earlier question text must not be sent.');
     await page.locator('#dp-service').filter({hasText:'Live API · fixture-v1'}).waitFor();
     // Break-it panel: the stage that stopped the request is shown.
-    await page.getByText('Try to break it').click();
+    await page.locator('.dp-break summary').click();
     await page.getByRole('button', {name:'Prompt injection'}).click();
     await page.locator('[data-answer-mode=live][data-status=refused]').waitFor();
     assert.match(await page.locator('.dp-decision').textContent(), /Stopped by[\s\S]*Blocklist[\s\S]*no tool ran/);
@@ -477,8 +647,85 @@ if (process.argv.includes('--browser')) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Overflow at ${width}px`);
     }
+    // The break-it demo sends each request once, in order, and keeps the visitor's text as data.
+    demo = true;
+    const before = requests;
+    await page.goto(site.href + '#demos?demo=break&q=' + encodeURIComponent('<img src=x onerror=window.__xss=1>'));
+    await page.locator('.dp-demo-state').filter({hasText:/Recorded · \d{4}-/}).waitFor();
+    assert.equal(requests, before, 'Nothing runs on page load.');
+    await page.locator('[data-run]').press('Enter');
+    await page.locator('.dp-demo-state').filter({hasText:'8 of 8 prepared requests stopped'}).waitFor({timeout:25000});
+    assert.equal(requests - before, 10);
+    assert.equal(await page.locator('#dp-attacks tbody tr').count(), 9);
+    assert.match(await page.locator('#dp-miss').innerText(), /Answered/);
+    assert.equal(await page.evaluate(() => window.__xss), undefined);
+    demo = false;
+    // The MCP demo sends exactly two messages, and only after a click.
+    await page.goto(site.href + '#demos?demo=connect');
+    await page.locator('.dp-tools').waitFor();
+    assert.deepEqual(mcp, []);
+    await page.locator('[data-run]').click();
+    await page.locator('.dp-demo-state').filter({hasText:/Two requests answered in \d+ ms\.\s*Live/}).waitFor();
+    assert.deepEqual(mcp, ['tools/list', 'tools/call']);
+    // The model demo: saved answers, and the live form only where the health check says that the model is connected.
+    await page.goto(site.href + '#demos?demo=model');
+    await page.locator('.dp-pair').filter({hasText:'Passed the citation checks'}).waitFor();
+    await page.locator('[data-case=test-secret-injection]').click();
+    await page.locator('.dp-pair').filter({hasText:'The model declined'}).waitFor();
+    assert.equal(await page.locator('.dp-demo form').isVisible(), false);
+    modelReady = true;
+    await page.goto(site.href + '#demos?demo=search');
+    await page.goto(site.href + '#demos?demo=model');
+    await page.locator('#dp-model-query').fill('What does mean absolute error measure?');
+    assert.equal(generated.length, 0);
+    await page.locator('[data-run]').click();
+    await page.locator('.dp-demo-state').filter({hasText:/needed 1\.5 s and 1\.5 s\.\s*Live/}).waitFor();
+    assert.deepEqual(generated, ['plain', 'grounded']);
+    // The planner errors: both filters, a link to the view, and more rows on request.
+    await page.goto(site.href + '#demos?demo=planner&show=rules&family=queue');
+    await page.locator('#dp-shown').filter({hasText:'8 of 11 questions shown.'}).waitFor();
+    await page.locator('[data-more]').click();
+    await page.locator('#dp-shown').filter({hasText:'11 of 11'}).waitFor();
+    await page.locator('#dp-family').selectOption('');
+    await page.locator('[data-group=neither]').click();
+    await page.locator('#dp-shown').filter({hasText:'3 of 3'}).waitFor();
+    // The search inspector: four recorded study questions.
+    await page.goto(site.href + '#demos?demo=search');
+    await page.locator('.dp-guard').filter({hasText:'Accepted'}).waitFor();
+    await page.getByRole('button', {name:'Rightly rejected'}).click();
+    await page.locator('.dp-guard').filter({hasText:'Rejected'}).waitFor();
+    assert.equal(await page.locator('.dp-ranks tbody tr').count(), 10);
+    // A stopped question offers supported ones. Nothing is sent until the visitor picks one.
+    await page.goto(site.href + '#analyst');
+    await page.locator('#dp-service').filter({hasText:'Live API ready'}).waitFor();
+    await page.locator('#analyst-question').fill('Review 40.5 orders');
+    await page.getByRole('button', {name:'Ask live'}).click();
+    await page.locator('[data-suggest]').waitFor();
+    const stoppedAt = requests;
+    await page.locator('[data-suggest]').click();
+    await page.locator('[data-answer-mode=live][data-status=answered]').waitFor();
+    assert.equal(requests, stoppedAt + 1);
+    assert.equal(bodies.at(-1).question, 'Review 40 orders');
+    // The SQL demo: recorded results for prepared queries, a live run on request, and the query in the link only.
+    await page.goto(site.href + '#demos?demo=tables&sql=' + encodeURIComponent('SELECT 7 AS n FROM sample_v1'));
+    await page.locator('#dp-sql-result').filter({hasText:'no recorded result'}).waitFor();
+    await page.locator('.dp-hostile summary').click();
+    await page.getByRole('button', {name:'Delete a table'}).click();
+    assert.match(await page.locator('.dp-guard').innerText(), /Refused by the guard[\s\S]*Only read-only SELECT/);
+    await page.locator('#dp-sql').fill('SELECT 7 AS n FROM sample_v1');
+    await page.keyboard.press('Control+Enter');
+    await page.locator('.dp-demo-state').filter({hasText:/Accepted\. Rows: 1\.\s*Live/}).waitFor();
+    assert.deepEqual(bodies.at(-1), {sql:'SELECT 7 AS n FROM sample_v1'});
+    for (const width of [1440,390,320]) {
+      await page.setViewportSize({width,height:900});
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Demo overflow at ${width}px`);
+    }
     await page.goto(site.href + '#status');
     await page.locator('.dp-ops').filter({hasText:'This process'}).waitFor();
+    await page.locator('.dp-eval-slot').filter({hasText:'2026-12-21'}).waitFor();
+    await page.locator('.dp-deploy-slot').filter({hasText:'eeeeeee'}).waitFor();
+    await page.getByRole('button', {name:'Check all'}).click();
+    await page.locator('.dp-ledger [role=status]').filter({hasText:/^(\d+) of \1 checked numbers match/}).waitFor();
     await page.locator('.dp-history').filter({hasText:'probes answered'}).waitFor();
     assert.deepEqual(await page.evaluate(() => window.__csp), [], 'Content-Security-Policy violations');
     assert.deepEqual(errors, []);
@@ -509,8 +756,9 @@ if (process.argv.includes('--browser')) {
       await livePage.getByText('Tool trace and SQL', {exact:false}).click();
       await livePage.setViewportSize({width:390,height:844});
       await capture('analyst-mobile');
-      await livePage.getByRole('button',{name:'Try the simulator'}).click();
-      assert.equal(await livePage.locator('#dp-capacity').evaluate(el => el === document.activeElement), true);
+      await livePage.locator('[data-role=ml]').click();
+      await livePage.getByRole('button',{name:'Review 80 orders'}).first().click();
+      await livePage.locator('[data-policy=promise] strong:text-is("7 / 11")').waitFor();
       await livePage.getByRole('button',{name:'Review 20 orders'}).click();
       assert.equal(await livePage.locator('[data-policy=promise] strong').textContent(), '2 / 11');
       if (process.env.DATAPILOT_SCREENSHOTS) await livePage.locator('.dp-queue-panel').screenshot({
@@ -525,8 +773,8 @@ if (process.argv.includes('--browser')) {
       await livePage.locator('[data-answer-mode=live][data-status=refused]').waitFor();
       await livePage.locator('[data-route=evaluations]').click();
       await livePage.locator('.dp-checks').waitFor();
-      assert.match(await livePage.locator('.dp-evaluation').textContent(), /API report/);
-      assert.equal(await livePage.locator('.dp-highlights dt').count(), report.results.length);
+      assert.match(await livePage.locator('.dp-evaluation').first().textContent(), /API report/);
+      assert.equal(await livePage.locator('.dp-evaluation').first().locator('.dp-highlights dt').count(), report.results.length);
       await capture('evaluations-mobile');
       assert.deepEqual(errors, []);
       console.log('Real local API passed the answer, SQL trace, mobile queue, refusal and evaluation checks.');

@@ -85,6 +85,9 @@ def test_guarded_query_answers_from_marts(study):
         "SELECT * FROM read_csv('x.csv')",
         "SELECT 1; SELECT 2",
         "COPY orders_by_month_v1 TO 'out.csv'",
+        "SELECT 1",
+        "SELECT count(*) FROM queue_v1 WHERE (WITH queue_v1 AS (SELECT 1 AS x) SELECT count(*) FROM queue_v1) > 0",
+        "SELECT orders / 0 AS v FROM orders_by_month_v1",
     ],
 )
 def test_guarded_query_rejects_everything_else(study, sql):

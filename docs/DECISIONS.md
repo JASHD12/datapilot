@@ -2,6 +2,21 @@
 
 A dated log of decisions the owner took, newest first. Each entry says what was decided and why, and links the change that carried it out. Architecture decisions with longer reasoning live in [`adr/`](adr/). Open work that follows from these decisions is in [TASKS.md](TASKS.md).
 
+## 2026-12-21 · Live demos by role, and what returns from "Not now"
+
+The owner approved [HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md) and asked for it to be carried out. Its tasks are G0 to G15 in [TASKS.md](TASKS.md).
+
+| Topic | Decision |
+|---|---|
+| First screen | One clear result, then four role paths: AI, ML, data science, software. The question box and the simulator follow |
+| Live AI model | Both: a read-only MCP endpoint, and the Cloudflare Workers AI binding for the existing grounded-answer code (H9) |
+| Visitor SQL | Yes, after the SQL guard is an allow-list (G1). It gets an off switch and its own rate limit (G8), and an ADR that changes [ADR 0002](adr/0002-aggregate-marts-and-guarded-sql.md) |
+| Back from "Not now" | Frontend code cleanup (B9), capacity test (E3), API snippets and MCP (B10) |
+| Dependencies | `mcp` at run time; `eslint`, `prettier`, `typescript` and `@axe-core/playwright` for development. Any other is a proposal first |
+| Unchanged | Plain JavaScript without a framework, rules as the fast path, free hosting only, question text stored only with opt-in feedback, no IP addresses, and the rest of "Not now" and "Not to build" |
+
+**SQL guard.** While planning, the guard was found to accept a query that reads a table outside its allow-list, through a CTE of the same name. No visitor could reach it: the model route is off and no marts are present. G1 fixes it before any other task.
+
 ## 2026-12-18 · The agent does the owner steps it can reach
 
 On 2026-12-18 the owner told the agent to do whatever it can on their behalf. Through this environment's GitHub access the agent can start workflows and change issues. It cannot read or set Actions secrets, variables or environments, and it has no Cloudflare or Hugging Face access. So:

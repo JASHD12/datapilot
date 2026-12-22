@@ -299,7 +299,9 @@ main{padding:25px 20px 30px}
 .workbench .empty-state {padding:30px 18px;color:var(--muted);font-size:14px;line-height:1.6;text-align:center;text-wrap:pretty}
 .empty-state strong {display:block;color:var(--ink);font-size:16px;margin:12px 0 4px}
 .empty-state .empty-icon {height:46px;width:46px;border-radius:50%}
-.loading-state,.error-page {min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center}
+.loading-state {min-height:100vh}
+.error-page {min-height:60vh}
+.loading-state,.error-page {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center}
 .error-page h1,.error-page p {margin:0}
 .error-page h1 {color:var(--ink);font-family:var(--display)}
 .error-page code {font-family:var(--mono)}
@@ -645,3 +647,7 @@ main{padding:25px 20px 30px}
 @container workbench (max-width:300px) {
   .workbench .metric+.metric {border-top:1px solid var(--line);border-inline-start:0}
 }
+
+/* Links and controls outside running text are at least 24 px tall. */
+.topbar-project {min-height:24px}
+:root :is(.footer a,.case-metric a,.replay-banner a) {min-height:24px;display:inline-flex;align-items:center;gap:4px}

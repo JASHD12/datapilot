@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-21",
+  "sources": {
+    "golden_sha256": "5c7d34dbbe59314c85d2cd4ac73c2ad251f4dfab65c73d0c1c1de781b5bbc0c0",
+    "phrasings_sha256": "201d4c102c6959bd38a97bf3c4effa5116e3dfe011bfeb4520e7fe8c2602e495",
+    "encoder_revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
+  },
+  "protocol": "Declared before any test question was scored (2026-12-21):\n\n- Stopped answerable: golden questions of kind \"tool\" that rules-v1 refuses or asks to clarify. The tool\n  answer exists, so a suggestion can help. A blocklisted one counts as a miss, because it gets nothing.\n- Hit: one of the three suggestions uses a tool (and, for metrics, the metric) of the expected plan.\n- Stopped unsupported: questions of kind \"refuse\" that the rules stop outside the blocklist. A suggestion\n  there does no harm but adds noise, so it is counted as an offer.\n- Threshold: on dev only, the value with the largest (share of hits - share of offers). Equal values take\n  the larger threshold. One threshold for each method: E5 with the pinned model, BM25 without models.\n- Decision: a method is switched on when the single test score finds the right tool for more than half of\n  the stopped answerable test questions. Otherwise its threshold is null and the feature stays off.",
+  "labels": "AI-assisted draft of the golden set; labels pending owner review.",
+  "methods": {
+    "bm25": {
+      "tuned_threshold": 10.44031944194811,
+      "dev": {
+        "stopped_answerable": 11,
+        "hits": 3,
+        "stopped_unsupported": 4,
+        "offers": 0
+      },
+      "test": {
+        "stopped_answerable": 8,
+        "hits": 1,
+        "stopped_unsupported": 7,
+        "offers": 0
+      },
+      "on": false
+    },
+    "e5": {
+      "tuned_threshold": 0.8633253574371338,
+      "dev": {
+        "stopped_answerable": 11,
+        "hits": 10,
+        "stopped_unsupported": 4,
+        "offers": 1
+      },
+      "test": {
+        "stopped_answerable": 8,
+        "hits": 7,
+        "stopped_unsupported": 7,
+        "offers": 3
+      },
+      "on": true
+    }
+  }
+}

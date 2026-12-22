@@ -7,20 +7,23 @@ Open the [delivery analyst](https://datapilot-analyst.pages.dev/) to try the rev
 | Time | Show | Explain |
 |---|---|---|
 | 0–10 s | Choose “What happens if we review 40 orders?” | “We can check only 40 of these 400 historical orders. Which queue finds the most late deliveries?” |
-| 10–25 s | Set **Review capacity** to 40. | “Eleven arrived late. Shortest promise found six. The logistic model and highest freight each found one. Random selection would average 1.1.” |
+| 10–25 s | Scroll to **Review capacity**, set to 40. | “Eleven arrived late. Shortest promise found six. The logistic model and highest freight each found one. Random selection would average 1.1.” |
 | 25–40 s | Expand **Tool trace and SQL** and **Sources**. | “The service binds the capacity to a fixed query. The rankings use purchase-time inputs. We look up the outcomes afterward to count hits.” |
 | 40–50 s | Choose “What is the refund policy?” | “The study has no policy data. The analyst refuses this question and shows that no tools ran.” |
-| 50–60 s | Open **See evaluations**. | “All 401 capacities are checked against recorded ranks. Evidence search still missed or declined six of fourteen answerable test questions.” |
+| 50–60 s | Open **Evaluations**. | “All 401 capacities are checked against recorded ranks. Evidence search still missed or declined six of fourteen answerable test questions.” |
 
 Use **Ask live** for a running API or **Replay answer** for an exact saved example. The slider always runs in the browser. Changing it leaves the previous answer intact until the next question.
 
-## The two-minute tour (v0.7)
+## The two-minute tour
 
-Press **Start the 2-minute tour** on the overview page, or open the site with `?tour=1`. Five steps drive the real interface: the 40-order question, the tool trace and SQL, capacity 80, a prohibited request, then Evaluations and Status. Each step links to the source file it demonstrates.
+Press **Take the 2-minute tour** on the first screen, or open the site with `?tour=1`. Five steps drive the real interface: the 40-order question, the tool trace and SQL, capacity 80, a prohibited request, then Evaluations and Status. Each step links to the source file it demonstrates.
 
 Things a reviewer can try next:
 
-- **Break it.** The *Try to break it* panel sends curated attacks (prompt injection, SQL, personal data, policy). Each answer shows the stage that stopped it (`blocklist`, `rules`, `sql_guard`, …) and that no tool ran.
+- **Break it.** `#demos?demo=break` sends eight curated requests (prompt injection, SQL, personal data, policy, an unclear number) and your own. The table shows the stage that stopped each one and that no tool ran.
+- **Query the tables.** `#demos?demo=tables` runs one `SELECT` over the six study tables, or shows why the guard refused it.
+- **Inspect the search.** `#demos?demo=search` shows the rank and score of ten passages at each stage, and the threshold decision.
+- **Compare two rankings.** In the simulator, choose two lists to see the exact paired test and the range of a random list.
 - **Follow up.** After an answer, ask "and at 80?". The browser sends the previous plan, not the earlier question; the server keeps no session.
 - **Share.** *Copy link* produces `#analyst?q=…&k=…` that reopens the same question.
 - **Score an order.** The scorer card calls `/v1/predict/late-delivery` and shows the order's rank in the 400-order queue; a sample CSV goes through the batch endpoint.
@@ -64,7 +67,7 @@ Open [the analyst](http://127.0.0.1:7860/#analyst) and [the API schema](http://1
 
 9. **Is an LLM deciding which tools to run?** The active [planner](../src/datapilot/analyst/planner.py) is `rules-v1`. LangGraph connects proposal, validation, execution and composition. Even a well-formed alternate proposal is replaced if it disagrees with the rule plan. A learned planner must be evaluated separately.
 
-10. **Can a question supply SQL?** The [tools](../src/datapilot/analyst/tools.py) choose fixed statements. DuckDB receives bound parameters such as the review count. Each request gets a cursor, external access is disabled and the configuration is locked after initialization.
+10. **Can a question supply SQL?** No. Only the separate sandbox runs visitor SQL ([ADR 5](adr/0005-visitor-sql-over-published-tables.md)). For questions, the [tools](../src/datapilot/analyst/tools.py) choose fixed statements. DuckDB receives bound parameters such as the review count. Each request gets a cursor, external access is disabled and the configuration is locked after initialization.
 
 11. **What happens when intent is ambiguous?** A queue needs one integer from 0 to 400. “Review 40 or 80 orders” requests clarification. The unsupported refund example is refused. Both skip execution. A weak evidence match can also result in refusal after search.
 
@@ -80,9 +83,9 @@ Open [the analyst](http://127.0.0.1:7860/#analyst) and [the API schema](http://1
 
 16. **How do API and browser predictions stay consistent?** Both consume the same exported feature order, means, scales, coefficients and intercepts. [Parity tests](../tests/test_serving.py) independently recompute both outputs for all 400 sampled orders and check reordered input keys and CSV inference.
 
-17. **What limits concurrent work?** Two worker slots per process bound analyst execution. A busy service returns HTTP 503. A timeout returns 504 after 30 seconds. A running worker retains its slot until completion, even if the client leaves.
+17. **What limits concurrent work?** Two worker slots per process bound analyst execution. A busy service returns HTTP 503. A timeout returns 504 after 30 seconds. A running worker retains its slot until completion, even if the client leaves. Up to four more requests wait for at most five seconds, so the seventh simultaneous request gets the 503.
 
-18. **How fast was the API?** The [local HTTP run](benchmarks/analyst-http.json) repeated five prompts over 100 warm requests at each concurrency. At one and two concurrent requests, p95 was 235 and 399 ms respectively, with zero recorded errors. The host was an arm64 Mac with downloaded weights. Hosting latency remains unmeasured.
+18. **How fast was the API?** The [local HTTP run](benchmarks/analyst-http.json) repeated five prompts over 100 warm requests at each concurrency. At one and two concurrent requests, p95 was 235 and 399 ms respectively, with zero recorded errors. The host was an arm64 Mac with downloaded weights. The [hosted run](benchmarks/analyst-hosted.json) reached a p95 of 783 ms with one client, network included. Capacity under many clients is not measured yet; [`benchmark_capacity.py`](../scripts/benchmark_capacity.py) is ready for it.
 
 19. **What would a drift alert mean?** Population stability index compares feature distributions against task-specific training histograms. The Olist export has no training histograms, so local logging reports `reference_unavailable`. The public image disables prediction logging. Neither state establishes stable accuracy.
 

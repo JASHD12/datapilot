@@ -11,7 +11,8 @@ from urllib.request import Request, urlopen
 def check(manifest: dict, site: str, api: str, read) -> None:
     prefix = "frontend/" if manifest["target"] == "space" else ""
     files = manifest["files"]
-    for name in ("index.html", "app.js", "analyst.js", "styles.css", "analyst.css", "live.js", "tour.js", "status.js", "review-queue.js"):
+    code = sorted(name.removeprefix(prefix) for name in files if name.endswith((".js", ".css")))
+    for name in ["index.html", *(name for name in code if "/" not in name and not name.startswith("_"))]:
         digest = hashlib.sha256(read(f"{site}/{name}")).hexdigest()
         if digest != files[prefix + name]:
             raise ValueError(f"{name} differs from the staged frontend")

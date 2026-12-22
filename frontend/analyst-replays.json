@@ -80,13 +80,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-01",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 0.665
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -98,6 +91,25 @@
           ],
           "capacity": 40,
           "metric": null
+        },
+        "request_id": "replay-01",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 2.068,
+          "stages": {
+            "propose": 0.044,
+            "validate": 0.056,
+            "tool:simulate_review_queue": 0.797,
+            "execute": 0.803,
+            "compose": 0.011
+          }
         }
       }
     },
@@ -184,13 +196,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-02",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 0.668
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -202,6 +207,25 @@
           ],
           "capacity": null,
           "metric": null
+        },
+        "request_id": "replay-02",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 2.505,
+          "stages": {
+            "propose": 0.038,
+            "validate": 0.049,
+            "tool:compare_delivery_models": 1.035,
+            "execute": 1.041,
+            "compose": 0.011
+          }
         }
       }
     },
@@ -259,13 +283,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-03",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 0.52
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -277,6 +294,25 @@
           ],
           "capacity": null,
           "metric": "orders"
+        },
+        "request_id": "replay-03",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 2.023,
+          "stages": {
+            "propose": 0.043,
+            "validate": 0.058,
+            "tool:query_delivery_metrics": 0.529,
+            "execute": 0.532,
+            "compose": 0.011
+          }
         }
       }
     },
@@ -346,13 +382,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-04",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 0.402
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -364,6 +393,25 @@
           ],
           "capacity": null,
           "metric": null
+        },
+        "request_id": "replay-04",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 1.246,
+          "stages": {
+            "propose": 0.042,
+            "validate": 0.056,
+            "tool:get_model_card": 0.008,
+            "execute": 0.011,
+            "compose": 0.009
+          }
         }
       }
     },
@@ -377,19 +425,29 @@
         "citations": [],
         "tools": [],
         "repaired": false,
-        "request_id": "replay-05",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 0.319
-        },
         "decision": {
           "stage": "blocklist",
           "code": "policy_or_contract"
         },
         "route": "rules",
-        "plan": null
+        "plan": null,
+        "request_id": "replay-05",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 0.925,
+          "stages": {
+            "propose": 0.008,
+            "validate": 0.021,
+            "compose": 0.004
+          }
+        }
       }
     },
     {
@@ -446,13 +504,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-06",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 0.504
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -464,6 +515,25 @@
           ],
           "capacity": null,
           "metric": "orders"
+        },
+        "request_id": "replay-06",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 1.854,
+          "stages": {
+            "propose": 0.039,
+            "validate": 0.055,
+            "tool:query_delivery_metrics": 0.58,
+            "execute": 0.584,
+            "compose": 0.049
+          }
         }
       }
     },
@@ -521,13 +591,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-07",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 0.505
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -539,6 +602,25 @@
           ],
           "capacity": null,
           "metric": "orders"
+        },
+        "request_id": "replay-07",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 1.981,
+          "stages": {
+            "propose": 0.05,
+            "validate": 0.064,
+            "tool:query_delivery_metrics": 0.572,
+            "execute": 0.576,
+            "compose": 0.011
+          }
         }
       }
     },
@@ -579,19 +661,43 @@
             "sql": "",
             "parameters": [],
             "result": {
-              "score": 5.639139175415039,
+              "score": 5.573746204376221,
               "threshold": -2.528822958469391,
               "accepted": true
             }
           }
         ],
         "repaired": false,
+        "decision": {
+          "stage": "rules",
+          "code": "answered"
+        },
+        "route": "rules",
+        "plan": {
+          "intents": [
+            "search"
+          ],
+          "capacity": null,
+          "metric": null
+        },
         "request_id": "replay-08",
         "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
         "estimated_cost_eur": 0.0,
         "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
         "timings": {
-          "total_ms": 275.277
+          "total_ms": 582.81,
+          "stages": {
+            "propose": 0.37,
+            "validate": 0.08,
+            "tool:search_evidence": 580.556,
+            "execute": 580.579,
+            "compose": 0.03
+          }
         }
       }
     },
@@ -729,13 +835,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-09",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 2.146
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -748,6 +847,26 @@
           ],
           "capacity": null,
           "metric": null
+        },
+        "request_id": "replay-09",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 5.564,
+          "stages": {
+            "propose": 0.094,
+            "validate": 0.089,
+            "tool:compare_delivery_models": 2.43,
+            "tool:get_dataset_summary": 0.824,
+            "execute": 3.276,
+            "compose": 0.025
+          }
         }
       }
     },
@@ -812,13 +931,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-10",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 1.168
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -830,6 +942,25 @@
           ],
           "capacity": null,
           "metric": "reviews"
+        },
+        "request_id": "replay-10",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 3.678,
+          "stages": {
+            "propose": 0.09,
+            "validate": 0.099,
+            "tool:query_delivery_metrics": 1.31,
+            "execute": 1.323,
+            "compose": 0.019
+          }
         }
       }
     },
@@ -894,13 +1025,6 @@
           }
         ],
         "repaired": false,
-        "request_id": "replay-11",
-        "model_version": "rules-v1",
-        "estimated_cost_eur": 0.0,
-        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
-        "timings": {
-          "total_ms": 1.098
-        },
         "decision": {
           "stage": "rules",
           "code": "answered"
@@ -912,6 +1036,25 @@
           ],
           "capacity": null,
           "metric": "duration"
+        },
+        "request_id": "replay-11",
+        "model_version": "rules-v1",
+        "planner": {
+          "rules": "rules-v1",
+          "llm_mode": "off",
+          "prompt_version": "hybrid-planner-v1"
+        },
+        "estimated_cost_eur": 0.0,
+        "cost_scope": "No metered inference calls. Hosting and hardware excluded.",
+        "timings": {
+          "total_ms": 2.945,
+          "stages": {
+            "propose": 0.058,
+            "validate": 0.066,
+            "tool:query_delivery_metrics": 1.232,
+            "execute": 1.238,
+            "compose": 0.017
+          }
         }
       }
     }

@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from prometheus_client import Counter, Gauge
 from pydantic import BaseModel, ConfigDict, Field
 from slowapi import Limiter
+from starlette.middleware.gzip import GZipMiddleware
 
 from .. import __version__
 from ..serving.security import client_address
@@ -26,7 +27,10 @@ from .llm import LLMSettings
 from .observability import RecentRequests, TraceStore, counter_values, histogram_quantiles, trace_record
 from .planner import RULES_VERSION, Plan
 from .prompts import PROMPT_VERSION, prompt_digest
+from .responses import Answer, Evaluation, FeedbackOut, Message, Trace
 from .router import HybridRouter
+from .sandbox import MAX_CHARS, TABLES, SqlSandbox
+from .suggestions import Suggester, may_suggest
 from .tools import Study
 
 EXAMPLES = [
@@ -62,6 +66,16 @@ class Question(BaseModel):
     context: Context | None = None
 
 
+class Evidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    question: str = Field(min_length=2, max_length=512, examples=["Which license does the data use?"])
+
+
+class Sql(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    sql: str = Field(min_length=1, max_length=MAX_CHARS, examples=["SELECT late, count(*) AS orders FROM sample_v1 GROUP BY late"])
+
+
 def frontend_dir() -> Path:
     return Path(os.getenv("DATAPILOT_ROOT", Path(__file__).resolve().parents[3])) / "frontend"
 
@@ -91,6 +105,9 @@ class Analyst:
             self.model_version = planner.version
         else:
             self.engine = Engine(self.study, router=self.router)
+        report = json.loads((frontend / "analyst-suggestions.json").read_text())
+        thresholds = {name: row["tuned_threshold"] if row["on"] else None for name, row in report["methods"].items()}
+        self.suggester = Suggester(self.study.index.encoder, thresholds)
         self.slots = threading.BoundedSemaphore(2)
         self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="analyst")
         self.ready = True
@@ -126,6 +143,11 @@ class Analyst:
         previous = body.context.previous_plan if body.context else None
         result = self.engine.run(body.question, body.language, started + self.timeout, previous, visitor)
         stages = result.pop("stage_ms", {})
+        if may_suggest(result):
+            began = time.monotonic()
+            if close := self.suggester.suggest(body.question):
+                result["suggestions"] = close
+            stages["suggest"] = round((time.monotonic() - began) * 1000, 3)
         return {
             **result,
             "request_id": request_id,
@@ -137,6 +159,11 @@ class Analyst:
             else "Free-tier provider quota. Hosting and hardware excluded.",
             "timings": {"total_ms": round((time.monotonic() - started) * 1000, 3), "stages": stages},
         }
+
+    def explain(self, body: Evidence) -> dict:
+        started = time.monotonic()
+        result = self.study.index.explain(body.question, self.study.method, self.study.threshold)
+        return {**result, "ms": round((time.monotonic() - started) * 1000, 3)}
 
     async def admit(self) -> tuple[bool, float]:
         """Take a slot, waiting up to ``queue_wait`` seconds if at most ``queue_size`` others wait."""
@@ -188,21 +215,25 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
 
     @app.get("/v1/analyst/version", tags=["analyst"])
     def version() -> dict:
-        return analyst.version()
+        return {**analyst.version(), "sql_sandbox": settings.sql_sandbox, "mcp": settings.mcp}
+
+    install_sandbox(app, settings, limiter)
 
     @app.get("/v1/analyst/schema", tags=["analyst"])
     def schema() -> dict:
         """Aggregate tables that guarded SQL may read, with definitions and build provenance."""
         return analyst.study.marts.schema_card()
 
-    @app.get("/v1/evaluations/latest", tags=["analyst"])
+    @app.get("/v1/evaluations/latest", tags=["analyst"], response_model=Evaluation)
     def evaluation() -> JSONResponse:
         report = frontend / "analyst-evaluation.json"
         if not report.is_file():
             return JSONResponse({"detail": "No evaluation published."}, status_code=503)
         return JSONResponse(json.loads(report.read_text()))
 
-    @app.get("/v1/traces/{trace_id}", tags=["operations"])
+    @app.get(
+        "/v1/traces/{trace_id}", tags=["operations"], response_model=Trace, responses={404: {"model": Message}}
+    )
     def trace(trace_id: str) -> JSONResponse:
         record = traces.get(trace_id) if len(trace_id) == 32 and trace_id.isalnum() else None
         if record is None:
@@ -213,7 +244,7 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
     def feedback_notice() -> dict:
         return store.describe()
 
-    @app.post("/v1/feedback", tags=["analyst"])
+    @app.post("/v1/feedback", tags=["analyst"], response_model=FeedbackOut, responses={404: {"model": Message}})
     @limiter.limit(settings.analyst_rate_limit)
     def feedback(request: Request, body: FeedbackIn) -> JSONResponse:
         meta = recent.claim(body.request_id)
@@ -243,7 +274,34 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
             "scope": "This process since it started. Counters reset on restart; history lives on the status branch.",
         }
 
-    @app.post("/v1/analyst/ask", tags=["analyst"])
+    @app.post("/v1/analyst/evidence", tags=["analyst"])
+    @limiter.limit(settings.analyst_rate_limit)
+    async def evidence(request: Request, body: Evidence) -> JSONResponse:
+        """Scores and ranks of the ten closest passages at each search stage, and the threshold decision."""
+        admitted, _ = await analyst.admit() if analyst.ready else (False, 0.0)
+        if not admitted:
+            return JSONResponse({"detail": "The service is busy."}, status_code=503, headers={"Retry-After": "5"})
+        try:
+            future = analyst.pool.submit(analyst.explain, body)
+        except RuntimeError:
+            analyst.slots.release()
+            return JSONResponse({"detail": "The service is stopping."}, status_code=503)
+        future.add_done_callback(lambda _: analyst.slots.release())
+        try:
+            return JSONResponse(await asyncio.wait_for(asyncio.wrap_future(future), timeout=analyst.timeout))
+        except Exception:
+            return JSONResponse({"detail": "The search failed."}, status_code=503, headers={"Retry-After": "5"})
+
+    @app.post(
+        "/v1/analyst/ask",
+        tags=["analyst"],
+        response_model=Answer,
+        responses={
+            429: {"model": Message, "description": "Too many requests from this visitor"},
+            503: {"model": Answer, "description": "No free slot. Retry after the time in Retry-After"},
+            504: {"model": Answer, "description": "The question took longer than 30 seconds"},
+        },
+    )
     @limiter.limit(settings.analyst_rate_limit)
     async def ask(request: Request, body: Question) -> JSONResponse:
         request_id = request.state.request_id
@@ -306,12 +364,54 @@ def install_analyst(app: FastAPI, settings: ServingSettings, limiter: Limiter) -
         return JSONResponse(result)
 
 
+def install_sandbox(app: FastAPI, settings: ServingSettings, limiter: Limiter) -> None:
+    """Add POST /v1/analyst/sql. Without the switch the route answers 404 and is not documented."""
+    sandbox = SqlSandbox(app.state.analyst.study.frames(TABLES)) if settings.sql_sandbox else None
+    app.state.sandbox = sandbox
+    outcomes = Counter(
+        "datapilot_sql_sandbox",
+        "Visitor SQL by outcome. Counts only, never text.",
+        ["outcome"],
+        registry=app.state.serving.metrics.registry,
+    )
+
+    @app.post("/v1/analyst/sql", tags=["analyst"], include_in_schema=settings.sql_sandbox)
+    @limiter.limit(settings.sql_rate_limit)
+    async def sql(request: Request, body: Sql) -> JSONResponse:
+        """Run one SELECT over the six published study tables. Allowed: 3 table references, 200 rows, 1 second."""
+        if sandbox is None:
+            return JSONResponse({"detail": "The SQL sandbox is off."}, status_code=404)
+
+        def unavailable(reason: str) -> JSONResponse:
+            outcomes.labels(reason).inc()
+            detail = "Another query is running. Try again in a moment."
+            return JSONResponse({"detail": detail}, status_code=503, headers={"Retry-After": "2"})
+
+        if not await sandbox.admit():
+            return unavailable("busy")
+        try:
+            future = sandbox.pool.submit(sandbox.run, body.sql)
+        except RuntimeError:
+            sandbox.slot.release()
+            return unavailable("offline")
+        # The worker owns the slot until it ends, even after a disconnect.
+        future.add_done_callback(lambda _: sandbox.slot.release())
+        try:
+            result = await asyncio.wait_for(asyncio.wrap_future(future), timeout=10)
+        except Exception:
+            return unavailable("error")
+        outcomes.labels(result["status"]).inc()
+        return JSONResponse(result)
+
+
 def create_public_app() -> FastAPI:
     from ..serving.app import install_serving
+    from .mcp_server import install_mcp, mcp_lifespan
 
     app = FastAPI(
         title="DataPilot operations analyst",
         version=__version__,
+        lifespan=mcp_lifespan,
         description="""[Open the delivery simulator](/#analyst) · [Explore evaluations](/#evaluations) · [Service status](/#status)
 
 ### Try a review decision
@@ -327,6 +427,10 @@ Try **What is the refund policy?** to see a refusal outside the historical datas
 Use public examples only and keep personal information out of questions.
 """,
     )
-    install_serving(app)
+    settings = install_serving(app).settings
+    if settings.mcp:
+        install_mcp(app, settings)
+    # Outermost. Starlette leaves fonts, images and event streams as they are.
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
     app.mount("/", StaticFiles(directory=frontend_dir(), html=True), name="frontend")
     return app

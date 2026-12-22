@@ -6,19 +6,32 @@ In a historical Olist sample of 400 orders, checking the shortest delivery promi
 
 [**Try the delivery analyst →**](https://datapilot-analyst.pages.dev/#analyst) · [Guided tour](https://datapilot-analyst.pages.dev/?tour=1) · [Evaluations](https://datapilot-analyst.pages.dev/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
 
-[![DataPilot compares the four review queues at a capacity of 40 orders](docs/images/analyst-desktop.png)](https://datapilot-analyst.pages.dev/)
+[![DataPilot shows the result, its limit and four paths by field; the ML card is open](docs/images/analyst-desktop.png)](https://datapilot-analyst.pages.dev/)
 
 [Mobile view](docs/images/queue-mobile.png) · [Recorded answers](frontend/analyst-replays.json) · [One-minute walkthrough](docs/WALKTHROUGH.md#the-60-second-demo)
 
-The Cloudflare Pages demo opens with the review simulator and recorded examples. Live questions go to the Hugging Face API. If it is warming up, choose a saved example and check the **Saved replay** or **Live response** label above the answer. [Open the Hugging Face app](https://jash700-datapilot-api.hf.space/) · [API status](https://datapilot-analyst.pages.dev/#status)
+The Cloudflare Pages demo opens with the result, four role paths and recorded examples. Live questions go to the Hugging Face API. If it is warming up, choose a saved example and check the **Saved replay** or **Live response** label above the answer. [Open the Hugging Face app](https://jash700-datapilot-api.hf.space/) · [API status](https://datapilot-analyst.pages.dev/#status)
 
-## New in 0.7
+## New in 0.10
 
-- **A guided start.** A [two-minute tour](https://jash700-datapilot-api.hf.space/?tour=1) drives the real interface in five steps and links each one to its source file. Answers can be shared as links.
-- **Refusals that explain themselves.** Every response names the stage that decided it. The break-it panel sends eight known attacks and shows that no tool ran.
-- **Follow-ups and scoring.** Ask “and at 80?” after an answer; the browser sends the previous typed plan, not the earlier text. Score one order or a 50-row CSV with the exported model.
-- **A hybrid planner behind a gate.** Questions the rules cannot plan may go to a hosted model as one JSON action. It stays off until a recorded candidate passes a gate declared before scoring.
-- **Operated in public.** Probes every 15 minutes feed the [status page](https://jash700-datapilot-api.hf.space/#status). Deploys go to staging first, run smoke tests and roll back on failure. A nightly paced evaluation runs against the live API.
+- **Call it from your code.** Each answer offers the same request as curl, Python and JavaScript, and the [API docs](https://jash700-datapilot-api.hf.space/docs) describe every field of the response.
+- **Connect an AI client.** [`/mcp`](docs/adr/0006-read-only-mcp-endpoint.md) offers eight read-only tools over the Model Context Protocol, with the same limits as the API. [See one real exchange](https://datapilot-analyst.pages.dev/#demos?demo=connect).
+- **[Read the planners' errors](https://datapilot-analyst.pages.dev/#demos?demo=planner).** All 300 test questions with the expected plan and what the rules and the fine-tuned model chose. Only the rules were right on 112, only the fine-tuned model on 27.
+- **[A model with and without evidence](https://datapilot-analyst.pages.dev/#demos?demo=model).** Saved answers of one language model, with the automatic citation checks. No person has reviewed them.
+
+## Live demos
+
+The site has a page of [live demos](https://datapilot-analyst.pages.dev/#demos). Nothing runs until you press a button, and each demo links its code, its test and its report.
+
+- **[Try to break it](https://datapilot-analyst.pages.dev/#demos?demo=break).** Send eight hostile or unclear requests and your own. The table shows which stage stopped each one and that no tool ran, next to one request that wrongly gets an answer.
+- **[Query the tables](https://datapilot-analyst.pages.dev/#demos?demo=tables).** Write one `SELECT` over the six study tables. [`sql_guard`](src/datapilot/agent/sql_guard.py) accepts or refuses it and gives the reason ([design](docs/adr/0005-visitor-sql-over-published-tables.md)).
+- **[Inspect the search](https://datapilot-analyst.pages.dev/#demos?demo=search).** Follow ten passages through keyword, embedding, fused and reranked order, up to the threshold decision. A miss and a wrong acceptance are among the examples.
+- **Uncertainty in the simulator.** All three rankings appear next to the exact 95 % range of a random list, with an exact paired test between two of them.
+- **Closest supported questions.** When the rules stop a question, the API can offer up to three it supports. In one declared test the right tool was among them for 7 of 8 stopped questions ([protocol](docs/PLANNER_MODEL.md#closest-supported-questions-after-a-stop-2026-12-21)).
+
+The [status page](https://datapilot-analyst.pages.dev/#status) recomputes published numbers in your browser and shows the nightly evaluation, the last API deploys and the probe history. Probes are scheduled every 15 minutes, but GitHub runs far fewer (6 of 96 in the 24 hours before 2026-12-21 19:32 UTC). Deploys run smoke tests and roll back on failure; the staging step is built but [skipped until a staging Space exists](docs/TASKS.md#owner-items).
+
+Earlier releases are in the [changelog](CHANGELOG.md).
 
 ## Try it in a minute
 
@@ -53,7 +66,7 @@ The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) 
 | [Hybrid planner golden set](training/reports/hybrid-planner.json) | On 167 new questions, the unchanged rules answered 56.7% correctly on the dev split (67) and 54.0% on test (100). Refusal recall was 95.8% and 80.6%. One test question that should be refused ran a tool, a known gap in the recorded rules baseline. No hosted model has been recorded, so the model stage stays off. Labels are AI-assisted and pending review. |
 | [Hosted API](docs/benchmarks/analyst-hosted.json) | Five prompts repeated across 200 paced, warm HTTPS requests produced zero recorded errors. End-to-end p95 was 783 ms with one client and 755 ms with two. |
 
-[Automated checks](frontend/analyst-evaluation.json) cover every capacity from 0 to 400, historical metrics, refusals and requests for clarification. The retrieval and golden-set labels are AI-assisted. After a restart the Space answered again in a median of 11.2 s (maximum 17.2 s; 3 trials on 2026-12-18, [report](docs/benchmarks/analyst-wake.json)); waking from sleep after inactivity was not measured. Human-rated answer quality, the hybrid planner with a hosted model and sustained traffic capacity remain unmeasured.
+[Automated checks](frontend/analyst-evaluation.json) cover every capacity from 0 to 400, historical metrics, refusals and requests for clarification. The retrieval and golden-set labels are AI-assisted. After a restart the Space answered again in a median of 11.2 s (maximum 17.2 s; 3 trials on 2026-12-18, [report](docs/benchmarks/analyst-wake.json)); waking from sleep after inactivity was not measured. Human-rated answer quality, the hybrid planner with a hosted model and sustained traffic capacity remain unmeasured; the [capacity test](scripts/benchmark_capacity.py) is built but has no recorded run.
 
 ## Run locally
 

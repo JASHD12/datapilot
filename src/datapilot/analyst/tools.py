@@ -6,6 +6,7 @@ import hashlib
 import json
 import threading
 import time
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -163,11 +164,15 @@ class Study:
             columns = [c[0] for c in result.description]
             return [dict(zip(columns, row, strict=True)) for row in result.fetchall()]
 
+    def frames(self, names: Iterable[str]) -> dict[str, pd.DataFrame]:
+        with self.db.cursor() as con:
+            return {name: con.execute(f"SELECT * FROM {name}").df() for name in names}
+
     def guarded_query(self, sql: str, timeout: float = 2.0, max_rows: int = 200) -> dict:
         """Run model-written SQL only after static validation, on mart tables only."""
         if not self.marts.available:
             raise SqlRejected("No verified aggregate tables are available.")
-        guarded = guard_sql(sql, self.marts.names, max_rows)
+        guarded = guard_sql(sql, self.marts.names, max_rows, max_tables=3, require_table=True)
         started = time.perf_counter()
         with self.db.cursor() as con:
             timer = threading.Timer(timeout, con.interrupt)
@@ -182,7 +187,10 @@ class Study:
                 raise SqlRejected("Query failed: " + str(exc).splitlines()[0][:200]) from exc
             finally:
                 timer.cancel()
-        rows = json.loads(json.dumps(rows, default=str, allow_nan=False))
+        try:
+            rows = json.loads(json.dumps(rows, default=str, allow_nan=False))
+        except ValueError as exc:  # for example 1/0, which DuckDB returns as infinity
+            raise SqlRejected("The result contains a value that is not a finite number.") from exc
         elapsed = round((time.perf_counter() - started) * 1000, 3)
         chart = chart_spec(columns, rows)
         citations = [

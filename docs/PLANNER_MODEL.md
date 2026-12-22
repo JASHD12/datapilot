@@ -41,6 +41,7 @@ Using the ordinary DataPilot environment from the repository root, run these che
 ```
 
 - [Training and export record](../training/reports/run.json) includes the data hashes, training loss at each optimizer step, model revision, dependency versions, adapter hash and hashes of each GGUF.
+- The page "Planner errors" under Live demos shows all 300 test questions with the expected plan and both outputs: both planners right 158, only the rules 112, only the fine-tuned model 27, neither 3. `scripts/build_planner_errors.py --check` rebuilds it from the committed predictions.
 - [Development](../training/reports/dev.json) and [test](../training/reports/test.json) reports contain action accuracy, tool micro-F1, argument accuracy, refusal and clarification recall, counts, family breakdowns, paired intervals and errors.
 - [Development outputs](../training/reports/dev-predictions.jsonl) and [test outputs](../training/reports/test-predictions.jsonl) store each unedited model output and elapsed batch time in deterministic row order. For the Transformers versions the time is shared by all rows of the batch. It is not a request latency. The verifier regenerates the questions, checks hashes, replays the guard with inert tools and recomputes results. `data` emits readable questions and labels at `artifacts/planner/data/`.
 
@@ -193,6 +194,20 @@ Read these with care:
 - **At c = 10 `rules-v1` scores below "always stop"** on both splits: one wrong answer costs as much as ten correct ones. Never stopping costs far more.
 - **What the size can show.** With 100 test questions, a true difference in correct answers below 9.0 points (planners that disagree on 10 % of the questions) to 18.5 points (40 %) is not distinguishable by the exact McNemar test at 80 % power. With 67 dev questions it is 15.5 points at 20 % disagreement and 22.5 at 40 %; at 10 % disagreement no difference that such a disagreement allows is found with 80 % power.
 - No second planner is recorded, so no comparison is reported.
+
+### Closest supported questions after a stop (2026-12-21)
+
+When `rules-v1` stops a question outside the blocklist, the API can offer up to three supported questions. They come
+from 62 phrasings written from the tool definitions, matched with the E5 encoder or with BM25. The protocol is in
+`scripts/evaluate_suggestions.py` and was committed before the test split was scored; each method was scored on it once.
+
+| Method | Dev: right tool offered | Test: right tool offered | Test: offers on unsupported questions | State |
+|---|---|---|---|---|
+| E5, threshold 0.863 | 10 of 11 | 7 of 8 | 3 of 7 | On |
+| BM25, threshold 10.4 | 3 of 11 | 1 of 8 | 0 of 7 | Off |
+
+Eight test questions are few: a Wilson 95 % interval for 7 of 8 runs from 0.53 to 0.98. The labels are an AI-assisted
+draft that the owner has not reviewed. The report is `frontend/analyst-suggestions.json`.
 
 ### Record and promote (owner)
 

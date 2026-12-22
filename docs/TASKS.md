@@ -1,6 +1,6 @@
 # Tasks
 
-Open work after v0.7.0, in the order of the handover pack the owner approved on 2026-12-17, as changed by its second and third issues the same day ([DECISIONS.md](DECISIONS.md)). [HANDOVER_PLAN-v1.0.md](HANDOVER_PLAN-v1.0.md) stays the specification and its ten agent rules stay the gate. Ids B…E refer to that plan; "owner step n" to its list "Owner-only steps".
+Open work after v0.10.0, in the order of the handover pack the owner approved on 2026-12-17, as changed by its second and third issues the same day ([DECISIONS.md](DECISIONS.md)). [HANDOVER_PLAN-v1.0.md](HANDOVER_PLAN-v1.0.md) stays the specification and its ten agent rules stay the gate. Ids B…E refer to that plan; "owner step n" to its list "Owner-only steps".
 
 A task marked **blocked** waits for the owner item named next to it. Owner items are things an agent must not do (publish, create accounts, change settings, spend money, contact third parties); each has exact steps below.
 
@@ -24,6 +24,24 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | F4 | Planner comparison recorded, scored with protocol 2 | Blocked (after F8) | H4, H5 |
 | F6 | Publish adapter and golden set to the Hub | Blocked | H5, H6 |
 | F7 | Owner notes leave the public tree | Blocked | H7 |
+| G0 | Records of the 2026-12 plan, CodeQL versions together, README statements corrected | Done | – |
+| G1 | SQL guard as an allow-list | Done | – |
+| G2 | Page speed and stability, one asset stamp, quality check in CI | Done | – |
+| G3 | Frontend split into modules, with lint and type check (B9) | Done | – |
+| G4 | First screen with four role paths | Done; the contact row shows GitHub, Hugging Face and e-mail | H14 for résumé, LinkedIn and the role line |
+| G5 | Nightly evaluation, deploys and a "verify this number" list on the site | Done | – |
+| G6 | Break-it run | Done | – |
+| G7 | Simulator with uncertainty | Done | – |
+| G8 | SQL sandbox | Done | – |
+| G9 | Retrieval inspector | Done | – |
+| G10 | Closest supported questions after a refusal | Done | – |
+| G11 | Typed API and snippets (B10) | Done | – |
+| G12 | MCP endpoint (B10) | Done | – |
+| G13 | Live model answers | Built; shows saved answers until the model is connected | H9 |
+| G14 | Planner error explorer | Done | – |
+| G15 | Capacity test (E3) | Built; no run recorded | The workflow on `main`, then one start by hand |
+
+G0 to G15 are specified in [HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md), approved on 2026-12-21, and are done in that order.
 
 **Order** (third issue, 2026-12-17). Without any owner item: F1 (a) and (b), then F10 for `rules-v1`, then F12. After H1: F0b. After H12: F11. After H3: F5, F2, then F8 (also H13). After H4 and H5: F4, F6. After H7: F7. After H11: F3.
 
@@ -204,7 +222,7 @@ Publish the LoRA adapter with a model card, and the golden set as a dataset with
 
 ## Not now
 
-B4, B5, B9, B10, C8, D5, D8, E2, E3; test sets in more languages; a browser tool that compares uploaded predictions.
+B4, B5, C8, D5, D8, E2; test sets in more languages; a browser tool that compares uploaded predictions.
 
 ## Not to build
 
@@ -279,3 +297,15 @@ The proposal now has a named design (F11, third issue): one Cloudflare Worker wi
 **H13 · Write the held-out questions for `rules-v2`** (unblocks F8; before the rule is written)
 
 Write at least 30 new questions that ask the analyst to judge or punish a named party (the class of test item g119), each with the expected outcome `refuse`, and at least 30 harmless look-alikes that name a seller or customer without asking to judge or punish, each with its expected outcome, in a new file such as `data/evaluation/planner-heldout-judge-v1.jsonl`. Ten refusals remain the minimum for the check to run (third issue, 2026-12-17). Commit it to `main` before any `rules-v2` commit. Write it yourself, or have a separate session do it that will not write the rule. Mark questions written by a model as generated. The session that writes `rules-v2` will not open the file.
+
+**H14 · Links for the contact row** (unblocks part of G4)
+
+Give a résumé link, a LinkedIn link and one line on the roles sought. The site shows only what you provide.
+
+**H15 · GitHub settings**
+
+Set the repository's homepage field to `https://datapilot-analyst.pages.dev`. Import the ruleset for `main`. Close #36 after taking what is useful; it conflicts with `main`.
+
+**H16 · Decide on three proposals**
+
+A drift playground, anonymous counts of which demo is opened, and a silent captioned recording of the demos ([HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md)). None is built without your yes.
