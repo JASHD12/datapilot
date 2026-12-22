@@ -19,6 +19,7 @@ SNAPSHOT, SAMPLE = "olist-snapshot.json", "olist-training-sample.json"
 RETRIEVAL, HYBRID, REVIEWS = "analyst-retrieval.json", "analyst-hybrid.json", "review-study.json"
 CHECKS, WAKE = "analyst-evaluation.json", "analyst-wake.json"
 HOSTED = "docs/benchmarks/analyst-hosted.json"
+CAPACITY = "docs/benchmarks/analyst-capacity.json"
 PERCENT = {"percent": True}
 TEST_RULES = {"planner": "rules", "split": "test"}
 DEV_RULES = {"planner": "rules", "split": "dev"}
@@ -228,6 +229,28 @@ NUMBERS: list[tuple[str, str, dict, dict, str, dict[str, list[str]]]] = [
         {},
         "2026-12-15",
         {"README.md": ["p95 was {} ms with one client"], "frontend/roles.js": ["'{} ms'"]},
+    ),
+    *(
+        (
+            f"capacity-{clients}",
+            f"Answers per second with {clients} client(s), container with 2 CPUs on a GitHub runner",
+            path(CAPACITY, "steps", {"clients": clients}, "answers_per_second"),
+            {"digits": 2},
+            "2026-12-22",
+            {"README.md": [readme], "frontend/roles.js": [page]},
+        )
+        for clients, readme, page in (
+            (1, "{} answers a second to one client", "{} answers a second to one client"),
+            (16, "and {} to sixteen", "and {} to sixteen"),
+        )
+    ),
+    (
+        "capacity-busy",
+        "Requests turned away with a 503 at 16 clients, same test",
+        path(CAPACITY, "steps", {"clients": 16}, "busy_share"),
+        {"digits": 1, **PERCENT},
+        "2026-12-22",
+        {"README.md": ["At sixteen, {} of requests"]},
     ),
     (
         "wake-median",

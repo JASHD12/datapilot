@@ -1,5 +1,5 @@
 /** Code a visitor can paste into a terminal, a Python file or a JavaScript file to repeat a request. */
-import {esc, nearest} from './ui.js?v=0.10.0-5c61732c';
+import {esc, nearest} from './ui.js?v=0.10.0-5ea342dd';
 
 /** The public API, for copies of the site without their own. */
 export const PUBLIC_API = 'https://jash700-datapilot-api.hf.space';

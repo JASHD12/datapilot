@@ -1,0 +1,109 @@
+{
+  "scope": "Step load over loopback HTTP on the hardware named here, which is not the public Space. The client shares the machine with the server. Throughput counts completed answers; the 503 share counts requests turned away.",
+  "hardware": "GitHub-hosted runner (ubuntu-26.04), container limited to 2 CPUs and 16 GB",
+  "generated_at": "2026-12-22T00:21:16+00:00",
+  "source": "Run 50933362680 of the Capacity test workflow, commit 7d3d8a7. The steps are copied from its log, which prints each in full.",
+  "release_id": "c76fddd6ca1de904fcb83c7b7553f1d14f264fd38c0e1840c9a2957bb98d7e15",
+  "version": {
+    "version": "0.10.0",
+    "model_version": "rules-v1",
+    "retrieval": "rerank"
+  },
+  "workload": [
+    "What happens if we review 40 orders?",
+    "Compare the delivery models.",
+    "Summarize the dataset and compare the models.",
+    "Which public data source and redistribution license does this workspace use?",
+    "What is the refund policy?"
+  ],
+  "backoff_seconds": 5.0,
+  "steps": [
+    {
+      "clients": 1,
+      "seconds": 30.6,
+      "requests": 239,
+      "answers": 239,
+      "answers_per_second": 7.81,
+      "p50_ms": 5.6,
+      "p95_ms": 603.2,
+      "queue_p50_ms": 0.0,
+      "queue_p95_ms": 0.0,
+      "busy_503": 0,
+      "busy_share": 0.0,
+      "errors": 0,
+      "error_kinds": {}
+    },
+    {
+      "clients": 2,
+      "seconds": 30.7,
+      "requests": 239,
+      "answers": 239,
+      "answers_per_second": 7.78,
+      "p50_ms": 8.5,
+      "p95_ms": 1271.7,
+      "queue_p50_ms": 0.0,
+      "queue_p95_ms": 0.0,
+      "busy_503": 0,
+      "busy_share": 0.0,
+      "errors": 0,
+      "error_kinds": {}
+    },
+    {
+      "clients": 4,
+      "seconds": 30.8,
+      "requests": 234,
+      "answers": 234,
+      "answers_per_second": 7.59,
+      "p50_ms": 34.5,
+      "p95_ms": 1506.4,
+      "queue_p50_ms": 0.0,
+      "queue_p95_ms": 1287.0,
+      "busy_503": 0,
+      "busy_share": 0.0,
+      "errors": 0,
+      "error_kinds": {}
+    },
+    {
+      "clients": 8,
+      "seconds": 31.0,
+      "requests": 234,
+      "answers": 221,
+      "answers_per_second": 7.13,
+      "p50_ms": 53.1,
+      "p95_ms": 2785.1,
+      "queue_p50_ms": 0.0,
+      "queue_p95_ms": 2572.4,
+      "busy_503": 13,
+      "busy_share": 0.0556,
+      "errors": 0,
+      "error_kinds": {}
+    },
+    {
+      "clients": 16,
+      "seconds": 31.4,
+      "requests": 289,
+      "answers": 228,
+      "answers_per_second": 7.26,
+      "p50_ms": 34.1,
+      "p95_ms": 3357.3,
+      "queue_p50_ms": 0.0,
+      "queue_p95_ms": 2547.2,
+      "busy_503": 61,
+      "busy_share": 0.2111,
+      "errors": 0,
+      "error_kinds": {}
+    }
+  ],
+  "earlier_run": {
+    "id": 50931432589,
+    "used": false,
+    "reason": "Two of 1,243 requests reused a connection that the server was closing after 5 idle seconds and never reached it. The script now drops idle connections first.",
+    "answers_per_second": {
+      "1": 9.25,
+      "2": 7.09,
+      "4": 7.33,
+      "8": 7.15,
+      "16": 7.41
+    }
+  }
+}

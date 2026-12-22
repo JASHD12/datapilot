@@ -4,6 +4,12 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- First recorded capacity test (`docs/benchmarks/analyst-capacity.json`): on a GitHub runner limited to 2 CPUs the container gives about 7 to 8 answers a second from 1 to 16 clients. This replaces the estimate of 10 to 20 in `docs/SYSTEM_DESIGN.md`, which was too high. Three of its numbers are on the status page's list.
+
+### Fixed
+- The capacity test drops idle connections before the server closes them. Two requests of the first run failed that way without reaching the API. The report names each kind of error.
+
 ## [0.10.0] · Access for your own tools
 
 ### Added

@@ -1,11 +1,11 @@
 /** Send eight hostile or unclear requests, and the visitor's own, and show where each one stops. */
-import {decisionNames} from './analyst-answer.js?v=0.10.0-5c61732c';
-import {ATTACKS, KNOWN_MISS} from './analyst-examples.js?v=0.10.0-5c61732c';
-import {copyLink, number} from './analyst-ui.js?v=0.10.0-5c61732c';
-import {outcome, readJSON, validAnswer} from './api-client.js?v=0.10.0-5c61732c';
-import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.10.0-5c61732c';
-import {shareLink} from './live.js?v=0.10.0-5c61732c';
-import {$, esc} from './ui.js?v=0.10.0-5c61732c';
+import {decisionNames} from './analyst-answer.js?v=0.10.0-5ea342dd';
+import {ATTACKS, KNOWN_MISS} from './analyst-examples.js?v=0.10.0-5ea342dd';
+import {copyLink, number} from './analyst-ui.js?v=0.10.0-5ea342dd';
+import {outcome, readJSON, validAnswer} from './api-client.js?v=0.10.0-5ea342dd';
+import {proofLinks, reachApi, setSource} from './demo-parts.js?v=0.10.0-5ea342dd';
+import {shareLink} from './live.js?v=0.10.0-5ea342dd';
+import {$, esc} from './ui.js?v=0.10.0-5ea342dd';
 
 /** Milliseconds between two requests. The API allows 60 a minute for each visitor. */
 const GAP = 1100;

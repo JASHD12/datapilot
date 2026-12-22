@@ -34,6 +34,7 @@ jobs:
         run: |
           python scripts/benchmark_capacity.py --seconds "$SECONDS_EACH" --output docs/benchmarks/analyst-capacity.json \
             --hardware "GitHub-hosted runner ($(nproc) CPUs), container limited to 2 CPUs and 16 GB"
+          cat docs/benchmarks/analyst-capacity.json
       - if: failure()
         run: docker logs analyst || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
