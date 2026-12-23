@@ -2,11 +2,20 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-23 · Live model answers are on
+
+- **Live addresses.** Site `https://datapilot-analyst.pages.dev` and API `https://jash700-datapilot-api.hf.space`: both v0.10.0, from `fe33a3c`.
+- **Commits.** Pull request #58, merged as `fe33a3c`.
+- **What happened.** The owner added the binding `AI` on the Workers Free plan. **Deploy web** run 51333170404 asked the model one question twice. The answer without evidence was blocked, because it names no source; the answer with evidence was accepted. **Deploy API** run 51333170406 succeeded.
+- **Known limits.** The Pages address was not opened in a browser from here. One question is a check that the path works, not a measurement of quality. The recorded study is unchanged.
+- **Running costs.** None on the Workers Free plan.
+- **Owner approvals still open.** H14, H15, H16, and the others in [TASKS.md](TASKS.md). Pull requests #36, #51 and #52.
+
 ## 2026-12-23 · Check for live model answers
 
 - **What was built.** `scripts/check_live_model.mjs` and a step in **Deploy web** that runs it after the upload. The sentences about the missing secrets are corrected. The site, the Worker and the behaviour of the API are unchanged.
 - **Checks that passed.** `make check`, and the new check in `scripts/test_generation.mjs` against the real Worker code: no model, a model that answers, an exhausted allowance, and altered replies.
-- **Model download.** Hugging Face answered 504 in two Docker builds of this pull request, while a third build of the same commit passed. The download now makes up to four attempts; the pinned digests are still checked.
+- **Model download.** Hugging Face answered 504 in three Docker builds of this pull request, all on runners in the western US. The three builds on runners elsewhere passed. The download now makes up to four attempts, which helps with a short interruption: in the third failed build all four attempts, over about five minutes, got a 504. The pinned digests are still checked.
 - **Security update.** `pypdf` 6.21.4 → 7.2.0 (CVE-2026-150312), found by the `supply-chain` check. The changed lock file redeploys the API with the merge.
 - **Known limits.** No live answer has been seen yet: the binding `AI` was not confirmed when this was written. A single visitor can use up the daily allowance.
 - **Running costs.** None on the Workers Free plan. With the binding, each web deploy makes two model calls.

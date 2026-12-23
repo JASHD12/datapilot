@@ -17,7 +17,7 @@ The Cloudflare Pages demo opens with the result, four role paths and recorded ex
 - **Call it from your code.** Each answer offers the same request as curl, Python and JavaScript, and the [API docs](https://jash700-datapilot-api.hf.space/docs) describe every field of the response.
 - **Connect an AI client.** [`/mcp`](docs/adr/0006-read-only-mcp-endpoint.md) offers eight read-only tools over the Model Context Protocol, with the same limits as the API. [See one real exchange](https://datapilot-analyst.pages.dev/#demos?demo=connect).
 - **[Read the planners' errors](https://datapilot-analyst.pages.dev/#demos?demo=planner).** All 300 test questions with the expected plan and what the rules and the fine-tuned model chose. Only the rules were right on 112, only the fine-tuned model on 27.
-- **[A model with and without evidence](https://datapilot-analyst.pages.dev/#demos?demo=model).** Saved answers of one language model, with the automatic citation checks. When the model is connected to the site, you can ask your own question. No person has reviewed the answers.
+- **[A model with and without evidence](https://datapilot-analyst.pages.dev/#demos?demo=model).** Saved answers of one language model, with the automatic citation checks. You can also ask it your own question, within a free daily allowance shared by all visitors. No person has reviewed the answers.
 
 ## Live demos
 

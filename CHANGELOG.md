@@ -5,6 +5,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- The site's language model is connected: "Model with evidence" answers visitors' own questions.
 - After each upload, **Deploy web** checks whether the site has its language model. If so, it asks one question of the study without and with evidence and repeats the citation checks (`scripts/check_live_model.mjs`).
 - First recorded capacity test (`docs/benchmarks/analyst-capacity.json`): on a GitHub runner limited to 2 CPUs the container gives about 7 to 8 answers a second from 1 to 16 clients. This replaces the estimate of 10 to 20 in `docs/SYSTEM_DESIGN.md`, which was too high. Three of its numbers are on the status page's list.
 

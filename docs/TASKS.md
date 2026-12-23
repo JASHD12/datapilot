@@ -37,7 +37,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | G10 | Closest supported questions after a refusal | Done | – |
 | G11 | Typed API and snippets (B10) | Done | – |
 | G12 | MCP endpoint (B10) | Done | – |
-| G13 | Live model answers | Built; shows saved answers until the model is connected | H9 |
+| G13 | Live model answers | Done; live since 2026-12-23 | – |
 | G14 | Planner error explorer | Done | – |
 | G15 | Capacity test (E3) | Done; run of 2026-12-22 recorded | – |
 
@@ -280,7 +280,7 @@ Two rows of [SOURCES.md](SOURCES.md) are still unchecked: the Montgomery, Nyhan 
 
 Decide whether the new Pages project gets a Workers AI binding named `AI` (`cloudflare/generation-worker.js`). Without it the page offers saved answers only; **Deploy web** checks whichever state it finds.
 
-The owner approved it on 2026-12-23. In Cloudflare: **Workers & Pages** → `datapilot-analyst` → **Settings** → **Production** → **Bindings** → **Add** → **Workers AI**, variable name `AI`. It takes effect with the next deploy. Check first that the account is on the Workers Free plan: there, requests fail once the daily allowance is used up. On a paid plan, visitors could cause costs.
+**Done on 2026-12-23.** The owner added the binding on the Workers Free plan, and **Deploy web** run 51333170404 got live answers. To add it again, in Cloudflare: **Workers & Pages** → `datapilot-analyst` → **Settings** → **Production** → **Bindings** → **Add** → **Workers AI**, variable name `AI`. It takes effect with the next deploy. Check first that the account is on the Workers Free plan: there, requests fail once the daily allowance is used up. On a paid plan, visitors could cause costs.
 
 **H10 · Staging Space and the `production` environment** (owner step 4)
 

@@ -90,7 +90,7 @@ Owner setup, once: create the staging Space (blank public Docker Space), set `HF
 
 ## Connect the existing Cloudflare Pages site
 
-**Deploy web** has uploaded the production site since 2026-12-22; before that, the owner uploaded the verified bundle through the Cloudflare dashboard. The model demo and the Research page offer saved answers while the optional Workers AI binding is missing.
+**Deploy web** has uploaded the production site since 2026-12-22; before that, the owner uploaded the verified bundle through the Cloudflare dashboard. The optional Workers AI binding exists since 2026-12-23; without it, the model demo and the Research page offer saved answers only.
 
 For automated releases, use these steps after the API check passes. The Pages workflow skips when the API origin is absent. If the Cloudflare secrets are missing, download the verified `pages-ready-to-upload` artifact for a [dashboard upload](https://developers.cloudflare.com/pages/get-started/direct-upload/).
 
