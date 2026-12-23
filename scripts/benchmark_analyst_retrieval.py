@@ -8,7 +8,6 @@ import json
 import resource
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +21,14 @@ from datapilot.analyst.retrieval import (
     corpus,
     fingerprint,
 )
-from datapilot.retrieval_study import BROWSER_REVISION, download_model, ranking_metrics, select_threshold, summarize
+from datapilot.retrieval_study import (
+    BROWSER_REVISION,
+    download_model,
+    fetch,
+    ranking_metrics,
+    select_threshold,
+    summarize,
+)
 
 XQUAD_REV = "7d30520c717524000f0d9d2f9c10a069acd9d285"
 XQUAD_SHA = {
@@ -34,16 +40,16 @@ FRONTEND = Path("frontend")
 
 
 def get(path: Path, url: str, expected: str) -> bytes:
-    if path.exists():
-        data = path.read_bytes()
-    else:
-        with urllib.request.urlopen(url, timeout=180) as response:
-            data = response.read()
-    if hashlib.sha256(data).hexdigest() != expected:
-        raise ValueError(f"Unexpected digest for {path.name}")
+    source = path
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        source = path.with_suffix(path.suffix + ".partial")
+        fetch(url, source)
+    data = source.read_bytes()
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError(f"Unexpected digest for {path.name}")
+    if source != path:
+        source.replace(path)
     return data
 
 

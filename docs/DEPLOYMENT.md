@@ -90,14 +90,14 @@ Owner setup, once: create the staging Space (blank public Docker Space), set `HF
 
 ## Connect the existing Cloudflare Pages site
 
-The production demo was published by uploading the verified web bundle through the Cloudflare dashboard. The Research page offers saved examples while its optional Workers AI binding is unconfigured.
+**Deploy web** has uploaded the production site since 2026-12-22; before that, the owner uploaded the verified bundle through the Cloudflare dashboard. The model demo and the Research page offer saved answers while the optional Workers AI binding is missing.
 
 For automated releases, use these steps after the API check passes. The Pages workflow skips when the API origin is absent. If the Cloudflare secrets are missing, download the verified `pages-ready-to-upload` artifact for a [dashboard upload](https://developers.cloudflare.com/pages/get-started/direct-upload/).
 
 1. In GitHub Actions settings, set repository variable `ANALYST_API_URL` to the verified public origin, for example `https://your-account-datapilot-api.hf.space`. Use the actual host reported by Hugging Face. The builder rejects credentials, paths, query strings and fragments. The origin is public. Never put a secret there.
 2. Follow [Cloudflare's CI upload guide](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) to configure the **secrets** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for the existing `datapilot-analyst` Pages project. Restrict the token to Pages editing in the appropriate account. The optional Research generator uses a Workers AI binding named `AI`. Saved Research examples work without it. That feature has its own [usage limits](https://developers.cloudflare.com/workers-ai/platform/pricing/). The analyst makes no Workers AI calls.
 3. Set **variable** `DEPLOY_WEB=true`, then run **Deploy web (Cloudflare Pages)** from main. The job checks both the saved data and browser suite, generates the Worker and routes, edits only the staged site configuration, verifies its manifest and uploads `dist`. The two Worker routes handle legacy generation. Live analyst requests go directly to the configured Space. Questions may be processed by that host. Submit only public, nonsensitive text.
-4. Verify `/site-config.json`, `/release-manifest.json`, a live question, a refusal, an evidence link and a saved replay. Confirm that disconnecting the API produces a visible error and a separate replay option, never a silently substituted live result. Check `/api/generation-health` separately if the optional legacy binding is enabled.
+4. Verify `/site-config.json`, `/release-manifest.json`, a live question, a refusal, an evidence link and a saved replay. Confirm that disconnecting the API produces a visible error and a separate replay option, never a silently substituted live result. The workflow also runs `scripts/check_live_model.mjs`: with the optional binding it asks the model one question twice, without the binding it reports saved answers only.
 
 A local Pages package can be built without credentials. Omitting `--api-url` leaves the hosted static site in replay mode. On localhost and `.hf.space`, the analyst expects a same-origin API.
 

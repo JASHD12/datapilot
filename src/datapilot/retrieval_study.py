@@ -11,6 +11,7 @@ import math
 import re
 import time
 import unicodedata
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -170,6 +171,22 @@ def summarize(rows: list[dict], threshold: float) -> dict:
                            "definition": "Success means an accepted answerable question has a judged-relevant passage in its top 3. It does not measure generated-answer factuality."}}
 
 
+def fetch(url: str, destination: Path, waits: tuple[float, ...] = (5, 15, 30)) -> None:
+    """Save a public file. Wait and try again when the host is briefly unavailable; the caller checks the digest."""
+    for wait in (*waits, None):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response, destination.open("wb") as output:
+                while block := response.read(1024 * 1024):
+                    output.write(block)
+            return
+        except OSError as error:  # HTTPError, URLError, timeouts and dropped connections
+            refused = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429
+            if refused or wait is None:
+                raise
+            print(f"{destination.name}: {error}. Next attempt in {wait} s.", flush=True)
+            time.sleep(wait)
+
+
 def download_model(directory: Path) -> None:
     """Download immutable public ONNX/tokenizer files; no remote Python execution."""
     for filename in MODEL_FILES:
@@ -180,9 +197,7 @@ def download_model(directory: Path) -> None:
             continue
         destination.parent.mkdir(parents=True, exist_ok=True)
         temporary = destination.with_suffix(destination.suffix + ".partial")
-        with urllib.request.urlopen(f"https://huggingface.co/{BROWSER_MODEL}/resolve/{BROWSER_REVISION}/{filename}", timeout=120) as response, temporary.open("wb") as output:
-            while block := response.read(1024 * 1024):
-                output.write(block)
+        fetch(f"https://huggingface.co/{BROWSER_MODEL}/resolve/{BROWSER_REVISION}/{filename}", temporary)
         if hashlib.sha256(temporary.read_bytes()).hexdigest() != MODEL_SHA256[filename]:
             raise ValueError(f"Downloaded model checksum mismatch: {filename}.")
         temporary.replace(destination)

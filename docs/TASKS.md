@@ -48,7 +48,7 @@ G0 to G15 are specified in [HANDOVER_PLAN-2026-12.md](HANDOVER_PLAN-2026-12.md),
 ### F0 · Front page and address
 
 - **F0a, done.** `README.md` links to the tour and the status page with the Space address. `scripts/check_links.py` fails on an unresolved `{…}` placeholder in a link or a relative link to a missing file; it runs in `make check` and CI.
-- **F0b, new address live.** The owner confirmed `datapilot-analyst` and the verified v0.7.0 bundle was uploaded through the Pages dashboard. The hosted demo and API versions match and a live answer worked from the new origin. H1 still covers the secrets for automated deploys. H2 covers the legacy redirect.
+- **F0b, new address live.** The owner confirmed `datapilot-analyst` and the verified v0.7.0 bundle was uploaded through the Pages dashboard. The hosted demo and API versions match and a live answer worked from the new origin. The secrets for automated deploys exist since 2026-12-22 (H1). H2 covers the legacy redirect.
   - **Step 1.** `--project-name` and the `site` address in the verification step of `.github/workflows/deploy-web.yml`; `DEFAULT_ORIGINS` in `src/datapilot/serving/settings.py` (the API's allowed origins), plus `DATAPILOT_CORS_ORIGINS` on the Space if it is set there. The old address stays among the allowed origins until the redirect of H2 is in place, so the old site works during the move. Deploy only through `scripts/package_release.py web`.
   - **Three checks at the new address**, all of which must pass before step 2:
     1. The step "Verify the production manifest and analyst origin" of `deploy-web.yml` passes; it compares the served `release-manifest.json` and `site-config.json` with the built ones.
@@ -246,7 +246,7 @@ Steps 2 to 4 end the version difference on the current Pages project and do not 
 
 **State on 2026-12-20.** Since `e17584d`, **Deploy web** checks for the two secrets first. When either is empty, it packages the site, uploads it as the artifact `pages-ready-to-upload`, skips the Cloudflare upload and the check after it, and ends with success and a warning. The push run that day (50661133029) did exactly that: the secrets were still empty, and the site still serves 0.6.0. Success is not a deploy; the wrangler step must have run ([RUNBOOK.md](RUNBOOK.md)).
 
-Until step 4 has run, the status page shows a version notice and the workflow keeps one `version-mismatch` issue open. Neither counts as downtime.
+**Done on 2026-12-22.** The owner added both secrets. **Deploy web** run 51120553483 uploaded the site, and **Uptime** run 51121038997 found 0.10.0 on the site and the API. Until then the status page showed a version notice, which never counted as downtime.
 
 **H2 · Redirect the old Pages project** (after H1; unblocks F0b)
 
@@ -278,7 +278,9 @@ Two rows of [SOURCES.md](SOURCES.md) are still unchecked: the Montgomery, Nyhan 
 
 **H9 · Workers AI binding for the Research form** (with H1)
 
-Decide whether the new Pages project gets a Workers AI binding named `AI` (`cloudflare/generation-worker.js`). Without it the page offers saved answers only; the smoke test checks whichever state you choose.
+Decide whether the new Pages project gets a Workers AI binding named `AI` (`cloudflare/generation-worker.js`). Without it the page offers saved answers only; **Deploy web** checks whichever state it finds.
+
+The owner approved it on 2026-12-23. In Cloudflare: **Workers & Pages** → `datapilot-analyst` → **Settings** → **Production** → **Bindings** → **Add** → **Workers AI**, variable name `AI`. It takes effect with the next deploy. Check first that the account is on the Workers Free plan: there, requests fail once the daily allowance is used up. On a paid plan, visitors could cause costs.
 
 **H10 · Staging Space and the `production` environment** (owner step 4)
 

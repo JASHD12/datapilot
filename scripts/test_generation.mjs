@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import * as core from '../frontend/generation-core.js';
 import {GenerationClient} from '../frontend/generation.js';
+import {checkLiveModel} from './check_live_model.mjs';
 import {handleGeneration,interpretProvider} from '../cloudflare/generation-worker.js';
 const contexts = [{id: 'one', text: 'MAE is expressed in days.', source: 'methods.md'}, {id: 'two', text: 'Later orders are held out.', source: 'methods.md'}];
 assert.equal(core.validateAnswer('MAE is expressed in days [S1].', contexts).accepted, true);
@@ -83,6 +84,20 @@ const failingClient=new GenerationClient({fetcher:async()=>Response.json({error:
 await assert.rejects(failingClient.load(),/quota exhausted/);
 const cancelClient=new GenerationClient({fetcher:(_url,opts)=>new Promise((_resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(new Error('aborted'))))});
 const pending=cancelClient.load();cancelClient.cancel();await assert.rejects(pending,/Stopped waiting/);
+// The check after a deploy, against the real Worker code.
+const site='https://datapilot.example/';
+const through=(AI,change=value=>value)=>async(url,options)=>{
+ const response=await handleGeneration(new Request(url,options),{ASSETS:env.ASSETS,...(AI&&{AI})},artifact);
+ return Response.json(change(await response.json()),{status:response.status});
+};
+const answering={run:async()=>({response:'Ratings 1-2 are negative, 3 neutral, 4-5 positive [S1].'})};
+assert.equal((await checkLiveModel(site,through(null))).state,'saved-only');
+const live=await checkLiveModel(site,through(answering));
+assert.equal(live.state,'live');assert.deepEqual(live.answers.map(item=>[item.variant,item.status]),[['plain','blocked'],['grounded','accepted']]);
+assert.equal((await checkLiveModel(site,through({run:async()=>{throw new Error('quota');}}))).state,'unavailable');
+await assert.rejects(checkLiveModel(site,through(answering,data=>data.checks?{...data,checks:{...data.checks,accepted:!data.checks.accepted}}:data)));
+await assert.rejects(checkLiveModel(site,through(answering,data=>data.model?{...data,model:{...data.model,id:'another'}}:data)));
+await assert.rejects(checkLiveModel(site,async()=>Response.json({},{status:500})),/health route failed/);
 // Recompute saved evidence selection, prompt, checks and reused outputs.
 const studyPath=new URL('../frontend/generation-study.json',import.meta.url);
 let recorded=0;

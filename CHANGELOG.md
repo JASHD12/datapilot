@@ -5,9 +5,12 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- After each upload, **Deploy web** checks whether the site has its language model. If so, it asks one question of the study without and with evidence and repeats the citation checks (`scripts/check_live_model.mjs`).
 - First recorded capacity test (`docs/benchmarks/analyst-capacity.json`): on a GitHub runner limited to 2 CPUs the container gives about 7 to 8 answers a second from 1 to 16 clients. This replaces the estimate of 10 to 20 in `docs/SYSTEM_DESIGN.md`, which was too high. Three of its numbers are on the status page's list.
 
 ### Fixed
+- The download of the search models makes up to four attempts when the host is briefly unavailable. Two Docker builds had failed with 504. The SHA-256 digests are still checked.
+- `pypdf` 7.2.0 in the lock file fixes CVE-2026-150312: a crafted PDF could use a large amount of memory. Only the local upload application reads PDFs.
 - The capacity test drops idle connections before the server closes them. Two requests of the first run failed that way without reaching the API. The report names each kind of error.
 
 ## [0.10.0] · Access for your own tools

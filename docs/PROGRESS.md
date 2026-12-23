@@ -2,6 +2,26 @@
 
 Every agent session ends with a short report here, newest first (third issue of the handover pack, [DECISIONS.md](DECISIONS.md)). Each report names the live addresses, the commits, the checks that passed, the result files, the known limits, the running costs, and the owner approvals still open. Open work is in [TASKS.md](TASKS.md).
 
+## 2026-12-23 · Check for live model answers
+
+- **What was built.** `scripts/check_live_model.mjs` and a step in **Deploy web** that runs it after the upload. The sentences about the missing secrets are corrected. The site, the Worker and the behaviour of the API are unchanged.
+- **Checks that passed.** `make check`, and the new check in `scripts/test_generation.mjs` against the real Worker code: no model, a model that answers, an exhausted allowance, and altered replies.
+- **Model download.** Hugging Face answered 504 in two Docker builds of this pull request, while a third build of the same commit passed. The download now makes up to four attempts; the pinned digests are still checked.
+- **Security update.** `pypdf` 6.21.4 → 7.2.0 (CVE-2026-150312), found by the `supply-chain` check. The changed lock file redeploys the API with the merge.
+- **Known limits.** No live answer has been seen yet: the binding `AI` was not confirmed when this was written. A single visitor can use up the daily allowance.
+- **Running costs.** None on the Workers Free plan. With the binding, each web deploy makes two model calls.
+- **Owner approvals still open.** H9: add the binding. H14, H15, H16, and pull requests #36, #51 and #52.
+
+## 2026-12-22 · The public site is on 0.10.0
+
+- **Live addresses.** Site `https://datapilot-analyst.pages.dev` and API `https://jash700-datapilot-api.hf.space`: both v0.10.0, from `3a96086`.
+- **What happened.** The owner added the two Cloudflare secrets (H1 step 2). **Deploy web** run 51120553483 is the first in which the workflow uploaded the site itself. Later merges that change the site now publish it without a manual upload.
+- **Checks that passed.** In that run, the comparison of the served files with the build, on both addresses. **Uptime** run 51121038997 at 17:19 UTC: one version for site and API. Issue #56 is closed.
+- **Commits.** None on `main`. This report waits on the branch `claude/adoring-keller-rafiuv` for the next pull request.
+- **Known limits.** The Pages address was not opened in a browser from here, because this environment cannot reach it.
+- **Running costs.** None.
+- **Owner approvals still open.** H9, H14, H15, H16, and the others in [TASKS.md](TASKS.md). Pull requests #36, #51 and #52.
+
 ## 2026-12-22 · Release 0.10.0 and the capacity test
 
 - **Live addresses.** API `https://jash700-datapilot-api.hf.space`: v0.10.0. Site `https://datapilot-analyst.pages.dev`: still v0.7.0, because the Cloudflare secrets are missing. The owner chose to merge without them; issue #56 records the difference.
