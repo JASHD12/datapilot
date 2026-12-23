@@ -4,8 +4,9 @@ Every agent session ends with a short report here, newest first (third issue of 
 
 ## 2026-12-23 · Check for live model answers
 
-- **What was built.** `scripts/check_live_model.mjs` and a step in **Deploy web** that runs it after the upload. The sentences about the missing secrets are corrected. The site, the Worker and the API code are unchanged.
+- **What was built.** `scripts/check_live_model.mjs` and a step in **Deploy web** that runs it after the upload. The sentences about the missing secrets are corrected. The site, the Worker and the behaviour of the API are unchanged.
 - **Checks that passed.** `make check`, and the new check in `scripts/test_generation.mjs` against the real Worker code: no model, a model that answers, an exhausted allowance, and altered replies.
+- **Model download.** Hugging Face answered 504 in two Docker builds of this pull request, while a third build of the same commit passed. The download now makes up to four attempts; the pinned digests are still checked.
 - **Security update.** `pypdf` 6.21.4 → 7.2.0 (CVE-2026-150312), found by the `supply-chain` check. The changed lock file redeploys the API with the merge.
 - **Known limits.** No live answer has been seen yet: the binding `AI` was not confirmed when this was written. A single visitor can use up the daily allowance.
 - **Running costs.** None on the Workers Free plan. With the binding, each web deploy makes two model calls.

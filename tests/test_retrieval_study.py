@@ -107,3 +107,35 @@ def test_checked_in_question_manifest_has_disjoint_intents_and_valid_gold():
 
 def test_canonical_fingerprint_ignores_dictionary_insertion_order():
     assert fingerprint({"a": 1, "b": "Não"}) == fingerprint({"b": "Não", "a": 1})
+
+
+def test_model_download_retries_an_unavailable_host_but_not_a_refusal(tmp_path, monkeypatch):
+    import io
+    from urllib.error import HTTPError
+
+    from datapilot import retrieval_study
+
+    replies = []
+
+    def urlopen(url, timeout):
+        reply = replies.pop(0)
+        if isinstance(reply, int):
+            raise HTTPError(url, reply, "reply", None, None)
+        return io.BytesIO(reply)
+
+    monkeypatch.setattr(retrieval_study.urllib.request, "urlopen", urlopen)
+    target = tmp_path / "model.onnx"
+
+    replies[:] = [504, 503, b"weights"]
+    retrieval_study.fetch("https://models.example/file", target, waits=(0, 0))
+    assert target.read_bytes() == b"weights"
+
+    replies[:] = [504, 504, 504, b"never read"]
+    with pytest.raises(HTTPError, match="504"):
+        retrieval_study.fetch("https://models.example/file", target, waits=(0, 0))
+    assert replies == [b"never read"]
+
+    replies[:] = [404, b"never read"]
+    with pytest.raises(HTTPError, match="404"):
+        retrieval_study.fetch("https://models.example/file", target, waits=(0, 0))
+    assert replies == [b"never read"]
