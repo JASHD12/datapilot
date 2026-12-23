@@ -25,7 +25,7 @@ The uptime probe reads `version` from the site's `site-config.json` (the address
 - **Meaning:** visitors load a page from one release that talks to an API from another. Answers may still work, but the page can show fields or wording the API does not match.
 - **Fix:** deploy the web site from the same commit as the API (**Deploy web**, which needs `DEPLOY_WEB=true` and the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), or roll the API back to the commit the site was built from. Do not change the version string to silence the notice. Close the issue once a probe reports one version.
 - **A green Deploy web run is not a deploy.** Since `e17584d` (2026-12-20), the workflow only packages the site when either Cloudflare secret is empty. It skips the upload and the check after it, and still ends with success. It writes "Pages upload skipped" to the run's summary and a warning. Read the summary, or check whether the wrangler step ran, before closing a version issue.
-- **Today:** `ANALYST_API_URL` is set and the site has never been deployed by CI, so the site serves an older release than the API. Steps 2 to 4 of owner item H1 in [TASKS.md](TASKS.md) end the difference on the current Pages project; they do not need the new project name.
+- **Since 2026-12-22** both secrets exist, and a merge that changes the site uploads it (first in run 51120553483).
 
 ## Site does not answer (issue labelled `site-down`)
 
@@ -56,6 +56,15 @@ Symptoms: `/v1/ops/summary` shows `breaker: open` or `budget_remaining: 0`; answ
 - Nothing to do for correctness: the fallback is the rule outcome.
 - Budget spent early every day → raise `DATAPILOT_LLM_DAILY_CAP` only if the provider quota allows. The per-visitor cap (`DATAPILOT_LLM_DAILY_CAP_PER_VISITOR`, default 30) already stops one visitor from using it all.
 - To switch the model off entirely: `DATAPILOT_LLM_MODE=off` and restart the Space.
+
+## Live answers in "Model with evidence" stop
+
+The site calls the model through the Workers AI binding `AI` of the Pages project. The API has no part in it. **Deploy web** asks the model one question twice after each upload (`scripts/check_live_model.mjs`).
+
+- **The demo says that the shared allowance is exhausted, or the deploy shows a warning:** the free allowance of 10,000 neurons a day is used up, or the provider is down. The saved answers stay. The allowance starts again at 00:00 UTC. There is no limit for a single visitor, so one person can use it all.
+- **The form is missing and the deploy log says "No model connected":** the binding is missing. Add it (H9 in [TASKS.md](TASKS.md)) and run **Deploy web** again.
+- **The deploy fails at "Check the language model on the site":** the answer does not match what the page expects. The site is already uploaded. Read the assertion, then remove the binding if the fault is not found quickly.
+- **To switch live answers off:** remove the binding in Cloudflare and run **Deploy web** again.
 
 ## Rate limiting looks shared
 

@@ -12,6 +12,7 @@ on:
       - "package*.json"
       - "requirements*.lock"
       - "scripts/build_generation_worker.mjs"
+      - "scripts/check_live_model.mjs"
       - "scripts/package_release.py"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
@@ -104,6 +105,10 @@ jobs:
           PYWEB
           python scripts/check_frontend_release.py --site https://datapilot-analyst.pages.dev --api "$ANALYST_API_URL" --manifest dist/release-manifest.json --wait 180
           python scripts/check_frontend_release.py --site "$ANALYST_API_URL" --api "$ANALYST_API_URL" --manifest dist/release-manifest.json --wait 1200
+      # Two model calls when the Workers AI binding exists, none otherwise.
+      - name: Check the language model on the site
+        if: steps.access.outputs.ready == 'true'
+        run: node scripts/check_live_model.mjs --site https://datapilot-analyst.pages.dev
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pages-release-manifest
