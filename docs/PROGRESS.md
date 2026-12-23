@@ -4,8 +4,9 @@ Every agent session ends with a short report here, newest first (third issue of 
 
 ## 2026-12-23 · Check for live model answers
 
-- **What was built.** `scripts/check_live_model.mjs` and a step in **Deploy web** that runs it after the upload. The sentences about the missing secrets are corrected. The site, the Worker and the API are unchanged.
+- **What was built.** `scripts/check_live_model.mjs` and a step in **Deploy web** that runs it after the upload. The sentences about the missing secrets are corrected. The site, the Worker and the API code are unchanged.
 - **Checks that passed.** `make check`, and the new check in `scripts/test_generation.mjs` against the real Worker code: no model, a model that answers, an exhausted allowance, and altered replies.
+- **Security update.** `pypdf` 6.21.4 → 7.2.0 (CVE-2026-150312), found by the `supply-chain` check. The changed lock file redeploys the API with the merge.
 - **Known limits.** No live answer has been seen yet: the binding `AI` was not confirmed when this was written. A single visitor can use up the daily allowance.
 - **Running costs.** None on the Workers Free plan. With the binding, each web deploy makes two model calls.
 - **Owner approvals still open.** H9: add the binding. H14, H15, H16, and pull requests #36, #51 and #52.
