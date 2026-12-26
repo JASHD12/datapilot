@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T00:15:42+00:00",
+  "generated_at": "2026-12-26T06:16:04+00:00",
   "question": "What happens if we review 40 orders?",
   "windows": {
     "24h": {
@@ -11,17 +11,17 @@
       "longest_gap_minutes": 457
     },
     "30d": {
-      "probes": 47,
-      "ok": 47,
-      "scheduled": 861,
+      "probes": 48,
+      "ok": 48,
+      "scheduled": 885,
       "availability": null,
       "p95_ask_ms": 810,
       "longest_gap_minutes": 465
     },
     "90d": {
-      "probes": 47,
-      "ok": 47,
-      "scheduled": 861,
+      "probes": 48,
+      "ok": 48,
+      "scheduled": 885,
       "availability": null,
       "p95_ask_ms": 810,
       "longest_gap_minutes": 465
@@ -273,6 +273,11 @@
       "at": "2026-12-26T00:15:41+00:00",
       "ok": true,
       "ask_ms": 185
+    },
+    {
+      "at": "2026-12-26T06:16:04+00:00",
+      "ok": true,
+      "ask_ms": 214
     }
   ]
 }
