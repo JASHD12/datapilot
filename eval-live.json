@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T09:29:56+00:00",
+  "generated_at": "2026-12-28T10:26:00+00:00",
   "origin": "https://jash700-datapilot-api.hf.space",
   "release_id": "2730c4cbadb7fd6b73ee2bba8bf1e520d49592a8b2e976b9364beb6a4c0060fa",
   "llm_mode": "off",
@@ -56,7 +56,7 @@
     ],
     "mart_questions_scorable": false,
     "provider_p50_seconds": 0.077,
-    "provider_p95_seconds": 0.123,
+    "provider_p95_seconds": 0.237,
     "mean_tokens": null,
     "routes": {
       "rules": 94,
