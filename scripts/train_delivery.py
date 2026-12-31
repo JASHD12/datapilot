@@ -204,10 +204,12 @@ def reliability(prob: np.ndarray, y: np.ndarray, bins: int = 10) -> list[dict]:
 # ---------------------------------------------------------------- models
 
 
-def encoder(columns: tuple[str, ...]) -> tuple[ColumnTransformer, list[bool]]:
+def encoder(
+    columns: tuple[str, ...], categories: tuple[str, ...] = CATEGORICAL
+) -> tuple[ColumnTransformer, list[bool]]:
     """Ordinal-encode categoricals (unknown and missing become NaN) and pass numbers through, categoricals first."""
-    categorical = [c for c in columns if c in CATEGORICAL]
-    numeric = [c for c in columns if c not in CATEGORICAL]
+    categorical = [c for c in columns if c in categories]
+    numeric = [c for c in columns if c not in categories]
     encode = ColumnTransformer(
         [
             (
@@ -221,8 +223,10 @@ def encoder(columns: tuple[str, ...]) -> tuple[ColumnTransformer, list[bool]]:
     return encode, [True] * len(categorical) + [False] * len(numeric)
 
 
-def hgb(columns: tuple[str, ...], params: dict, iterations: int) -> Pipeline:
-    encode, mask = encoder(columns)
+def hgb(
+    columns: tuple[str, ...], params: dict, iterations: int, categories: tuple[str, ...] = CATEGORICAL
+) -> Pipeline:
+    encode, mask = encoder(columns, categories)
     model = HistGradientBoostingClassifier(
         max_iter=iterations, early_stopping=False, random_state=SEED, categorical_features=mask, **params
     )
