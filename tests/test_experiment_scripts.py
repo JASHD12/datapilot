@@ -56,6 +56,47 @@ def test_bootstrap_is_seeded_and_brackets_a_clear_difference(monkeypatch):
     )
 
 
+def test_daily_queues_count_slots_and_pair_by_week():
+    # Training: 40 orders a day for 10 days, so 5 % capacity is 2 slots a day.
+    training = pd.Series(np.repeat(pd.date_range("2018-01-01", periods=10), 40))
+    # Holdout: 28 days of 10 orders, except one day without orders and one with a single order.
+    sizes = np.full(28, 10)
+    sizes[3], sizes[5] = 0, 1
+    calendar = pd.date_range("2018-03-05", periods=28)  # A Monday: four whole ISO weeks.
+    days = pd.Series(np.repeat(calendar, sizes))
+    y = np.zeros(len(days), dtype=int)
+    first = np.flatnonzero(~days.duplicated().to_numpy())
+    y[first] = 1  # One late order a day.
+    good = y.astype(float)
+    bad = -good
+    out = train.daily_queues(days, training, {"bad": bad, "good": good}, y, base="bad")
+    assert out["slots_per_day"] == 2 and out["days"] == 28
+    assert out["reviewed"] == 26 * 2 + 1 and out["unused_slots"] == 3
+    assert out["policies"]["good"]["late_caught"] == 27 and out["policies"]["good"]["late_missed"] == 0
+    assert out["policies"]["bad"]["late_caught"] == 1  # The day with a single order.
+    assert out["policies"]["good"]["mean_daily_precision"] == pytest.approx((26 * 0.5 + 1) / 27, abs=1e-6)
+    gain = out["differences"]["good - bad"]
+    assert gain["late_caught_per_100_reviewed"] == pytest.approx(100 * 26 / 53, abs=1e-3)
+    assert gain["reading"] == "higher" and gain["interval_95"][0] > 0
+    assert out["bootstrap"]["weeks"] == 4
+    assert out == train.daily_queues(days, training, {"bad": bad, "good": good}, y, base="bad")  # Seeded.
+    same = train.daily_queues(days, training, {"bad": bad, "copy": bad.copy()}, y, base="bad")
+    assert same["differences"]["copy - bad"]["reading"] == "no difference shown"
+
+
+def test_daily_queue_choice_ignores_other_days():
+    # Changing one day's scores must not move another day's queue: no pooling, no carry-over.
+    days = pd.Series(np.repeat(pd.date_range("2018-03-05", periods=14), 5))
+    training = pd.Series(np.repeat(pd.date_range("2018-01-01", periods=10), 20))
+    y = np.tile([1, 0, 0, 0, 0], 14)
+    score = np.tile([0.9, 0.1, 0.1, 0.1, 0.1], 14)
+    louder = score.copy()
+    louder[:5] = [9, 99, 9, 9, 9]
+    out = train.daily_queues(days, training, {"a": score, "b": louder}, y, base="a")
+    assert out["slots_per_day"] == 1
+    assert out["policies"]["a"]["late_caught"] == 14 and out["policies"]["b"]["late_caught"] == 13
+
+
 def test_validation_windows_expand_and_purge_pending_labels():
     cohort, _ = synthetic()
     frame = cohort.copy()

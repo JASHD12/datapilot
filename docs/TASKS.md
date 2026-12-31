@@ -161,6 +161,8 @@ As specified in the v1.0 plan. Keep the protocol's rule: the recommendation chan
 
 **Secondary analysis, declared before scoring** (third issue, 2026-12-17). Before the pinned archive is scored, commit an addendum to [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md) that declares a second analysis, labelled secondary: review queues per day. For each day of the holdout, a queue of fixed size (what 5 % capacity gives on the training period's daily volume), built only from what is known at the review cut-off; compare shortest promise with the models that `scripts/train_delivery.py` trains; report per-day precision, late orders missed, unused slots, and a paired block-bootstrap interval over weeks. The pooled holdout at 5 % capacity stays the primary comparison, and the protocol's decision rule does not change.
 
+Done on 2026-12-31: [protocol 2.1](EXPERIMENT_PROTOCOL.md#secondary-analysis-review-queues-per-day) declares it and `daily_queues` in `scripts/train_delivery.py` computes it, tested on synthetic data only.
+
 **What is built, checked on 2026-12-17.** The code for C1, D1, D2, D3 and D6 exists; none of their results do. Each script ran end to end on a local copy of the Olist download whose SHA-256 is `29dcf24d…`, not the pinned `967e41e0…`. These were dry runs: they wrote only outside the repository, and their figures are not results and are not quoted anywhere.
 
 | Item | Code | Result in the repository | Dry run on 2026-12-17 |
@@ -176,7 +178,7 @@ As specified in the v1.0 plan. Keep the protocol's rule: the recommendation chan
 **On the day H3 arrives.** Run these in order on a feature branch, with the archive outside the repository. Each step writes only the files named.
 
 1. `sha256sum <archive>` must start with `967e41e0`. Stop otherwise.
-   Then, before any scoring, commit the secondary-analysis addendum to `docs/EXPERIMENT_PROTOCOL.md` (see above) on its own.
+   The secondary-analysis addendum is already committed (protocol 2.1, 2026-12-31), and its code is in `scripts/train_delivery.py`.
 2. `python scripts/build_marts.py --zip <archive>`, then the same with `--check`. Writes `frontend/analyst-marts.json`.
 3. `python scripts/train_delivery.py --zip <archive>`, then the same with `--check`. Writes `training/reports/delivery-v2.json` and `frontend/delivery-capacity.json`.
 4. `python scripts/build_monitoring_replay.py --zip <archive>`, then the same with `--check`. Writes `frontend/monitoring-replay.json`.

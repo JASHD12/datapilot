@@ -1,5 +1,7 @@
 # Delivery model v2 · experiment protocol
 
+**Version 2.1 (2026-12-31).** Adds one secondary analysis, [review queues per day](#secondary-analysis-review-queues-per-day), before the pinned archive has been scored. The question, primary metric, candidates, validation and decision rule are unchanged.
+
 **Status:** declared before any v2 result. This file is committed before `scripts/train_delivery.py` has produced a result on the pinned archive. Any later change to it is a new protocol version and must say what changed and why. Results, when they exist, go in `docs/BENCHMARKS.md` (v2 section) and `training/reports/delivery-v2.json`.
 
 ## Question
@@ -51,6 +53,20 @@ Three expanding windows. The training period is cut into four consecutive blocks
 ## Delivery-days what-if
 
 A quantile model (`HistGradientBoostingRegressor`, quantile loss) for delivery days at q = 0.80, 0.90 and 0.95, fitted on the training period. The holdout table reports, for each q, the share of orders delivered by the predicted quantile and the median difference between the predicted quantile and the recorded promise. This is a description of what a different promise policy would have stated. It is **not** a causal estimate: changing promises could change customer and seller behaviour.
+
+## Secondary analysis: review queues per day
+
+Declared on 2026-12-31, before the pinned archive was scored. **Labelled secondary: it cannot change the recommendation.**
+
+*Why.* The primary metric ranks the whole holdout at once. A real reviewer cannot do that: each day only that day's orders are there to choose from.
+
+- **Queue.** One per calendar day (`purchase_date`) from the first to the last day of the holdout. The review cut-off is the end of that day. The queue holds only orders bought that day; nothing is carried over to the next day.
+- **Known at the cut-off.** The scores are those of the primary analysis. Their features use order-time values and outcomes delivered before the purchase, so all are known at the cut-off. No model is fitted again and no setting is chosen here.
+- **Slots per day.** Fixed for all days: 5 % of the mean number of orders per calendar day of the training period (first to last purchase day, days without orders included), rounded, at least 1. All eligible orders bought before the holdout starts count, also those whose labels are purged from training. Holdout volume is not used.
+- **Rankings.** Shortest promise, and the three candidates above. Within a day the highest score comes first; ties keep holdout order.
+- **Reported for each ranking.** Orders reviewed, late orders caught and missed, precision over all reviewed orders, and the mean over days of each day's precision (days with at least one reviewed order). Reported once, because it is the same for all: days, slots per day, slots left unused because a day had fewer orders.
+- **Comparison.** Each candidate minus shortest promise, in late orders caught per 100 reviewed orders. The 95 % interval is a paired block bootstrap over ISO weeks: whole weeks are drawn with replacement, 2,000 resamples, seed 42, percentiles 2.5 and 97.5. Weeks cut off at either end of the holdout stay as they are.
+- **Reading it.** Three comparisons without a correction for multiple testing. An interval that contains zero is reported as "no difference shown". If this analysis disagrees with the primary one, both are published and the decision rule still uses only the primary one.
 
 ## Known biases, stated in advance
 
