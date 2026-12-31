@@ -5,7 +5,10 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- Experiment protocol 2.1 declares a secondary analysis before the pinned archive is scored: one review queue per day, compared by weeks. `scripts/train_delivery.py` computes it. It cannot change the recommendation, and no result exists yet.
+- **Result of the full holdout (v2).** At 5 % capacity shortest promise caught 168 of 674 late orders, the best of three new models 86. With one list per day no difference shows. Both were declared before scoring ([benchmarks](docs/BENCHMARKS.md)).
+- Seven aggregate tables from the pinned archive, a 13-week monitoring replay and the capacity curve are part of the release files. The planner page now also counts the 34 questions about these tables; `rules-v1` gets none right.
+- The two rankings share 1 % of their lists; the test design uses this measured overlap beside the assumed ones.
+- Experiment protocol 2.1 declares a secondary analysis before the pinned archive is scored: one review queue per day, compared by weeks. `scripts/train_delivery.py` computes it. It cannot change the recommendation.
 - After each upload, **Deploy web** checks whether the site has its language model. If so, it asks one question of the study without and with evidence and repeats the citation checks (`scripts/check_live_model.mjs`).
 - First recorded capacity test (`docs/benchmarks/analyst-capacity.json`): on a GitHub runner limited to 2 CPUs the container gives about 7 to 8 answers a second from 1 to 16 clients. This replaces the estimate of 10 to 20 in `docs/SYSTEM_DESIGN.md`, which was too high. Three of its numbers are on the status page's list.
 

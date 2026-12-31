@@ -1,6 +1,6 @@
 {
   "version": "0.10.0",
-  "generated_at": "2026-12-21T22:16:09+00:00",
+  "generated_at": "2026-12-31T01:47:26+00:00",
   "results": [
     {
       "name": "Review capacity",
@@ -53,9 +53,9 @@
     "tool_schema": "v1",
     "max_tools": 4,
     "timeout_seconds": 30.0,
-    "marts": false,
+    "marts": true,
     "llm_mode": "off",
-    "prompt_sha256": "e70d96074d4d44b36d11c9b83fd2d91523132bde08c8bf9fc4e7f6cd0235182a"
+    "prompt_sha256": "251eaa52e2dd64ca8444b4230db29b7eb034e532997d84657d928a7013fb4550"
   },
   "retrieval_benchmark": {
     "selected": "rerank",

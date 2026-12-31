@@ -1,0 +1,2193 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": "2ee72da38039d5caf1e3dfe287929dcaffda852f102d0ce6f010ea1d1207d9c3",
+  "archive_sha256": "967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784",
+  "pinned_archive": true,
+  "cohort": {
+    "eligible_orders": 96470,
+    "train": 75128,
+    "holdout": 19294,
+    "holdout_late": 674
+  },
+  "split": {
+    "cutoff": "2018-05-26T18:18:03+00:00",
+    "train_end": "2018-05-24T18:56:59+00:00",
+    "test_start": "2018-05-26T18:18:03+00:00",
+    "purged_pending_labels": 2048
+  },
+  "features": [
+    {
+      "name": "promised_days",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "freight_value",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "order_value",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "items_count",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "freight_ratio",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "weight_g",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "volume_cm3",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "category",
+      "available": "order_time",
+      "kind": "categorical"
+    },
+    {
+      "name": "customer_state",
+      "available": "order_time",
+      "kind": "categorical"
+    },
+    {
+      "name": "seller_state",
+      "available": "order_time",
+      "kind": "categorical"
+    },
+    {
+      "name": "distance_km",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "purchase_hour",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "purchase_weekday",
+      "available": "order_time",
+      "kind": "categorical"
+    },
+    {
+      "name": "days_to_holiday",
+      "available": "order_time",
+      "kind": "numeric"
+    },
+    {
+      "name": "payment_type",
+      "available": "order_time",
+      "kind": "categorical"
+    },
+    {
+      "name": "seller_prior_orders",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    },
+    {
+      "name": "seller_open_backlog",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    },
+    {
+      "name": "seller_prior_outcomes",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    },
+    {
+      "name": "seller_prior_late_rate",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    },
+    {
+      "name": "seller_prior_mean_days",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    },
+    {
+      "name": "route_prior_late_rate",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    },
+    {
+      "name": "category_prior_late_rate",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    },
+    {
+      "name": "platform_trailing_late_rate",
+      "available": "as_of_purchase",
+      "kind": "numeric"
+    }
+  ],
+  "validation": {
+    "windows": [
+      {
+        "fit": 17303,
+        "validate": 18782
+      },
+      {
+        "fit": 33395,
+        "validate": 18782
+      },
+      {
+        "fit": 52712,
+        "validate": 18782
+      }
+    ],
+    "selection": {
+      "logit_full": {
+        "chosen": "fixed (balanced logistic)",
+        "fold_caught_at_5pct": [
+          119,
+          130,
+          264
+        ]
+      },
+      "hgb_full": {
+        "chosen": {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 162.333
+        },
+        "grid": [
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 123.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 133.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 126.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 130.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 139.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 140.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 153.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 144.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 142.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 149.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 150.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 152.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 139.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 143.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 144.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 157.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 162.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 160.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 143.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 141.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 148.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 152.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 146.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 144.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 126.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 127.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 138.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 141.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 130.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 129.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 147.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 147.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 147.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 144.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 155.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 153.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 121.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 127.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 133.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 139.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 140.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 135.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 145.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 149.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 150.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 151.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 148.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 145.667
+          }
+        ],
+        "fold_caught_at_5pct": [
+          84,
+          183,
+          220
+        ]
+      },
+      "hgb_order_time": {
+        "chosen": {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 175.333
+        },
+        "grid": [
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 166.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 170.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 167.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 164.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 166.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 166.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 168.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 173.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 171.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 167.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 167.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 167.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 163.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 157.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 154.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 153.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 147.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 151.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 175.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 175.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 170.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 168.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 165.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 170.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 163.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 161.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 156.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 154.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 153.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 156.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 169.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 167.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 166.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 161.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 161.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 15,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 155.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 154.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 148.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 147.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 146.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 146.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 0.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 144.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 50,
+            "mean_caught_at_5pct": 172.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 100,
+            "mean_caught_at_5pct": 166.333
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 150,
+            "mean_caught_at_5pct": 162.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 200,
+            "mean_caught_at_5pct": 159.0
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 250,
+            "mean_caught_at_5pct": 159.667
+          },
+          {
+            "params": {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "l2_regularization": 1.0
+            },
+            "iterations": 300,
+            "mean_caught_at_5pct": 159.667
+          }
+        ],
+        "fold_caught_at_5pct": [
+          121,
+          152,
+          253
+        ]
+      }
+    }
+  },
+  "holdout": {
+    "random": {
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "reviewed": 193,
+          "late_caught_expected": 6.742
+        },
+        {
+          "capacity": 0.02,
+          "reviewed": 386,
+          "late_caught_expected": 13.484
+        },
+        {
+          "capacity": 0.05,
+          "reviewed": 965,
+          "late_caught_expected": 33.71
+        },
+        {
+          "capacity": 0.1,
+          "reviewed": 1929,
+          "late_caught_expected": 67.386
+        }
+      ]
+    },
+    "shortest_promise": {
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "reviewed": 193,
+          "late_caught": 50,
+          "precision": 0.259067,
+          "recall": 0.074184,
+          "random_expected": 6.742,
+          "lift": 7.4161
+        },
+        {
+          "capacity": 0.02,
+          "reviewed": 386,
+          "late_caught": 83,
+          "precision": 0.215026,
+          "recall": 0.123145,
+          "random_expected": 13.484,
+          "lift": 6.1554
+        },
+        {
+          "capacity": 0.05,
+          "reviewed": 965,
+          "late_caught": 168,
+          "precision": 0.174093,
+          "recall": 0.249258,
+          "random_expected": 33.71,
+          "lift": 4.9836
+        },
+        {
+          "capacity": 0.1,
+          "reviewed": 1929,
+          "late_caught": 284,
+          "precision": 0.147227,
+          "recall": 0.421365,
+          "random_expected": 67.386,
+          "lift": 4.2145
+        }
+      ],
+      "average_precision": 0.129451
+    },
+    "highest_freight": {
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "reviewed": 193,
+          "late_caught": 7,
+          "precision": 0.036269,
+          "recall": 0.010386,
+          "random_expected": 6.742,
+          "lift": 1.0383
+        },
+        {
+          "capacity": 0.02,
+          "reviewed": 386,
+          "late_caught": 16,
+          "precision": 0.041451,
+          "recall": 0.023739,
+          "random_expected": 13.484,
+          "lift": 1.1866
+        },
+        {
+          "capacity": 0.05,
+          "reviewed": 965,
+          "late_caught": 32,
+          "precision": 0.033161,
+          "recall": 0.047478,
+          "random_expected": 33.71,
+          "lift": 0.9493
+        },
+        {
+          "capacity": 0.1,
+          "reviewed": 1929,
+          "late_caught": 64,
+          "precision": 0.033178,
+          "recall": 0.094955,
+          "random_expected": 67.386,
+          "lift": 0.9498
+        }
+      ],
+      "average_precision": 0.03052
+    },
+    "public_logistic_4": {
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "reviewed": 193,
+          "late_caught": 13,
+          "precision": 0.067358,
+          "recall": 0.019288,
+          "random_expected": 6.742,
+          "lift": 1.9282
+        },
+        {
+          "capacity": 0.02,
+          "reviewed": 386,
+          "late_caught": 22,
+          "precision": 0.056995,
+          "recall": 0.032641,
+          "random_expected": 13.484,
+          "lift": 1.6315
+        },
+        {
+          "capacity": 0.05,
+          "reviewed": 965,
+          "late_caught": 42,
+          "precision": 0.043523,
+          "recall": 0.062315,
+          "random_expected": 33.71,
+          "lift": 1.2459
+        },
+        {
+          "capacity": 0.1,
+          "reviewed": 1929,
+          "late_caught": 92,
+          "precision": 0.047693,
+          "recall": 0.136499,
+          "random_expected": 67.386,
+          "lift": 1.3653
+        }
+      ],
+      "average_precision": 0.057467
+    },
+    "logit_full": {
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "reviewed": 193,
+          "late_caught": 33,
+          "precision": 0.170984,
+          "recall": 0.048961,
+          "random_expected": 6.742,
+          "lift": 4.8946
+        },
+        {
+          "capacity": 0.02,
+          "reviewed": 386,
+          "late_caught": 49,
+          "precision": 0.126943,
+          "recall": 0.0727,
+          "random_expected": 13.484,
+          "lift": 3.6339
+        },
+        {
+          "capacity": 0.05,
+          "reviewed": 965,
+          "late_caught": 86,
+          "precision": 0.089119,
+          "recall": 0.127596,
+          "random_expected": 33.71,
+          "lift": 2.5511
+        },
+        {
+          "capacity": 0.1,
+          "reviewed": 1929,
+          "late_caught": 136,
+          "precision": 0.070503,
+          "recall": 0.20178,
+          "random_expected": 67.386,
+          "lift": 2.0182
+        }
+      ],
+      "average_precision": 0.073416,
+      "brier_calibrated": 0.042742,
+      "reliability": [
+        {
+          "bin": 0,
+          "n": 1930,
+          "mean_predicted": 0.051503,
+          "observed": 0.003109
+        },
+        {
+          "bin": 1,
+          "n": 1929,
+          "mean_predicted": 0.070985,
+          "observed": 0.004147
+        },
+        {
+          "bin": 2,
+          "n": 1929,
+          "mean_predicted": 0.083857,
+          "observed": 0.010368
+        },
+        {
+          "bin": 3,
+          "n": 1930,
+          "mean_predicted": 0.09732,
+          "observed": 0.018135
+        },
+        {
+          "bin": 4,
+          "n": 1929,
+          "mean_predicted": 0.110287,
+          "observed": 0.030067
+        },
+        {
+          "bin": 5,
+          "n": 1929,
+          "mean_predicted": 0.122381,
+          "observed": 0.047175
+        },
+        {
+          "bin": 6,
+          "n": 1930,
+          "mean_predicted": 0.135247,
+          "observed": 0.050777
+        },
+        {
+          "bin": 7,
+          "n": 1929,
+          "mean_predicted": 0.151948,
+          "observed": 0.0648
+        },
+        {
+          "bin": 8,
+          "n": 1929,
+          "mean_predicted": 0.180779,
+          "observed": 0.050285
+        },
+        {
+          "bin": 9,
+          "n": 1930,
+          "mean_predicted": 0.256025,
+          "observed": 0.070466
+        }
+      ]
+    },
+    "hgb_full": {
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "reviewed": 193,
+          "late_caught": 5,
+          "precision": 0.025907,
+          "recall": 0.007418,
+          "random_expected": 6.742,
+          "lift": 0.7416
+        },
+        {
+          "capacity": 0.02,
+          "reviewed": 386,
+          "late_caught": 19,
+          "precision": 0.049223,
+          "recall": 0.02819,
+          "random_expected": 13.484,
+          "lift": 1.4091
+        },
+        {
+          "capacity": 0.05,
+          "reviewed": 965,
+          "late_caught": 57,
+          "precision": 0.059067,
+          "recall": 0.08457,
+          "random_expected": 33.71,
+          "lift": 1.6909
+        },
+        {
+          "capacity": 0.1,
+          "reviewed": 1929,
+          "late_caught": 91,
+          "precision": 0.047175,
+          "recall": 0.135015,
+          "random_expected": 67.386,
+          "lift": 1.3504
+        }
+      ],
+      "average_precision": 0.039075,
+      "brier_calibrated": 0.044833,
+      "reliability": [
+        {
+          "bin": 0,
+          "n": 1930,
+          "mean_predicted": 0.07669,
+          "observed": 0.017617
+        },
+        {
+          "bin": 1,
+          "n": 1929,
+          "mean_predicted": 0.091707,
+          "observed": 0.040435
+        },
+        {
+          "bin": 2,
+          "n": 1929,
+          "mean_predicted": 0.100749,
+          "observed": 0.038362
+        },
+        {
+          "bin": 3,
+          "n": 1930,
+          "mean_predicted": 0.109112,
+          "observed": 0.036269
+        },
+        {
+          "bin": 4,
+          "n": 1929,
+          "mean_predicted": 0.117523,
+          "observed": 0.044064
+        },
+        {
+          "bin": 5,
+          "n": 1929,
+          "mean_predicted": 0.12704,
+          "observed": 0.034215
+        },
+        {
+          "bin": 6,
+          "n": 1930,
+          "mean_predicted": 0.138714,
+          "observed": 0.029016
+        },
+        {
+          "bin": 7,
+          "n": 1929,
+          "mean_predicted": 0.153609,
+          "observed": 0.033178
+        },
+        {
+          "bin": 8,
+          "n": 1929,
+          "mean_predicted": 0.175981,
+          "observed": 0.029031
+        },
+        {
+          "bin": 9,
+          "n": 1930,
+          "mean_predicted": 0.229616,
+          "observed": 0.04715
+        }
+      ]
+    },
+    "hgb_order_time": {
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "reviewed": 193,
+          "late_caught": 17,
+          "precision": 0.088083,
+          "recall": 0.025223,
+          "random_expected": 6.742,
+          "lift": 2.5215
+        },
+        {
+          "capacity": 0.02,
+          "reviewed": 386,
+          "late_caught": 24,
+          "precision": 0.062176,
+          "recall": 0.035608,
+          "random_expected": 13.484,
+          "lift": 1.7799
+        },
+        {
+          "capacity": 0.05,
+          "reviewed": 965,
+          "late_caught": 53,
+          "precision": 0.054922,
+          "recall": 0.078635,
+          "random_expected": 33.71,
+          "lift": 1.5722
+        },
+        {
+          "capacity": 0.1,
+          "reviewed": 1929,
+          "late_caught": 86,
+          "precision": 0.044583,
+          "recall": 0.127596,
+          "random_expected": 67.386,
+          "lift": 1.2762
+        }
+      ],
+      "average_precision": 0.046175,
+      "brier_calibrated": 0.041196,
+      "reliability": [
+        {
+          "bin": 0,
+          "n": 1930,
+          "mean_predicted": 0.065468,
+          "observed": 0.004663
+        },
+        {
+          "bin": 1,
+          "n": 1928,
+          "mean_predicted": 0.071701,
+          "observed": 0.009855
+        },
+        {
+          "bin": 2,
+          "n": 1906,
+          "mean_predicted": 0.076109,
+          "observed": 0.039349
+        },
+        {
+          "bin": 3,
+          "n": 1950,
+          "mean_predicted": 0.080529,
+          "observed": 0.038974
+        },
+        {
+          "bin": 4,
+          "n": 1933,
+          "mean_predicted": 0.086749,
+          "observed": 0.037765
+        },
+        {
+          "bin": 5,
+          "n": 1929,
+          "mean_predicted": 0.095284,
+          "observed": 0.047693
+        },
+        {
+          "bin": 6,
+          "n": 1930,
+          "mean_predicted": 0.106535,
+          "observed": 0.041451
+        },
+        {
+          "bin": 7,
+          "n": 1929,
+          "mean_predicted": 0.122773,
+          "observed": 0.042509
+        },
+        {
+          "bin": 8,
+          "n": 1929,
+          "mean_predicted": 0.152702,
+          "observed": 0.042509
+        },
+        {
+          "bin": 9,
+          "n": 1930,
+          "mean_predicted": 0.238131,
+          "observed": 0.04456
+        }
+      ]
+    }
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 42,
+    "late_caught": {
+      "shortest_promise": {
+        "0.01": [
+          38.98,
+          62.0
+        ],
+        "0.02": [
+          67.0,
+          98.0
+        ],
+        "0.05": [
+          147.0,
+          192.0
+        ],
+        "0.1": [
+          252.0,
+          314.0
+        ]
+      },
+      "highest_freight": {
+        "0.01": [
+          3.0,
+          13.0
+        ],
+        "0.02": [
+          8.98,
+          24.0
+        ],
+        "0.05": [
+          22.0,
+          44.0
+        ],
+        "0.1": [
+          49.0,
+          81.0
+        ]
+      },
+      "public_logistic_4": {
+        "0.01": [
+          7.0,
+          21.0
+        ],
+        "0.02": [
+          14.0,
+          32.0
+        ],
+        "0.05": [
+          30.0,
+          55.0
+        ],
+        "0.1": [
+          74.0,
+          111.0
+        ]
+      },
+      "logit_full": {
+        "0.01": [
+          23.0,
+          43.0
+        ],
+        "0.02": [
+          36.0,
+          61.02
+        ],
+        "0.05": [
+          69.97,
+          105.0
+        ],
+        "0.1": [
+          115.0,
+          159.0
+        ]
+      },
+      "hgb_full": {
+        "0.01": [
+          1.0,
+          10.0
+        ],
+        "0.02": [
+          12.0,
+          30.0
+        ],
+        "0.05": [
+          42.0,
+          71.0
+        ],
+        "0.1": [
+          71.0,
+          109.0
+        ]
+      },
+      "hgb_order_time": {
+        "0.01": [
+          9.0,
+          24.0
+        ],
+        "0.02": [
+          16.0,
+          35.0
+        ],
+        "0.05": [
+          39.98,
+          67.0
+        ],
+        "0.1": [
+          68.0,
+          103.0
+        ]
+      }
+    },
+    "differences": {
+      "logit_full - shortest_promise": {
+        "0.01": [
+          -33.0,
+          -3.0
+        ],
+        "0.02": [
+          -53.0,
+          -14.0
+        ],
+        "0.05": [
+          -111.0,
+          -54.0
+        ],
+        "0.1": [
+          -182.0,
+          -109.98
+        ]
+      },
+      "logit_full - public_logistic_4": {
+        "0.01": [
+          6.0,
+          30.0
+        ],
+        "0.02": [
+          12.0,
+          40.0
+        ],
+        "0.05": [
+          25.0,
+          64.0
+        ],
+        "0.1": [
+          20.98,
+          67.0
+        ]
+      },
+      "hgb_full - shortest_promise": {
+        "0.01": [
+          -58.0,
+          -32.0
+        ],
+        "0.02": [
+          -80.0,
+          -44.0
+        ],
+        "0.05": [
+          -139.0,
+          -86.0
+        ],
+        "0.1": [
+          -229.03,
+          -157.0
+        ]
+      },
+      "hgb_full - public_logistic_4": {
+        "0.01": [
+          -17.0,
+          -1.0
+        ],
+        "0.02": [
+          -15.0,
+          11.0
+        ],
+        "0.05": [
+          -3.02,
+          31.0
+        ],
+        "0.1": [
+          -25.0,
+          20.0
+        ]
+      },
+      "hgb_order_time - shortest_promise": {
+        "0.01": [
+          -48.0,
+          -20.0
+        ],
+        "0.02": [
+          -75.0,
+          -39.0
+        ],
+        "0.05": [
+          -143.0,
+          -89.0
+        ],
+        "0.1": [
+          -233.0,
+          -162.0
+        ]
+      },
+      "hgb_order_time - public_logistic_4": {
+        "0.01": [
+          -7.02,
+          12.0
+        ],
+        "0.02": [
+          -10.0,
+          14.0
+        ],
+        "0.05": [
+          -8.0,
+          28.0
+        ],
+        "0.1": [
+          -31.0,
+          16.0
+        ]
+      }
+    }
+  },
+  "decision": {
+    "rule": "A candidate replaces shortest promise only if the lower 95% bound of its paired gain at 5% capacity is above zero.",
+    "candidates_beating_shortest_promise": [],
+    "recommendation": "shortest_promise"
+  },
+  "secondary_daily_queues": {
+    "label": "secondary; does not change the recommendation",
+    "days": 96,
+    "slots_per_day": 6,
+    "reviewed": 576,
+    "unused_slots": 0,
+    "policies": {
+      "shortest_promise": {
+        "late_caught": 51,
+        "late_missed": 623,
+        "precision": 0.088542,
+        "mean_daily_precision": 0.088542
+      },
+      "logit_full": {
+        "late_caught": 48,
+        "late_missed": 626,
+        "precision": 0.083333,
+        "mean_daily_precision": 0.083333
+      },
+      "hgb_full": {
+        "late_caught": 43,
+        "late_missed": 631,
+        "precision": 0.074653,
+        "mean_daily_precision": 0.074653
+      },
+      "hgb_order_time": {
+        "late_caught": 32,
+        "late_missed": 642,
+        "precision": 0.055556,
+        "mean_daily_precision": 0.055556
+      }
+    },
+    "bootstrap": {
+      "unit": "ISO week",
+      "weeks": 15,
+      "resamples": 2000,
+      "seed": 42
+    },
+    "differences": {
+      "logit_full - shortest_promise": {
+        "late_caught_per_100_reviewed": -0.521,
+        "interval_95": [
+          -6.251,
+          5.003
+        ],
+        "reading": "no difference shown"
+      },
+      "hgb_full - shortest_promise": {
+        "late_caught_per_100_reviewed": -1.389,
+        "interval_95": [
+          -7.118,
+          3.836
+        ],
+        "reading": "no difference shown"
+      },
+      "hgb_order_time - shortest_promise": {
+        "late_caught_per_100_reviewed": -3.299,
+        "interval_95": [
+          -7.921,
+          1.282
+        ],
+        "reading": "no difference shown"
+      }
+    }
+  },
+  "list_overlap_with_shortest_promise_at_5pct": {
+    "highest_freight": 0.0031,
+    "public_logistic_4": 0.0166,
+    "logit_full": 0.0104,
+    "hgb_full": 0.0041,
+    "hgb_order_time": 0.0
+  },
+  "error_analysis": {
+    "policy": "logit_full",
+    "capacity": 0.05,
+    "groups": {
+      "customer_state": [
+        {
+          "group": "SP",
+          "orders": 8921,
+          "late": 405,
+          "late_in_queue": 10
+        },
+        {
+          "group": "RJ",
+          "orders": 2213,
+          "late": 69,
+          "late_in_queue": 28
+        },
+        {
+          "group": "MG",
+          "orders": 2133,
+          "late": 21,
+          "late_in_queue": 0
+        },
+        {
+          "group": "PR",
+          "orders": 978,
+          "late": 16,
+          "late_in_queue": 1
+        },
+        {
+          "group": "RS",
+          "orders": 939,
+          "late": 18,
+          "late_in_queue": 3
+        },
+        {
+          "group": "BA",
+          "orders": 638,
+          "late": 28,
+          "late_in_queue": 5
+        },
+        {
+          "group": "SC",
+          "orders": 620,
+          "late": 10,
+          "late_in_queue": 1
+        },
+        {
+          "group": "DF",
+          "orders": 467,
+          "late": 13,
+          "late_in_queue": 2
+        },
+        {
+          "group": "ES",
+          "orders": 360,
+          "late": 14,
+          "late_in_queue": 3
+        },
+        {
+          "group": "GO",
+          "orders": 346,
+          "late": 9,
+          "late_in_queue": 3
+        },
+        {
+          "group": "PE",
+          "orders": 322,
+          "late": 14,
+          "late_in_queue": 4
+        },
+        {
+          "group": "CE",
+          "orders": 215,
+          "late": 1,
+          "late_in_queue": 1
+        }
+      ],
+      "category": [
+        {
+          "group": "beleza_saude",
+          "orders": 2288,
+          "late": 121,
+          "late_in_queue": 29
+        },
+        {
+          "group": "cama_mesa_banho",
+          "orders": 1751,
+          "late": 44,
+          "late_in_queue": 12
+        },
+        {
+          "group": "utilidades_domesticas",
+          "orders": 1508,
+          "late": 47,
+          "late_in_queue": 3
+        },
+        {
+          "group": "relogios_presentes",
+          "orders": 1378,
+          "late": 47,
+          "late_in_queue": 2
+        },
+        {
+          "group": "esporte_lazer",
+          "orders": 1246,
+          "late": 34,
+          "late_in_queue": 6
+        },
+        {
+          "group": "informatica_acessorios",
+          "orders": 1135,
+          "late": 35,
+          "late_in_queue": 3
+        },
+        {
+          "group": "moveis_decoracao",
+          "orders": 984,
+          "late": 34,
+          "late_in_queue": 7
+        },
+        {
+          "group": "automotivo",
+          "orders": 944,
+          "late": 34,
+          "late_in_queue": 4
+        },
+        {
+          "group": "telefonia",
+          "orders": 672,
+          "late": 22,
+          "late_in_queue": 0
+        },
+        {
+          "group": "bebes",
+          "orders": 625,
+          "late": 29,
+          "late_in_queue": 5
+        },
+        {
+          "group": "perfumaria",
+          "orders": 545,
+          "late": 21,
+          "late_in_queue": 1
+        },
+        {
+          "group": "brinquedos",
+          "orders": 488,
+          "late": 18,
+          "late_in_queue": 2
+        },
+        {
+          "group": "papelaria",
+          "orders": 479,
+          "late": 19,
+          "late_in_queue": 3
+        },
+        {
+          "group": "pet_shop",
+          "orders": 465,
+          "late": 12,
+          "late_in_queue": 0
+        },
+        {
+          "group": "eletronicos",
+          "orders": 440,
+          "late": 9,
+          "late_in_queue": 1
+        }
+      ],
+      "seller_volume": [
+        {
+          "group": "11-100",
+          "orders": 6970,
+          "late": 256,
+          "late_in_queue": 23
+        },
+        {
+          "group": "101-1000",
+          "orders": 6606,
+          "late": 233,
+          "late_in_queue": 47
+        },
+        {
+          "group": "0-10",
+          "orders": 3675,
+          "late": 127,
+          "late_in_queue": 12
+        },
+        {
+          "group": ">1000",
+          "orders": 1714,
+          "late": 58,
+          "late_in_queue": 4
+        },
+        {
+          "group": "multi-seller",
+          "orders": 329,
+          "late": 0,
+          "late_in_queue": 0
+        }
+      ],
+      "month": [
+        {
+          "group": "2018-08",
+          "orders": 6351,
+          "late": 393,
+          "late_in_queue": 35
+        },
+        {
+          "group": "2018-07",
+          "orders": 6156,
+          "late": 208,
+          "late_in_queue": 50
+        },
+        {
+          "group": "2018-06",
+          "orders": 6096,
+          "late": 71,
+          "late_in_queue": 1
+        },
+        {
+          "group": "2018-05",
+          "orders": 691,
+          "late": 2,
+          "late_in_queue": 0
+        }
+      ]
+    },
+    "permutation_importance_last_window": [
+      {
+        "feature": "customer_state",
+        "mean": 0.071632,
+        "std": 0.003273
+      },
+      {
+        "feature": "distance_km",
+        "mean": 0.054727,
+        "std": 0.001563
+      },
+      {
+        "feature": "category_prior_late_rate",
+        "mean": 0.036573,
+        "std": 0.00115
+      },
+      {
+        "feature": "promised_days",
+        "mean": 0.03242,
+        "std": 0.000867
+      },
+      {
+        "feature": "seller_open_backlog",
+        "mean": 0.022455,
+        "std": 0.00149
+      },
+      {
+        "feature": "platform_trailing_late_rate",
+        "mean": 0.011921,
+        "std": 0.000557
+      },
+      {
+        "feature": "category",
+        "mean": 0.01005,
+        "std": 0.002581
+      },
+      {
+        "feature": "seller_state",
+        "mean": 0.007717,
+        "std": 0.000928
+      },
+      {
+        "feature": "seller_prior_orders",
+        "mean": 0.007003,
+        "std": 0.001675
+      },
+      {
+        "feature": "items_count",
+        "mean": 0.003697,
+        "std": 0.000591
+      },
+      {
+        "feature": "volume_cm3",
+        "mean": 0.001137,
+        "std": 0.000176
+      },
+      {
+        "feature": "freight_value",
+        "mean": 0.000718,
+        "std": 0.000556
+      },
+      {
+        "feature": "payment_type",
+        "mean": 0.000633,
+        "std": 0.00038
+      },
+      {
+        "feature": "freight_ratio",
+        "mean": 0.000282,
+        "std": 5.6e-05
+      },
+      {
+        "feature": "purchase_hour",
+        "mean": 9.1e-05,
+        "std": 0.000117
+      },
+      {
+        "feature": "purchase_weekday",
+        "mean": -0.000109,
+        "std": 0.000663
+      },
+      {
+        "feature": "seller_prior_outcomes",
+        "mean": -0.000294,
+        "std": 0.000409
+      },
+      {
+        "feature": "weight_g",
+        "mean": -0.000943,
+        "std": 0.000596
+      },
+      {
+        "feature": "order_value",
+        "mean": -0.001093,
+        "std": 0.000963
+      },
+      {
+        "feature": "seller_prior_mean_days",
+        "mean": -0.001129,
+        "std": 0.001391
+      },
+      {
+        "feature": "route_prior_late_rate",
+        "mean": -0.001234,
+        "std": 0.000681
+      },
+      {
+        "feature": "days_to_holiday",
+        "mean": -0.010021,
+        "std": 0.000648
+      },
+      {
+        "feature": "seller_prior_late_rate",
+        "mean": -0.01758,
+        "std": 0.001297
+      }
+    ]
+  },
+  "delivery_days_what_if": {
+    "note": "Descriptive. Changing promises could change behaviour; not causal.",
+    "quantiles": [
+      {
+        "quantile": 0.8,
+        "share_delivered_by_prediction": 0.8982,
+        "share_delivered_by_promise": 0.9651,
+        "median_prediction_minus_promise_days": -5.44
+      },
+      {
+        "quantile": 0.9,
+        "share_delivered_by_prediction": 0.9444,
+        "share_delivered_by_promise": 0.9651,
+        "median_prediction_minus_promise_days": -2.46
+      },
+      {
+        "quantile": 0.95,
+        "share_delivered_by_prediction": 0.9722,
+        "share_delivered_by_promise": 0.9651,
+        "median_prediction_minus_promise_days": 0.76
+      }
+    ]
+  }
+}

@@ -57,7 +57,7 @@ Open [the analyst](http://127.0.0.1:7860/#analyst) and [the API schema](http://1
 
 5. **How can 87.09% recall coexist with one hit in the top 40?** Recall describes a threshold that flagged 11,775 orders across the full holdout. The simulator instead limits reviews to 40 in a 400-order sample. A large alert volume can hide poor prioritization.
 
-6. **Would you adopt the shortest-promise rule?** It found 6 of 11 late orders at 40 reviews, giving 15% precision. Only 11 positives informed this comparison. Preselect capacities and test on later windows before choosing a rule. Measuring avoided delays would require an intervention study.
+6. **Would you adopt the shortest-promise rule?** It found 6 of 11 late orders at 40 reviews, giving 15% precision. On the full holdout it caught 168 of 674 at 5 % capacity, against 86 for the best model; with one list per day no difference shows ([result](BENCHMARKS.md#v2-which-orders-to-check-first)). Preselect capacities and test on later windows before choosing a rule. Measuring avoided delays would require an intervention study.
 
 7. **Which duration estimator should be the reference?** The median achieved 4.888 days MAE, ahead of random forest at 5.026 and ridge at 5.094. Ridge remains available to demonstrate portable linear inference. The median sets the performance bar.
 

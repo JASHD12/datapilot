@@ -50,7 +50,7 @@ Eligible orders per arm, after the cluster design effect (seller-weeks of about 
 | 2 % | 10 % → 20 % | 3,930,433 (2,947,825) | 302,834 (227,134) |
 
 - **Prevention matters most.** At 5 % review share and 10 % → 20 % precision, the primary needs 2,504,877 orders per arm at 10 % prevention and 266,520 at 30 %.
-- **Overlap.** The more the two lists agree, the smaller the union set and the larger its effect: 147,930 orders per arm at overlap 0.3, 94,031 at 0.7. The overlap is an assumption until the offline study measures it on the pinned archive.
+- **Overlap.** The more the two lists agree, the smaller the union set and the larger its effect: 147,930 orders per arm at overlap 0.3, 94,031 at 0.7. On the full holdout at 5 % capacity, shortest promise and the best candidate (`logit_full`) share only **1 %** of their lists, so the union set is almost twice one list: 186,339 orders per arm for 10 % → 20 % precision. The table above keeps the assumed 0.5.
 - **Clustering in the union set.** A seller-week holds fewer than one union-set order on average, so the design effect there is close to 1. That is optimistic if listed orders concentrate in a few sellers; measure the clustering of listed orders before launch.
 
 All rows, including other correlations and review shares, are in the [JSON](benchmarks/power-analysis.json).
@@ -72,7 +72,8 @@ Without prevention, the old metric moves by as much as the precision gap; the pr
 
 - Queue precision of 10–25 % at the chosen capacity. The offline study will estimate this; the control arm measures it online.
 - Prevention share of 10–30 % among reviewed late orders. Unknown until a pilot.
-- List overlap of 0.3–0.7, and a late share in the overlap equal to the better list's precision. The offline study measures the overlap.
+- A late share in the overlap equal to the better list's precision. The overlap itself is measured (1 %, see above).
+- The better list. Offline, no model beat shortest promise, so a test with a model as treatment has no measured gain to size it by.
 - Intra-cluster correlation of 0.005–0.05 per seller-week, and about 10 orders per seller-week. Measure from historical data before launch.
 - Correlation ρ between a seller's pre-period and test-period late rate of 0–0.5.
 - The sequential inflation factor of 1.024 is the tabulated value for O'Brien–Fleming with four looks (Jennison and Turnbull, 2000).

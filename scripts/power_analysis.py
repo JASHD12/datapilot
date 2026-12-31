@@ -12,7 +12,7 @@ better ranking alone raises it even when reviews prevent nothing. `simulate()` s
 with zero prevention.
 
 The baseline late rate is the published v1 holdout figure (674 of 19,294). Queue
-precisions, prevention, list overlap, intra-cluster correlations and covariate
+precisions, prevention, all list overlaps but the first, intra-cluster correlations and covariate
 correlations are assumptions, labelled as such in the output. See docs/EXPERIMENT_DESIGN.md.
 
   python scripts/power_analysis.py            # writes docs/benchmarks/power-analysis.json
@@ -38,7 +38,11 @@ REVIEW_SHARES = (0.02, 0.05)
 # (control precision q_A, treatment precision q_B): late share among each arm's listed orders.
 PRECISIONS = ((0.10, 0.15), (0.10, 0.20), (0.15, 0.25))
 PREVENTION = (0.10, 0.20, 0.30)  # Share of reviewed late orders the intervention turns on time.
-OVERLAPS = (0.3, 0.5, 0.7)  # Share of one list that the other list also contains.
+REPORT = ROOT / "training" / "reports" / "delivery-v2.json"
+# Share of one list that the other also contains. The first value is measured on the full holdout at 5 %:
+# shortest promise against the candidate that caught the most late orders. The others are assumptions.
+MEASURED_OVERLAP = json.loads(REPORT.read_text())["list_overlap_with_shortest_promise_at_5pct"]["logit_full"]
+OVERLAPS = (MEASURED_OVERLAP, 0.3, 0.5, 0.7)
 ICCS = (0.005, 0.02, 0.05)
 ORDERS_PER_SELLER_WEEK = 10
 COVARIATE_RHO = (0.0, 0.5)
@@ -224,6 +228,7 @@ def build() -> dict:
             "precision_control_treatment": [list(p) for p in PRECISIONS],
             "prevention": list(PREVENTION),
             "overlap": list(OVERLAPS),
+            "overlap_measured": {"value": MEASURED_OVERLAP, "source": "training/reports/delivery-v2.json, 5 % capacity"},
             "overlap_late_share": "equal to the treatment list's precision",
             "orders_per_seller_week": ORDERS_PER_SELLER_WEEK,
             "icc": list(ICCS),
