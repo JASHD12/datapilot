@@ -1,6 +1,6 @@
 /** Score one order, or a 50-row sample of the public holdout, with the exported late-delivery model. */
-import {esc} from './ui.js?v=0.10.0-5ea342dd';
-import {linearPredict} from './review-queue.js?v=0.10.0-5ea342dd';
+import {esc} from './ui.js?v=0.10.0-07304778';
+import {linearPredict} from './review-queue.js?v=0.10.0-07304778';
 
 const fmt = (value, digits = 3) => Number(value).toLocaleString('en-US', {maximumFractionDigits: digits});
 const FIELDS = [

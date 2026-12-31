@@ -48,6 +48,7 @@ jobs:
       - run: python scripts/build_front_page.py --check
       - run: python scripts/record_demos.py --check
       - run: python scripts/build_planner_errors.py --check
+      - run: python scripts/build_rule_study.py --check
       - run: python scripts/build_ledger.py --check
       - run: python scripts/stamp_assets.py --check
       - run: python scripts/check_research.py

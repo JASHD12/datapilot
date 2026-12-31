@@ -505,6 +505,8 @@ if (process.argv.includes('--browser')) {
     await page.locator('[data-route=evaluations]').click();
     await page.locator('.dp-checks').waitFor();
     await page.locator('.dp-hybrid table').first().waitFor();
+    await page.locator('.dp-rule table').waitFor();
+    assert.match(await page.locator('.dp-rule h2').textContent(), /won once and lost once/);
     for (const width of [1440,390,320]) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Evaluation overflow at ${width}px`);

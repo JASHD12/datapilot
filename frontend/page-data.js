@@ -1,8 +1,8 @@
 /** Workbench pages: exploration, forecast and segments. */
-import {mutate} from './workspace.js?v=0.10.0-5ea342dd';
-import {post} from './api-client.js?v=0.10.0-5ea342dd';
-import {bars, benchmarkFinding, lineChart, modelTable} from './charts.js?v=0.10.0-5ea342dd';
-import {profile, results, source, state, strip} from './state.js?v=0.10.0-5ea342dd';
+import {mutate} from './workspace.js?v=0.10.0-07304778';
+import {post} from './api-client.js?v=0.10.0-07304778';
+import {bars, benchmarkFinding, lineChart, modelTable} from './charts.js?v=0.10.0-07304778';
+import {profile, results, source, state, strip} from './state.js?v=0.10.0-07304778';
 import {
   button,
   details,
@@ -16,8 +16,8 @@ import {
   panel,
   revealResult,
   table,
-} from './ui.js?v=0.10.0-5ea342dd';
-import {options, viewChoice} from './views.js?v=0.10.0-5ea342dd';
+} from './ui.js?v=0.10.0-07304778';
+import {options, viewChoice} from './views.js?v=0.10.0-07304778';
 
 function explore() {
   const p = profile(),

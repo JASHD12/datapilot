@@ -20,7 +20,7 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | F3 | Reranker file for the Space's x86 CPU, with the decision rule recorded before the runs | Proposal only | H11 |
 | F9 | Correct the proposed experiment | Done | – |
 | F5 | Marts and Phase D on the pinned archive | Done 2026-12-31: no candidate beats shortest promise | – |
-| F13 | Does the simple rule hold elsewhere? LaDe-P, 6.1 million courier pickups ([protocol](EXPERIMENT_PROTOCOL_LADE.md)) | Code ready, not scored yet | – |
+| F13 | Does the simple rule hold elsewhere? LaDe-P, 6.1 million courier pickups ([protocol](EXPERIMENT_PROTOCOL_LADE.md)) | Done 2026-12-31: it does not; all three models beat it | – |
 | F8 | `rules-v2`, checked on held-out questions its author has not seen, scored with protocol 2 | Blocked | H13 |
 | F4 | Planner comparison recorded, scored with protocol 2 | Blocked (after F8) | H4, H5 |
 | F6 | Publish adapter and golden set to the Hub | Blocked | H5, H6 |

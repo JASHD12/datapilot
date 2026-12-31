@@ -6,6 +6,17 @@ On 19,294 later orders from the Olist marketplace, 674 of them late, a simple ru
 
 **The limit:** with a separate list of 6 orders for each day, the rule caught 51 and the best model 48, so no difference shows. [Full result](docs/BENCHMARKS.md#v2-which-orders-to-check-first).
 
+**On a second dataset the answer flips.** With 1.1 million courier pickups in China (LaDe-P), the models beat the deadline rule clearly:
+
+| Late jobs caught when 5% can be checked | Olist, 674 late | LaDe-P, 22,242 late |
+|---|---:|---:|
+| Simple rule: deadline first | **168** | 1,744 |
+| Gradient boosting, all inputs | 57 | **8,871** |
+| Gradient boosting, without history | 53 | 2,163 |
+| Random (expected) | 34 | 1,111 |
+
+What differs is the history: on LaDe-P the courier's open jobs and past late pickups carry most of the gain. So test the simple rule first, on your own data. [Rules set before scoring](docs/EXPERIMENT_PROTOCOL_LADE.md) · [result and limits](docs/BENCHMARKS.md#lade-p-does-the-simple-rule-hold-elsewhere).
+
 In the demo you can review 40 of 400 orders yourself. In that sample the shortest promises caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. Change the review limit and inspect the DuckDB query behind each count.
 
 [**Try the delivery analyst →**](https://datapilot-analyst.pages.dev/#analyst) · [Guided tour](https://datapilot-analyst.pages.dev/?tour=1) · [Evaluations](https://datapilot-analyst.pages.dev/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)

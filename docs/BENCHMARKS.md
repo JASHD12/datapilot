@@ -24,6 +24,27 @@ Run on 2026-12-31 on the pinned archive, after [protocol 2.1](EXPERIMENT_PROTOCO
 
 **Limits.** The simple rule was first noticed on a sample of this holdout, which favours it. One marketplace, 2016 to 2018, delivered orders only. The result says which orders were late, not how many delays a check would prevent.
 
+## LaDe-P: does the simple rule hold elsewhere?
+
+**No.** On 1,099,039 courier pickups in five Chinese cities (34 days, 22,242 late), all three models beat the simple rule. Scored once on 2026-12-31, after the [protocol](EXPERIMENT_PROTOCOL_LADE.md) and the code were on `main`. Source: [`pickup-lade-v1.json`](../training/reports/pickup-lade-v1.json).
+
+| Late pickups caught | 1 % (10,954) | 2 % (21,958) | 5 % (54,989) | 10 % (109,943) | Gain per 100 checks at 5 %, 95 % interval |
+|---|---:|---:|---:|---:|---:|
+| `hgb_full` (14 inputs) | 3,152 | 5,111 | **8,871** | 12,084 | **+13.0** (11.4 to 14.4) |
+| `logit_full` (14 inputs) | 3,022 | 4,729 | 8,071 | 10,964 | +11.5 (10.1 to 12.8) |
+| Most open jobs of the courier | 1,398 | 2,422 | 4,289 | 6,366 | +4.6 (3.7 to 5.6) |
+| `hgb_job_only` (7 inputs) | 568 | 1,002 | 2,163 | 3,926 | +0.8 (0.6 to 1.0) |
+| **Least time left (simple rule)** | 491 | 792 | 1,744 | 3,403 | |
+| Random (expected) | 222 | 444 | 1,111 | 2,223 | |
+
+- **History makes the difference.** Without the history inputs, boosting is only slightly ahead of the simple rule. Even a rule without a model, the courier with the most open jobs first, beats it.
+- **Every city points the same way** for `hgb_full`, from Jilin (47 against 9, only 83 late) to Shanghai (3,834 against 727). These are descriptions, not tests.
+- **Why Olist differs is not settled.** There the promise varies by weeks between orders and most sellers have little history. Here 97 % of the windows looked at beforehand were two hours long, so the deadline says little. That is a reading of the two results, not something either test shows.
+
+**Checks.** The report reproduces exactly with `--check`. Inputs recomputed on data cut off at an earlier time are identical, on made-up jobs in the tests and, after scoring, on three cities of the real data at three times.
+
+**Limits.** One company, six months, sampled regions and couriers, and only pickups that took place. A courier who confirms pickups late looks like a late courier. 633,020 of 6,136,147 jobs never reached a list, most of them because they were picked up within the hour. The models were trained once and not updated during the 34 test days. A check is not shown to prevent a delay.
+
 ## v1: fixed models
 
 The sections below are v1, measured in November 2026.

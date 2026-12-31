@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "capacity": 0.05,
+  "datasets": {
+    "olist": {
+      "name": "Olist, Brazil",
+      "task": "Online orders delivered after the promised date",
+      "items": 19294,
+      "late": 674,
+      "checks": 965,
+      "random_expected": 33.71
+    },
+    "lade": {
+      "name": "LaDe-P, China",
+      "task": "Courier pickups after the time window",
+      "items": 1099039,
+      "late": 22242,
+      "checks": 54989,
+      "random_expected": 1111.0,
+      "verdict": "the simple rule does not hold",
+      "days": 34
+    }
+  },
+  "rows": [
+    {
+      "name": "Simple rule: deadline first",
+      "olist": 168,
+      "lade": 1744
+    },
+    {
+      "name": "Logistic regression",
+      "olist": 86,
+      "lade": 8071,
+      "lade_difference": {
+        "late_caught_per_100_checks": 11.506,
+        "interval_95": [
+          10.096,
+          12.797
+        ],
+        "reading": "beats the rule"
+      }
+    },
+    {
+      "name": "Gradient boosting, all inputs",
+      "olist": 57,
+      "lade": 8871,
+      "lade_difference": {
+        "late_caught_per_100_checks": 12.961,
+        "interval_95": [
+          11.39,
+          14.417
+        ],
+        "reading": "beats the rule"
+      }
+    },
+    {
+      "name": "Gradient boosting, no history",
+      "olist": 53,
+      "lade": 2163,
+      "lade_difference": {
+        "late_caught_per_100_checks": 0.762,
+        "interval_95": [
+          0.56,
+          0.975
+        ],
+        "reading": "beats the rule"
+      }
+    }
+  ]
+}
