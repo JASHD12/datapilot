@@ -95,6 +95,14 @@ def capacity_table(rank: np.ndarray, y: np.ndarray) -> list[dict]:
     return rows
 
 
+def list_overlap(rank_by_policy: dict[str, np.ndarray], base: str, k: int) -> dict[str, float]:
+    """Share of the base policy's top k that each other policy also lists (descriptive; F9 needs it)."""
+    listed = rank_by_policy[base] < k
+    return {
+        p: round(float((listed & (rank < k)).sum() / k), 4) for p, rank in rank_by_policy.items() if p != base
+    }
+
+
 def bootstrap(rank_by_policy: dict[str, np.ndarray], y: np.ndarray, pairs: list[tuple[str, str]]) -> dict:
     """Percentile intervals for late orders caught and for paired differences, resampling holdout orders."""
     rng = np.random.default_rng(SEED)
@@ -442,6 +450,9 @@ def run(zip_path: Path, dry_run: bool) -> tuple[dict, dict]:
         "bootstrap": intervals,
         "decision": decide(intervals),
         "secondary_daily_queues": queues,
+        "list_overlap_with_shortest_promise_at_5pct": list_overlap(
+            rank_by_policy, "shortest_promise", max(1, int(round(SELECT_AT * len(yt))))
+        ),
         "error_analysis": {
             "policy": lead,
             "capacity": SELECT_AT,

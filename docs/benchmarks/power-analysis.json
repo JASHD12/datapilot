@@ -35,10 +35,15 @@
       0.3
     ],
     "overlap": [
+      0.0104,
       0.3,
       0.5,
       0.7
     ],
+    "overlap_measured": {
+      "value": 0.0104,
+      "source": "training/reports/delivery-v2.json, 5 % capacity"
+    },
     "overlap_late_share": "equal to the treatment list's precision",
     "orders_per_seller_week": 10,
     "icc": [
@@ -924,6 +929,56 @@
       "precision_control": 0.1,
       "precision_treatment": 0.15,
       "prevention": 0.1,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.124869,
+      "late_rate_control": 0.119843,
+      "late_rate_treatment": 0.11733,
+      "union_orders_per_arm_unclustered": 259803,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 6685741
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 5014300
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 6685741
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 5014300
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 6685741
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 5014300
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.1,
+      "precision_treatment": 0.15,
+      "prevention": 0.1,
       "overlap": 0.3,
       "union_share_of_eligible": 0.034,
       "late_rate_in_union_without_review": 0.120588,
@@ -1066,6 +1121,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 2869193
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.1,
+      "precision_treatment": 0.15,
+      "prevention": 0.2,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.124869,
+      "late_rate_control": 0.114817,
+      "late_rate_treatment": 0.109791,
+      "union_orders_per_arm_unclustered": 61948,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 1594165
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1195643
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 1594165
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1195643
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 1594165
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1195643
         }
       ]
     },
@@ -1224,6 +1329,56 @@
       "precision_control": 0.1,
       "precision_treatment": 0.15,
       "prevention": 0.3,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.124869,
+      "late_rate_control": 0.109791,
+      "late_rate_treatment": 0.102252,
+      "union_orders_per_arm_unclustered": 26176,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 673628
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 505228
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 673628
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 505228
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 673628
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 505228
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.1,
+      "precision_treatment": 0.15,
+      "prevention": 0.3,
       "overlap": 0.3,
       "union_share_of_eligible": 0.034,
       "late_rate_in_union_without_review": 0.120588,
@@ -1366,6 +1521,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 264193
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.1,
+      "precision_treatment": 0.2,
+      "prevention": 0.1,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.149739,
+      "late_rate_control": 0.144713,
+      "late_rate_treatment": 0.139686,
+      "union_orders_per_arm_unclustered": 75797,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 1950568
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1462933
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 1950568
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1462933
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 1950568
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1462933
         }
       ]
     },
@@ -1524,6 +1729,56 @@
       "precision_control": 0.1,
       "precision_treatment": 0.2,
       "prevention": 0.2,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.149739,
+      "late_rate_control": 0.139686,
+      "late_rate_treatment": 0.129634,
+      "union_orders_per_arm_unclustered": 18102,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 465848
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 349392
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 465848
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 349392
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 465848
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 349392
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.1,
+      "precision_treatment": 0.2,
+      "prevention": 0.2,
       "overlap": 0.3,
       "union_share_of_eligible": 0.034,
       "late_rate_in_union_without_review": 0.141176,
@@ -1666,6 +1921,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 176308
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.1,
+      "precision_treatment": 0.2,
+      "prevention": 0.3,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.149739,
+      "late_rate_control": 0.13466,
+      "late_rate_treatment": 0.119582,
+      "union_orders_per_arm_unclustered": 7661,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 197151
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 147869
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 197151
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 147869
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 197151
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 147869
         }
       ]
     },
@@ -1824,6 +2129,56 @@
       "precision_control": 0.15,
       "precision_treatment": 0.25,
       "prevention": 0.1,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.199739,
+      "late_rate_control": 0.192199,
+      "late_rate_treatment": 0.187173,
+      "union_orders_per_arm_unclustered": 95511,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 2457881
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1843411
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 2457881
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1843411
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 2457881
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 1843411
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.15,
+      "precision_treatment": 0.25,
+      "prevention": 0.1,
       "overlap": 0.3,
       "union_share_of_eligible": 0.034,
       "late_rate_in_union_without_review": 0.191176,
@@ -1974,6 +2329,56 @@
       "precision_control": 0.15,
       "precision_treatment": 0.25,
       "prevention": 0.2,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.199739,
+      "late_rate_control": 0.18466,
+      "late_rate_treatment": 0.174608,
+      "union_orders_per_arm_unclustered": 22892,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 589114
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 441848
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 589114
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 441848
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 589114
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 441848
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.15,
+      "precision_treatment": 0.25,
+      "prevention": 0.2,
       "overlap": 0.3,
       "union_share_of_eligible": 0.034,
       "late_rate_in_union_without_review": 0.191176,
@@ -2116,6 +2521,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 239116
+        }
+      ]
+    },
+    {
+      "review_share": 0.02,
+      "precision_control": 0.15,
+      "precision_treatment": 0.25,
+      "prevention": 0.3,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0398,
+      "late_rate_in_union_without_review": 0.199739,
+      "late_rate_control": 0.177121,
+      "late_rate_treatment": 0.162043,
+      "union_orders_per_arm_unclustered": 9722,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 250202
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 187651
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 250202
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 187651
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 250202
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 187651
         }
       ]
     },
@@ -2274,6 +2729,56 @@
       "precision_control": 0.1,
       "precision_treatment": 0.15,
       "prevention": 0.1,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.124869,
+      "late_rate_control": 0.119843,
+      "late_rate_treatment": 0.11733,
+      "union_orders_per_arm_unclustered": 259803,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 2674297
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 2005720
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 2674297
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 2005720
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 2674297
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 2005720
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.1,
+      "precision_treatment": 0.15,
+      "prevention": 0.1,
       "overlap": 0.3,
       "union_share_of_eligible": 0.085,
       "late_rate_in_union_without_review": 0.120588,
@@ -2416,6 +2921,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 1147677
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.1,
+      "precision_treatment": 0.15,
+      "prevention": 0.2,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.124869,
+      "late_rate_control": 0.114817,
+      "late_rate_treatment": 0.109791,
+      "union_orders_per_arm_unclustered": 61948,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 637666
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 478257
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 637666
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 478257
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 637666
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 478257
         }
       ]
     },
@@ -2574,6 +3129,56 @@
       "precision_control": 0.1,
       "precision_treatment": 0.15,
       "prevention": 0.3,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.124869,
+      "late_rate_control": 0.109791,
+      "late_rate_treatment": 0.102252,
+      "union_orders_per_arm_unclustered": 26176,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 269452
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 202091
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 269452
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 202091
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 269452
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 202091
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.1,
+      "precision_treatment": 0.15,
+      "prevention": 0.3,
       "overlap": 0.3,
       "union_share_of_eligible": 0.085,
       "late_rate_in_union_without_review": 0.120588,
@@ -2716,6 +3321,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 105677
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.1,
+      "precision_treatment": 0.2,
+      "prevention": 0.1,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.149739,
+      "late_rate_control": 0.144713,
+      "late_rate_treatment": 0.139686,
+      "union_orders_per_arm_unclustered": 75797,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 780228
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 585173
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 780228
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 585173
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 780228
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 585173
         }
       ]
     },
@@ -2874,6 +3529,56 @@
       "precision_control": 0.1,
       "precision_treatment": 0.2,
       "prevention": 0.2,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.149739,
+      "late_rate_control": 0.139686,
+      "late_rate_treatment": 0.129634,
+      "union_orders_per_arm_unclustered": 18102,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 186339
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 139757
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 186339
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 139757
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 186339
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 139757
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.1,
+      "precision_treatment": 0.2,
+      "prevention": 0.2,
       "overlap": 0.3,
       "union_share_of_eligible": 0.085,
       "late_rate_in_union_without_review": 0.141176,
@@ -3016,6 +3721,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 70524
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.1,
+      "precision_treatment": 0.2,
+      "prevention": 0.3,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.149739,
+      "late_rate_control": 0.13466,
+      "late_rate_treatment": 0.119582,
+      "union_orders_per_arm_unclustered": 7661,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 78861
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 59148
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 78861
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 59148
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 78861
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 59148
         }
       ]
     },
@@ -3174,6 +3929,56 @@
       "precision_control": 0.15,
       "precision_treatment": 0.25,
       "prevention": 0.1,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.199739,
+      "late_rate_control": 0.192199,
+      "late_rate_treatment": 0.187173,
+      "union_orders_per_arm_unclustered": 95511,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 983153
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 737365
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 983153
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 737365
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 983153
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 737365
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.15,
+      "precision_treatment": 0.25,
+      "prevention": 0.1,
       "overlap": 0.3,
       "union_share_of_eligible": 0.085,
       "late_rate_in_union_without_review": 0.191176,
@@ -3324,6 +4129,56 @@
       "precision_control": 0.15,
       "precision_treatment": 0.25,
       "prevention": 0.2,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.199739,
+      "late_rate_control": 0.18466,
+      "late_rate_treatment": 0.174608,
+      "union_orders_per_arm_unclustered": 22892,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 235646
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 176740
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 235646
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 176740
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 235646
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 176740
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.15,
+      "precision_treatment": 0.25,
+      "prevention": 0.2,
       "overlap": 0.3,
       "union_share_of_eligible": 0.085,
       "late_rate_in_union_without_review": 0.191176,
@@ -3466,6 +4321,56 @@
           "covariate_rho": 0.5,
           "design_effect": 1.0,
           "n": 95647
+        }
+      ]
+    },
+    {
+      "review_share": 0.05,
+      "precision_control": 0.15,
+      "precision_treatment": 0.25,
+      "prevention": 0.3,
+      "overlap": 0.0104,
+      "union_share_of_eligible": 0.0995,
+      "late_rate_in_union_without_review": 0.199739,
+      "late_rate_control": 0.177121,
+      "late_rate_treatment": 0.162043,
+      "union_orders_per_arm_unclustered": 9722,
+      "eligible_orders_per_arm": [
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 100081
+        },
+        {
+          "icc": 0.005,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 75061
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 100081
+        },
+        {
+          "icc": 0.02,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 75061
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.0,
+          "design_effect": 1.0,
+          "n": 100081
+        },
+        {
+          "icc": 0.05,
+          "covariate_rho": 0.5,
+          "design_effect": 1.0,
+          "n": 75061
         }
       ]
     },

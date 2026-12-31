@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "kind": "historical replay",
+  "note": "Holdout orders replayed by purchase week. Not live traffic. Catch figures need every label of the week, available only from labels_complete_at. The archive holds only orders delivered before it was cut, so the last weeks keep mostly fast deliveries: their drift and catch figures are biased.",
+  "archive_sha256": "967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784",
+  "model": "Public four-input logistic, refitted on the training period with the published settings",
+  "features": [
+    "order_value",
+    "freight_value",
+    "promised_days",
+    "items_count"
+  ],
+  "capacity": 0.05,
+  "min_week_orders": 200,
+  "split": {
+    "cutoff": "2018-05-26T18:18:03+00:00",
+    "test_start": "2018-05-26T18:18:03+00:00"
+  },
+  "psi_thresholds": {
+    "stable": "< 0.1",
+    "watch": "0.1 to 0.25",
+    "drift": ">= 0.25"
+  },
+  "reference": {
+    "order_value": {
+      "type": "numeric",
+      "edges": [
+        0.85,
+        25.0,
+        39.0,
+        50.0,
+        66.89,
+        85.955,
+        105.0,
+        131.99,
+        175.1540000000014,
+        269.0,
+        13440.0
+      ],
+      "proportions": [
+        0.09955010116068576,
+        0.09861835800234267,
+        0.10100095836439144,
+        0.10074805664998403,
+        0.10008252582259611,
+        0.09923064636353957,
+        0.10072143541688851,
+        0.10004259397295283,
+        0.09885794910020232,
+        0.10114737514641678
+      ],
+      "missing_rate": 0.0,
+      "mean": 136.07018302097754
+    },
+    "freight_value": {
+      "type": "numeric",
+      "edges": [
+        0.0,
+        9.61,
+        12.79,
+        14.52,
+        15.4,
+        16.79,
+        18.16,
+        21.15,
+        26.88,
+        37.92,
+        1002.29
+      ],
+      "proportions": [
+        0.09990948780747524,
+        0.09686135661803855,
+        0.10305079331274625,
+        0.09993610904057076,
+        0.0966217655201789,
+        0.10259823235012246,
+        0.09896443403258438,
+        0.1014268980939197,
+        0.10060163986795868,
+        0.10002928335640507
+      ],
+      "missing_rate": 0.0,
+      "mean": 22.16674888190821
+    },
+    "promised_days": {
+      "type": "numeric",
+      "edges": [
+        7.002766203703704,
+        14.521452546296297,
+        18.25110185185185,
+        20.33965625,
+        22.07988425925926,
+        23.49373263888889,
+        25.328659722222223,
+        27.335265046296296,
+        30.099219907407416,
+        34.00001851851852,
+        155.13546296296298
+      ],
+      "proportions": [
+        0.10000266212330955,
+        0.10000266212330955,
+        0.10000266212330955,
+        0.09998935150676179,
+        0.10000266212330955,
+        0.10000266212330955,
+        0.09998935150676179,
+        0.10000266212330955,
+        0.10000266212330955,
+        0.10000266212330955
+      ],
+      "missing_rate": 0.0,
+      "mean": 24.309518217920427
+    },
+    "items_count": {
+      "type": "numeric",
+      "edges": [
+        1.0,
+        2.0,
+        21.0
+      ],
+      "proportions": [
+        0.8989990416356085,
+        0.10100095836439144
+      ],
+      "missing_rate": 0.0,
+      "mean": 1.143794590565435
+    }
+  },
+  "weeks": [
+    {
+      "week_start": "2018-05-28",
+      "orders": 1075,
+      "late": 4,
+      "psi": {
+        "order_value": 0.0232,
+        "freight_value": 0.2366,
+        "promised_days": 2.4534,
+        "items_count": 0.0001
+      },
+      "max_psi": 2.4534,
+      "drift_status": "significant_shift",
+      "reviewed": 54,
+      "late_caught_model": 1,
+      "late_caught_shortest_promise": 0,
+      "labels_complete_at": "2018-10-17"
+    },
+    {
+      "week_start": "2018-06-04",
+      "orders": 1421,
+      "late": 18,
+      "psi": {
+        "order_value": 0.011,
+        "freight_value": 0.3756,
+        "promised_days": 1.0355,
+        "items_count": 0.0014
+      },
+      "max_psi": 1.0355,
+      "drift_status": "significant_shift",
+      "reviewed": 71,
+      "late_caught_model": 2,
+      "late_caught_shortest_promise": 4,
+      "labels_complete_at": "2018-08-17"
+    },
+    {
+      "week_start": "2018-06-11",
+      "orders": 1497,
+      "late": 26,
+      "psi": {
+        "order_value": 0.0219,
+        "freight_value": 0.299,
+        "promised_days": 0.2373,
+        "items_count": 0.0
+      },
+      "max_psi": 0.299,
+      "drift_status": "significant_shift",
+      "reviewed": 75,
+      "late_caught_model": 4,
+      "late_caught_shortest_promise": 3,
+      "labels_complete_at": "2018-08-10"
+    },
+    {
+      "week_start": "2018-06-18",
+      "orders": 1442,
+      "late": 14,
+      "psi": {
+        "order_value": 0.0165,
+        "freight_value": 0.2893,
+        "promised_days": 0.2691,
+        "items_count": 0.0
+      },
+      "max_psi": 0.2893,
+      "drift_status": "significant_shift",
+      "reviewed": 72,
+      "late_caught_model": 2,
+      "late_caught_shortest_promise": 1,
+      "labels_complete_at": "2018-09-05"
+    },
+    {
+      "week_start": "2018-06-25",
+      "orders": 1378,
+      "late": 10,
+      "psi": {
+        "order_value": 0.0199,
+        "freight_value": 0.4031,
+        "promised_days": 0.0254,
+        "items_count": 0.0002
+      },
+      "max_psi": 0.4031,
+      "drift_status": "significant_shift",
+      "reviewed": 69,
+      "late_caught_model": 1,
+      "late_caught_shortest_promise": 1,
+      "labels_complete_at": "2018-09-12"
+    },
+    {
+      "week_start": "2018-07-02",
+      "orders": 1178,
+      "late": 17,
+      "psi": {
+        "order_value": 0.0362,
+        "freight_value": 0.2578,
+        "promised_days": 0.0882,
+        "items_count": 0.0022
+      },
+      "max_psi": 0.2578,
+      "drift_status": "significant_shift",
+      "reviewed": 59,
+      "late_caught_model": 0,
+      "late_caught_shortest_promise": 0,
+      "labels_complete_at": "2018-09-19"
+    },
+    {
+      "week_start": "2018-07-09",
+      "orders": 972,
+      "late": 52,
+      "psi": {
+        "order_value": 0.0326,
+        "freight_value": 0.4888,
+        "promised_days": 0.1756,
+        "items_count": 0.0052
+      },
+      "max_psi": 0.4888,
+      "drift_status": "significant_shift",
+      "reviewed": 49,
+      "late_caught_model": 0,
+      "late_caught_shortest_promise": 3,
+      "labels_complete_at": "2018-09-21"
+    },
+    {
+      "week_start": "2018-07-16",
+      "orders": 1649,
+      "late": 49,
+      "psi": {
+        "order_value": 0.0126,
+        "freight_value": 0.3222,
+        "promised_days": 0.4481,
+        "items_count": 0.0026
+      },
+      "max_psi": 0.4481,
+      "drift_status": "significant_shift",
+      "reviewed": 82,
+      "late_caught_model": 3,
+      "late_caught_shortest_promise": 3,
+      "labels_complete_at": "2018-09-27"
+    },
+    {
+      "week_start": "2018-07-23",
+      "orders": 1610,
+      "late": 44,
+      "psi": {
+        "order_value": 0.0122,
+        "freight_value": 0.3439,
+        "promised_days": 0.5974,
+        "items_count": 0.0001
+      },
+      "max_psi": 0.5974,
+      "drift_status": "significant_shift",
+      "reviewed": 80,
+      "late_caught_model": 4,
+      "late_caught_shortest_promise": 3,
+      "labels_complete_at": "2018-09-20"
+    },
+    {
+      "week_start": "2018-07-30",
+      "orders": 2002,
+      "late": 184,
+      "psi": {
+        "order_value": 0.0171,
+        "freight_value": 0.2763,
+        "promised_days": 1.2912,
+        "items_count": 0.0012
+      },
+      "max_psi": 1.2912,
+      "drift_status": "significant_shift",
+      "reviewed": 100,
+      "late_caught_model": 8,
+      "late_caught_shortest_promise": 25,
+      "labels_complete_at": "2018-10-02"
+    },
+    {
+      "week_start": "2018-08-06",
+      "orders": 1931,
+      "late": 165,
+      "psi": {
+        "order_value": 0.014,
+        "freight_value": 0.3087,
+        "promised_days": 1.2866,
+        "items_count": 0.0002
+      },
+      "max_psi": 1.2866,
+      "drift_status": "significant_shift",
+      "reviewed": 97,
+      "late_caught_model": 11,
+      "late_caught_shortest_promise": 45,
+      "labels_complete_at": "2018-09-19"
+    },
+    {
+      "week_start": "2018-08-13",
+      "orders": 1839,
+      "late": 67,
+      "psi": {
+        "order_value": 0.025,
+        "freight_value": 0.2514,
+        "promised_days": 1.1427,
+        "items_count": 0.0074
+      },
+      "max_psi": 1.1427,
+      "drift_status": "significant_shift",
+      "reviewed": 92,
+      "late_caught_model": 4,
+      "late_caught_shortest_promise": 7,
+      "labels_complete_at": "2018-09-13"
+    },
+    {
+      "week_start": "2018-08-20",
+      "orders": 1054,
+      "late": 23,
+      "psi": {
+        "order_value": 0.0242,
+        "freight_value": 0.3365,
+        "promised_days": 1.6746,
+        "items_count": 0.0001
+      },
+      "max_psi": 1.6746,
+      "drift_status": "significant_shift",
+      "reviewed": 53,
+      "late_caught_model": 1,
+      "late_caught_shortest_promise": 9,
+      "labels_complete_at": "2018-09-10"
+    }
+  ]
+}

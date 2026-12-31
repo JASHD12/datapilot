@@ -1,8 +1,12 @@
 # DataPilot · Delivery operations analyst
 
-**You can review 40 of 400 orders. Which ones do you check first?**
+**You can check 5% of new orders before they run late. Which ones do you pick?**
 
-In a historical Olist sample of 400 orders, checking the shortest delivery promises first caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. DataPilot lets you change the review limit and inspect the DuckDB query behind each count. Eleven late orders are too few to rank the two methods; the same comparison on the full chronological holdout is declared and [waits for a run on the pinned archive](docs/TASKS.md#f2--lead-numbers-from-the-full-holdout).
+On 19,294 later orders from the Olist marketplace, 674 of them late, a simple rule beat every model. Checking the 965 orders with the **shortest delivery promise caught 168 late ones** (95% interval 147 to 192). The best of three new models, with 23 inputs, caught 86; the public four-input model caught 42 (30 to 55); a random pick would find about 34. The metric, the models and the decision rule were [fixed before scoring](docs/EXPERIMENT_PROTOCOL.md).
+
+**The limit:** with a separate list of 6 orders for each day, the rule caught 51 and the best model 48, so no difference shows. [Full result](docs/BENCHMARKS.md#v2-which-orders-to-check-first).
+
+In the demo you can review 40 of 400 orders yourself. In that sample the shortest promises caught **6 of 11 late orders**. Ranking by logistic regression caught **1**. Change the review limit and inspect the DuckDB query behind each count.
 
 [**Try the delivery analyst →**](https://datapilot-analyst.pages.dev/#analyst) · [Guided tour](https://datapilot-analyst.pages.dev/?tour=1) · [Evaluations](https://datapilot-analyst.pages.dev/#evaluations) · [API docs](https://jash700-datapilot-api.hf.space/docs)
 
@@ -43,7 +47,7 @@ Earlier releases are in the [changelog](CHANGELOG.md).
 
 At a fixed threshold, the model flagged 11,775 of 19,294 orders in the [chronological holdout](docs/BENCHMARKS.md). It caught 587 of 674 late deliveries and raised 11,188 false alarms. That gives **87.09% recall at 4.99% precision**.
 
-The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) takes 400 evenly spaced orders from that holdout and allows just 40 reviews. Random selection would find 1.1 late orders on average. With only 11 late orders in the sample, the result needs validation on later periods. It cannot establish how many delays a review would prevent.
+The [queue comparison](docs/ANALYST.md#what-changes-at-a-fixed-review-capacity) takes 400 evenly spaced orders from that holdout and allows just 40 reviews. Random selection would find 1.1 late orders on average. With only 11 late orders in the sample, it cannot rank the methods on its own; the [full holdout](docs/BENCHMARKS.md#v2-which-orders-to-check-first) does. Neither can establish how many delays a review would prevent.
 
 ## How it works
 

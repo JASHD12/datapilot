@@ -117,10 +117,10 @@ def test_ops_summary_and_schema(public):
     assert summary["outcomes"] == {"answered": 1.0, "refused": 1.0}
     assert summary["planner"] == {"rules": "rules-v1", "llm_mode": "off", "prompt_version": "hybrid-planner-v1"}
     assert summary["latency"]["count"] == 2 and summary["latency"]["p95_seconds_at_most"] > 0
-    assert summary["queue"]["depth"] == 0 and summary["uptime_seconds"] >= 0 and summary["marts"] is False
+    assert summary["queue"]["depth"] == 0 and summary["uptime_seconds"] >= 0 and summary["marts"] is True
     assert public.get("/v1/ops/summary").headers["cache-control"] == "no-store"
     schema = public.get("/v1/analyst/schema").json()
-    assert schema["available"] is False and schema["tables"] == []
+    assert schema["available"] is True and len(schema["tables"]) == 7
     refused = public.post("/v1/analyst/ask", json={"question": "What is the refund policy?"}).json()
     assert refused["decision"] == {"stage": "blocklist", "code": "policy_or_contract"} and refused["tools"] == []
 

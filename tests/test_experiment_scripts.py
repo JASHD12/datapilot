@@ -27,6 +27,11 @@ def test_ranks_break_ties_by_row_order():
     assert train.ranks(np.array([0.5, 0.9, 0.5, 0.1])).tolist() == [1, 0, 2, 3]
 
 
+def test_list_overlap_is_the_shared_part_of_the_top_k():
+    rank = {"base": np.array([0, 1, 2, 3]), "half": np.array([0, 3, 2, 1]), "same": np.array([1, 0, 3, 2])}
+    assert train.list_overlap(rank, "base", 2) == {"half": 0.5, "same": 1.0}
+
+
 def test_capacity_table_counts_and_lift():
     y = np.zeros(1000, dtype=int)
     y[:20] = 1
