@@ -8,10 +8,11 @@ import {
   pretty,
   publicData,
   showConnection,
-} from './analyst-ui.js?v=0.10.0-5ea342dd';
-import {readJSON} from './api-client.js?v=0.10.0-5ea342dd';
-import {loadHybrid} from './planner-comparison.js?v=0.10.0-5ea342dd';
-import {esc, nearest} from './ui.js?v=0.10.0-5ea342dd';
+} from './analyst-ui.js?v=0.10.0-07304778';
+import {readJSON} from './api-client.js?v=0.10.0-07304778';
+import {loadHybrid} from './planner-comparison.js?v=0.10.0-07304778';
+import {loadRuleStudy} from './rule-study.js?v=0.10.0-07304778';
+import {esc, nearest} from './ui.js?v=0.10.0-07304778';
 
 // These are separate studies with different denominators. Do not combine their scores.
 function evaluationComparisons(report) {
@@ -207,6 +208,7 @@ function wireReport(panel) {
     ['Retrieval', '.dp-retrieval'],
     ['Performance', '.dp-performance'],
     ['Checks', '.dp-checks'],
+    ['Rule or model', '.dp-rule'],
     ['Golden set', '.dp-hybrid'],
   ];
   const nav = panel.querySelector('.dp-report-nav');
@@ -304,9 +306,11 @@ export async function mount(root, {indicator, base, config, signal}) {
       'Ask the analyst',
     ) +
     `<section class="dp-card dp-evaluation" aria-busy="true">Loading saved results…</section>
+    <section class="dp-card dp-evaluation dp-rule" aria-busy="true">Loading the rule comparison…</section>
     <section class="dp-card dp-evaluation dp-hybrid" aria-busy="true">Loading the planner comparison…</section>${publicData}`;
   const panel = root.querySelector('.dp-evaluation');
   loadHybrid(root.querySelector('.dp-hybrid'), signal);
+  loadRuleStudy(root.querySelector('.dp-rule'), signal);
   showConnection(indicator, 'Loading checks');
   const reports = [
     ...(base ? [[base + '/v1/evaluations/latest', 'API report']] : []),

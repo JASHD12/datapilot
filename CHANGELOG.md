@@ -5,7 +5,7 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- A second dataset is declared: does a simple deadline rule also beat trained models on 6.1 million courier pickups (LaDe-P)? The [protocol](docs/EXPERIMENT_PROTOCOL_LADE.md) was committed before the code, and the code before any score.
+- **Second dataset: the simple rule does not hold on LaDe-P.** On 1.1 million courier pickups boosting caught 8,871 of 22,242 late ones at 5 % capacity, the deadline rule 1,744. Most of the gain comes from courier history. The [protocol](docs/EXPERIMENT_PROTOCOL_LADE.md) was committed before the code, and the code before the score. The Evaluations page shows both datasets side by side.
 - **Result of the full holdout (v2).** At 5 % capacity shortest promise caught 168 of 674 late orders, the best of three new models 86. With one list per day no difference shows. Both were declared before scoring ([benchmarks](docs/BENCHMARKS.md)).
 - Seven aggregate tables from the pinned archive, a 13-week monitoring replay and the capacity curve are part of the release files. The planner page now also counts the 34 questions about these tables; `rules-v1` gets none right.
 - The two rankings share 1 % of their lists; the test design uses this measured overlap beside the assumed ones.

@@ -1,9 +1,9 @@
 /** One question to a language model, with and without evidence. Saved runs first; live only where the model is connected. */
-import {copyLink, number} from './analyst-ui.js?v=0.10.0-5ea342dd';
-import {readJSON} from './api-client.js?v=0.10.0-5ea342dd';
-import {proofLinks, setSource} from './demo-parts.js?v=0.10.0-5ea342dd';
-import {shareLink} from './live.js?v=0.10.0-5ea342dd';
-import {$, esc, nearest} from './ui.js?v=0.10.0-5ea342dd';
+import {copyLink, number} from './analyst-ui.js?v=0.10.0-07304778';
+import {readJSON} from './api-client.js?v=0.10.0-07304778';
+import {proofLinks, setSource} from './demo-parts.js?v=0.10.0-07304778';
+import {shareLink} from './live.js?v=0.10.0-07304778';
+import {$, esc, nearest} from './ui.js?v=0.10.0-07304778';
 
 /** The study questions of the test split, in the order they are offered. */
 const CASES = [
@@ -141,7 +141,7 @@ export function mount(root, {base, signal, share}) {
       showSaved((shared || CASES[0])[0]);
       // Only the static site can have a model next to it. This check does not call the model.
       if (base && new URL(base).origin === location.origin) return;
-      const {GenerationClient} = await import('./generation.js?v=0.10.0-5ea342dd');
+      const {GenerationClient} = await import('./generation.js?v=0.10.0-07304778');
       client = new GenerationClient({timeoutMs: 60000});
       const info = await client.load().catch(() => null);
       if (signal.aborted || info?.ready !== true) return;

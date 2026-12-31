@@ -64,6 +64,8 @@
 !frontend/queue-panel.js
 !frontend/review-queue.js
 !frontend/roles.js
+!frontend/rule-study.js
+!frontend/rule-study.json
 !frontend/sample-training.js
 !frontend/scorer.js
 !frontend/semantic-search.js

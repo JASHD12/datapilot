@@ -1,0 +1,1401 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": "3386f75eb3b19cfd40eeef6ee7275d4eba31d72f06e803664de99471ceed94b5",
+  "source": {
+    "dataset": "Cainiao-AI/LaDe-P",
+    "revision": "f1ddd8dd163028dd5a8ab7d7c83b198ebd2f2167",
+    "files_sha256": {
+      "pickup_cq-00000-of-00001-a172031e5392f9d3.parquet": "2aaf370433a6b0f346980493c9f4d145d6feda642d492282eb0b50a0b39fc212",
+      "pickup_hz-00000-of-00001-2641abebfe50648a.parquet": "89be9318ed7a7231cc66155df351e4d01c5c998f5c9b8eb372e691943b9cffdc",
+      "pickup_jl-00000-of-00001-9b430a56a935f284.parquet": "043bdc91ff0c5906ac810e6097407226bc2c51da68bda6f40727f57aaf2737f9",
+      "pickup_sh-00000-of-00001-79fabe8088e723a2.parquet": "b2e52986c9e3f9c9b62bf966cfa54db2034337922a9b6baa2aede12a663179a2",
+      "pickup_yt-00000-of-00001-6d21a4dccd28ee03.parquet": "4c0263b4f33d5c21cc057842d96d18fb893d0bf79356e6cc784edf4c27b07a21"
+    }
+  },
+  "rows": {
+    "rows": 6136147,
+    "missing_time": 0,
+    "window_ends_first": 0,
+    "picked_before_accepted": 0,
+    "repeated_ids": 0,
+    "usable": 6136147
+  },
+  "cut": "2022-09-28T08:00:00",
+  "jobs": {
+    "listed": 5503127,
+    "never_listed": 633020,
+    "test_accepted": 1234186,
+    "test_picked_up_within_the_hour": 135099,
+    "test_late_among_all_accepted": 22311,
+    "train_listed_with_known_outcome": 4391808,
+    "train_removed_outcome_pending": 12280,
+    "final_model_rows": 1000000
+  },
+  "inputs": [
+    {
+      "name": "minutes_left",
+      "source": "job",
+      "kind": "numeric"
+    },
+    {
+      "name": "window_minutes",
+      "source": "job",
+      "kind": "numeric"
+    },
+    {
+      "name": "minutes_to_start",
+      "source": "job",
+      "kind": "numeric"
+    },
+    {
+      "name": "hour",
+      "source": "job",
+      "kind": "numeric"
+    },
+    {
+      "name": "weekday",
+      "source": "job",
+      "kind": "categorical"
+    },
+    {
+      "name": "city",
+      "source": "job",
+      "kind": "categorical"
+    },
+    {
+      "name": "area_type",
+      "source": "job",
+      "kind": "categorical"
+    },
+    {
+      "name": "courier_open",
+      "source": "history",
+      "kind": "numeric"
+    },
+    {
+      "name": "courier_done",
+      "source": "history",
+      "kind": "numeric"
+    },
+    {
+      "name": "courier_done_3h",
+      "source": "history",
+      "kind": "numeric"
+    },
+    {
+      "name": "courier_late_share",
+      "source": "history",
+      "kind": "numeric"
+    },
+    {
+      "name": "region_late_share",
+      "source": "history",
+      "kind": "numeric"
+    },
+    {
+      "name": "area_late_share",
+      "source": "history",
+      "kind": "numeric"
+    },
+    {
+      "name": "city_late_share_7d",
+      "source": "history",
+      "kind": "numeric"
+    }
+  ],
+  "selection": {
+    "windows": [
+      {
+        "fit": 300000,
+        "judge_jobs": 138625,
+        "judge_lists": 300
+      },
+      {
+        "fit": 300000,
+        "judge_jobs": 125005,
+        "judge_lists": 300
+      },
+      {
+        "fit": 300000,
+        "judge_jobs": 142312,
+        "judge_lists": 300
+      }
+    ],
+    "logit_full": {
+      "chosen": "fixed (balanced logistic)"
+    },
+    "hgb_full": {
+      "chosen": {
+        "params": {
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 15,
+          "l2_regularization": 1.0
+        },
+        "iterations": 200,
+        "mean_caught_at_5pct": 1101.333
+      },
+      "grid": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1064.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1088.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1093.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1090.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1091.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1082.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1067.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1089.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1095.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1101.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1100.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1097.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1070.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1091.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1093.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1095.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1091.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1079.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1070.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1091.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1099.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1097.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1091.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1086.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1070.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1076.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1074.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1072.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1056.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1042.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1075.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1080.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1084.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1080.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1076.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1071.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1056.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1049.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1043.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1022.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1009.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1002.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 1075.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 1077.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 1077.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 1070.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 1066.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 1052.667
+        }
+      ]
+    },
+    "hgb_job_only": {
+      "chosen": {
+        "params": {
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 15,
+          "l2_regularization": 1.0
+        },
+        "iterations": 50,
+        "mean_caught_at_5pct": 356.333
+      },
+      "grid": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 352.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 356.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 354.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 353.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 352.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 348.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 356.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 356.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 352.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 352.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 351.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 351.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 346.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 345.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 343.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 339.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 339.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 335.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 343.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 343.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 349.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 346.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 345.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 345.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 346.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 340.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 338.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 338.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 334.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 335.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 354.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 352.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 346.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 343.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 344.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 337.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 349.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 341.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 341.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 334.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 329.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 326.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 50,
+          "mean_caught_at_5pct": 348.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 100,
+          "mean_caught_at_5pct": 347.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 150,
+          "mean_caught_at_5pct": 343.667
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 200,
+          "mean_caught_at_5pct": 335.333
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 250,
+          "mean_caught_at_5pct": 335.0
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          },
+          "iterations": 300,
+          "mean_caught_at_5pct": 332.333
+        }
+      ]
+    }
+  },
+  "test": {
+    "jobs": 1099039,
+    "late": 22242,
+    "lists": 2321,
+    "capacity": [
+      {
+        "capacity": 0.01,
+        "checks": 10954,
+        "random_expected": 222.2,
+        "late_caught": {
+          "least_time_left": 491,
+          "most_open_jobs": 1398,
+          "logit_full": 3022,
+          "hgb_full": 3152,
+          "hgb_job_only": 568
+        }
+      },
+      {
+        "capacity": 0.02,
+        "checks": 21958,
+        "random_expected": 443.9,
+        "late_caught": {
+          "least_time_left": 792,
+          "most_open_jobs": 2422,
+          "logit_full": 4729,
+          "hgb_full": 5111,
+          "hgb_job_only": 1002
+        }
+      },
+      {
+        "capacity": 0.05,
+        "checks": 54989,
+        "random_expected": 1111.0,
+        "late_caught": {
+          "least_time_left": 1744,
+          "most_open_jobs": 4289,
+          "logit_full": 8071,
+          "hgb_full": 8871,
+          "hgb_job_only": 2163
+        }
+      },
+      {
+        "capacity": 0.1,
+        "checks": 109943,
+        "random_expected": 2222.9,
+        "late_caught": {
+          "least_time_left": 3403,
+          "most_open_jobs": 6366,
+          "logit_full": 10964,
+          "hgb_full": 12084,
+          "hgb_job_only": 3926
+        }
+      }
+    ],
+    "days": 34,
+    "average_precision": {
+      "least_time_left": 0.024817,
+      "most_open_jobs": 0.048734,
+      "logit_full": 0.186312,
+      "hgb_full": 0.222144,
+      "hgb_job_only": 0.037415
+    }
+  },
+  "comparison_at_5pct": {
+    "base": "least_time_left",
+    "bootstrap": {
+      "unit": "calendar day",
+      "resamples": 2000,
+      "seed": 42
+    },
+    "differences": {
+      "most_open_jobs": {
+        "late_caught_per_100_checks": 4.628,
+        "interval_95": [
+          3.663,
+          5.62
+        ],
+        "reading": "beats the rule"
+      },
+      "logit_full": {
+        "late_caught_per_100_checks": 11.506,
+        "interval_95": [
+          10.096,
+          12.797
+        ],
+        "reading": "beats the rule"
+      },
+      "hgb_full": {
+        "late_caught_per_100_checks": 12.961,
+        "interval_95": [
+          11.39,
+          14.417
+        ],
+        "reading": "beats the rule"
+      },
+      "hgb_job_only": {
+        "late_caught_per_100_checks": 0.762,
+        "interval_95": [
+          0.56,
+          0.975
+        ],
+        "reading": "beats the rule"
+      }
+    }
+  },
+  "verdict": "the simple rule does not hold",
+  "by_city": {
+    "Chongqing": {
+      "jobs": 196515,
+      "late": 4733,
+      "lists": 474,
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "checks": 1949,
+          "random_expected": 47.3,
+          "late_caught": {
+            "least_time_left": 64,
+            "most_open_jobs": 466,
+            "logit_full": 541,
+            "hgb_full": 643,
+            "hgb_job_only": 72
+          }
+        },
+        {
+          "capacity": 0.02,
+          "checks": 3928,
+          "random_expected": 94.6,
+          "late_caught": {
+            "least_time_left": 123,
+            "most_open_jobs": 806,
+            "logit_full": 929,
+            "hgb_full": 1080,
+            "hgb_job_only": 138
+          }
+        },
+        {
+          "capacity": 0.05,
+          "checks": 9842,
+          "random_expected": 236.9,
+          "late_caught": {
+            "least_time_left": 314,
+            "most_open_jobs": 1347,
+            "logit_full": 1825,
+            "hgb_full": 1981,
+            "hgb_job_only": 355
+          }
+        },
+        {
+          "capacity": 0.1,
+          "checks": 19652,
+          "random_expected": 473.3,
+          "late_caught": {
+            "least_time_left": 760,
+            "most_open_jobs": 1883,
+            "logit_full": 2620,
+            "hgb_full": 2712,
+            "hgb_job_only": 780
+          }
+        }
+      ]
+    },
+    "Hangzhou": {
+      "jobs": 382746,
+      "late": 9317,
+      "lists": 534,
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "checks": 3826,
+          "random_expected": 93.1,
+          "late_caught": {
+            "least_time_left": 133,
+            "most_open_jobs": 376,
+            "logit_full": 936,
+            "hgb_full": 879,
+            "hgb_job_only": 153
+          }
+        },
+        {
+          "capacity": 0.02,
+          "checks": 7635,
+          "random_expected": 185.9,
+          "late_caught": {
+            "least_time_left": 238,
+            "most_open_jobs": 671,
+            "logit_full": 1468,
+            "hgb_full": 1477,
+            "hgb_job_only": 283
+          }
+        },
+        {
+          "capacity": 0.05,
+          "checks": 19134,
+          "random_expected": 465.1,
+          "late_caught": {
+            "least_time_left": 655,
+            "most_open_jobs": 1286,
+            "logit_full": 2364,
+            "hgb_full": 2666,
+            "hgb_job_only": 693
+          }
+        },
+        {
+          "capacity": 0.1,
+          "checks": 38272,
+          "random_expected": 931.7,
+          "late_caught": {
+            "least_time_left": 1272,
+            "most_open_jobs": 2158,
+            "logit_full": 3344,
+            "hgb_full": 4032,
+            "hgb_job_only": 1389
+          }
+        }
+      ]
+    },
+    "Jilin": {
+      "jobs": 42491,
+      "late": 83,
+      "lists": 365,
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "checks": 416,
+          "random_expected": 0.8,
+          "late_caught": {
+            "least_time_left": 4,
+            "most_open_jobs": 9,
+            "logit_full": 10,
+            "hgb_full": 15,
+            "hgb_job_only": 5
+          }
+        },
+        {
+          "capacity": 0.02,
+          "checks": 862,
+          "random_expected": 1.6,
+          "late_caught": {
+            "least_time_left": 6,
+            "most_open_jobs": 14,
+            "logit_full": 15,
+            "hgb_full": 29,
+            "hgb_job_only": 7
+          }
+        },
+        {
+          "capacity": 0.05,
+          "checks": 2136,
+          "random_expected": 4.2,
+          "late_caught": {
+            "least_time_left": 9,
+            "most_open_jobs": 24,
+            "logit_full": 24,
+            "hgb_full": 47,
+            "hgb_job_only": 12
+          }
+        },
+        {
+          "capacity": 0.1,
+          "checks": 4271,
+          "random_expected": 8.3,
+          "late_caught": {
+            "least_time_left": 17,
+            "most_open_jobs": 29,
+            "logit_full": 39,
+            "hgb_full": 60,
+            "hgb_job_only": 18
+          }
+        }
+      ]
+    },
+    "Shanghai": {
+      "jobs": 282991,
+      "late": 7458,
+      "lists": 524,
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "checks": 2828,
+          "random_expected": 74.6,
+          "late_caught": {
+            "least_time_left": 277,
+            "most_open_jobs": 539,
+            "logit_full": 1363,
+            "hgb_full": 1441,
+            "hgb_job_only": 269
+          }
+        },
+        {
+          "capacity": 0.02,
+          "checks": 5650,
+          "random_expected": 148.8,
+          "late_caught": {
+            "least_time_left": 404,
+            "most_open_jobs": 915,
+            "logit_full": 2089,
+            "hgb_full": 2287,
+            "hgb_job_only": 470
+          }
+        },
+        {
+          "capacity": 0.05,
+          "checks": 14160,
+          "random_expected": 372.6,
+          "late_caught": {
+            "least_time_left": 727,
+            "most_open_jobs": 1595,
+            "logit_full": 3560,
+            "hgb_full": 3834,
+            "hgb_job_only": 971
+          }
+        },
+        {
+          "capacity": 0.1,
+          "checks": 28309,
+          "random_expected": 744.8,
+          "late_caught": {
+            "least_time_left": 1278,
+            "most_open_jobs": 2234,
+            "logit_full": 4599,
+            "hgb_full": 4858,
+            "hgb_job_only": 1573
+          }
+        }
+      ]
+    },
+    "Yantai": {
+      "jobs": 194296,
+      "late": 651,
+      "lists": 424,
+      "capacity": [
+        {
+          "capacity": 0.01,
+          "checks": 1935,
+          "random_expected": 6.4,
+          "late_caught": {
+            "least_time_left": 13,
+            "most_open_jobs": 8,
+            "logit_full": 172,
+            "hgb_full": 174,
+            "hgb_job_only": 69
+          }
+        },
+        {
+          "capacity": 0.02,
+          "checks": 3883,
+          "random_expected": 12.9,
+          "late_caught": {
+            "least_time_left": 21,
+            "most_open_jobs": 16,
+            "logit_full": 228,
+            "hgb_full": 238,
+            "hgb_job_only": 104
+          }
+        },
+        {
+          "capacity": 0.05,
+          "checks": 9717,
+          "random_expected": 32.3,
+          "late_caught": {
+            "least_time_left": 39,
+            "most_open_jobs": 37,
+            "logit_full": 298,
+            "hgb_full": 343,
+            "hgb_job_only": 132
+          }
+        },
+        {
+          "capacity": 0.1,
+          "checks": 19439,
+          "random_expected": 64.8,
+          "late_caught": {
+            "least_time_left": 76,
+            "most_open_jobs": 62,
+            "logit_full": 362,
+            "hgb_full": 422,
+            "hgb_job_only": 166
+          }
+        }
+      ]
+    }
+  }
+}

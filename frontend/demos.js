@@ -1,16 +1,16 @@
 /** The live demos. Each one is a module that loads when it is opened. Nothing runs until a visitor starts it. */
-import {publicData, showConnection} from './analyst-ui.js?v=0.10.0-5ea342dd';
-import {readJSON} from './api-client.js?v=0.10.0-5ea342dd';
-import {esc} from './ui.js?v=0.10.0-5ea342dd';
+import {publicData, showConnection} from './analyst-ui.js?v=0.10.0-07304778';
+import {readJSON} from './api-client.js?v=0.10.0-07304778';
+import {esc} from './ui.js?v=0.10.0-07304778';
 
 /** @type {Record<string, {name: string, load: () => Promise<{mount: (root: HTMLElement, context: any) => void}>}>} */
 const demos = {
-  break: {name: 'Try to break it', load: () => import('./demo-break.js?v=0.10.0-5ea342dd')},
-  tables: {name: 'Query the tables', load: () => import('./demo-tables.js?v=0.10.0-5ea342dd')},
-  connect: {name: 'Connect your tools', load: () => import('./demo-connect.js?v=0.10.0-5ea342dd')},
-  search: {name: 'Inspect the search', load: () => import('./demo-search.js?v=0.10.0-5ea342dd')},
-  model: {name: 'Model with evidence', load: () => import('./demo-model.js?v=0.10.0-5ea342dd')},
-  planner: {name: 'Planner errors', load: () => import('./demo-planner.js?v=0.10.0-5ea342dd')},
+  break: {name: 'Try to break it', load: () => import('./demo-break.js?v=0.10.0-07304778')},
+  tables: {name: 'Query the tables', load: () => import('./demo-tables.js?v=0.10.0-07304778')},
+  connect: {name: 'Connect your tools', load: () => import('./demo-connect.js?v=0.10.0-07304778')},
+  search: {name: 'Inspect the search', load: () => import('./demo-search.js?v=0.10.0-07304778')},
+  model: {name: 'Model with evidence', load: () => import('./demo-model.js?v=0.10.0-07304778')},
+  planner: {name: 'Planner errors', load: () => import('./demo-planner.js?v=0.10.0-07304778')},
 };
 
 /**
