@@ -123,6 +123,61 @@ def bootstrap(rank_by_policy: dict[str, np.ndarray], y: np.ndarray, pairs: list[
     return out
 
 
+def daily_queues(
+    days: pd.Series, training_days: pd.Series, scores: dict[str, np.ndarray], y: np.ndarray, base: str
+) -> dict:
+    """Protocol 2.1, secondary: one fixed-size queue per calendar day, compared by a bootstrap over ISO weeks."""
+    day = pd.to_datetime(days).dt.normalize().reset_index(drop=True)
+    past = pd.to_datetime(training_days).dt.normalize()
+    calendar = pd.date_range(day.min(), day.max(), freq="D")
+    training_span = (past.max() - past.min()).days + 1
+    slots = max(1, int(round(SELECT_AT * len(past) / training_span)))
+    volume = day.value_counts().reindex(calendar, fill_value=0)
+    reviewed = np.minimum(volume.to_numpy(), slots)
+
+    caught_by_day: dict[str, np.ndarray] = {}
+    table: dict[str, Any] = {}
+    for policy, score in scores.items():
+        frame = pd.DataFrame({"day": day, "rank": ranks(score), "late": y}).sort_values(["day", "rank"])
+        queue = frame[frame.groupby("day").cumcount() < slots]
+        hits = queue.groupby("day")["late"].sum().reindex(calendar, fill_value=0).to_numpy()
+        caught_by_day[policy] = hits
+        table[policy] = {
+            "late_caught": int(hits.sum()),
+            "late_missed": int(y.sum() - hits.sum()),
+            "precision": round(float(hits.sum() / reviewed.sum()), 6),
+            "mean_daily_precision": round(float((hits[reviewed > 0] / reviewed[reviewed > 0]).mean()), 6),
+        }
+
+    iso = calendar.isocalendar()
+    week = pd.factorize(iso["year"].astype(int) * 100 + iso["week"].astype(int))[0]
+    weeks = int(week.max()) + 1
+    reviewed_by_week = np.bincount(week, weights=reviewed, minlength=weeks)
+    draws = np.random.default_rng(SEED).integers(0, weeks, (BOOTSTRAP, weeks))
+    differences = {}
+    for policy in scores:
+        if policy == base:
+            continue
+        gain = np.bincount(week, weights=caught_by_day[policy] - caught_by_day[base], minlength=weeks)
+        sampled = 100 * gain[draws].sum(axis=1) / reviewed_by_week[draws].sum(axis=1)
+        low, high = (round(float(v), 3) for v in np.percentile(sampled, [2.5, 97.5]))
+        differences[f"{policy} - {base}"] = {
+            "late_caught_per_100_reviewed": round(float(100 * gain.sum() / reviewed.sum()), 3),
+            "interval_95": [low, high],
+            "reading": "no difference shown" if low <= 0 <= high else ("higher" if low > 0 else "lower"),
+        }
+    return {
+        "label": "secondary; does not change the recommendation",
+        "days": len(calendar),
+        "slots_per_day": slots,
+        "reviewed": int(reviewed.sum()),
+        "unused_slots": int(slots * len(calendar) - reviewed.sum()),
+        "policies": table,
+        "bootstrap": {"unit": "ISO week", "weeks": weeks, "resamples": BOOTSTRAP, "seed": SEED},
+        "differences": differences,
+    }
+
+
 def reliability(prob: np.ndarray, y: np.ndarray, bins: int = 10) -> list[dict]:
     edges = np.quantile(prob, np.linspace(0, 1, bins + 1))
     index = np.clip(np.searchsorted(edges, prob, side="right") - 1, 0, bins - 1)
@@ -298,6 +353,14 @@ def run(zip_path: Path, dry_run: bool) -> tuple[dict, dict]:
     pairs = [(c, b) for c in CANDIDATES for b in ("shortest_promise", "public_logistic_4")]
     intervals = bootstrap(rank_by_policy, yt, pairs)
 
+    queues = daily_queues(
+        hold["purchase_date"],
+        frame.loc[frame["purchase_date"] < hold["purchase_date"].min(), "purchase_date"],
+        {p: scores[p] for p in ("shortest_promise", *CANDIDATES)},
+        yt,
+        base="shortest_promise",
+    )
+
     # Error analysis for the best candidate on validation: groups and permutation importance.
     lead = max(CANDIDATES, key=lambda c: policies[c]["capacity"][CAPACITIES.index(SELECT_AT)]["late_caught"])
     k5 = max(1, int(round(SELECT_AT * len(yt))))
@@ -374,6 +437,7 @@ def run(zip_path: Path, dry_run: bool) -> tuple[dict, dict]:
         "holdout": policies,
         "bootstrap": intervals,
         "decision": decide(intervals),
+        "secondary_daily_queues": queues,
         "error_analysis": {
             "policy": lead,
             "capacity": SELECT_AT,
