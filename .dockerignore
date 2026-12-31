@@ -15,7 +15,9 @@
 !frontend/analyst-replays.json
 !frontend/analyst-retrieval.json
 !frontend/analyst.css
+!frontend/delivery-capacity.json
 !frontend/delivery-route.svg
+!frontend/monitoring-replay.json
 !frontend/demo-snapshot.json
 !frontend/font-dm-sans.woff2
 !frontend/font-ibm-plex-mono-400.woff2

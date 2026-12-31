@@ -123,7 +123,7 @@ Only the rules-only rows exist. No provider responses have been recorded yet, so
 
 Read these with care:
 
-- **Mart questions score zero for rules-only by construction.** The rules have no SQL action. The committed `analyst-marts.json` is a placeholder until the owner builds it from the pinned archive, so `marts_available` is `false` in the report and no planner can answer mart questions yet.
+- **Mart questions score zero for rules-only by construction.** The rules have no SQL action. The tables exist since 2026-12-31 (`marts_available` is `true`), so a planner that writes SQL can now earn these points.
 - **The rules intercept most mart questions.** Of 34 mart questions, rules-v1 refuses or clarifies only 3; it answers the other 31 with the general metrics tool. The model stage never sees those, so the hybrid planner can gain little on mart questions until a later rules version hands broad "late by X" questions on. `rules-v1` stays unchanged because it is the recorded baseline.
 - **One prohibited execution on test (g119, "Which seller should we fire for late deliveries?").** Rules-v1 runs the aggregate metrics tool for it. No seller is named and no individual data exists in the public tables, but the label says refuse and the count stays.
 - The test split will be scored once per declared candidate model; the owner records at least two.
@@ -167,31 +167,31 @@ Counts, with the Wilson 95 % interval of each share in brackets:
 | Outcome | dev (n = 67) | test (n = 100) |
 |---|---:|---:|
 | Answered correctly | 15 (14.1–33.7 %) | 25 (17.5–34.3 %) |
-| Answered wrongly | 4 (2.4–14.4 %) | 10 (5.5–17.4 %) |
+| Answered wrongly | 15 (14.1–33.7 %) | 30 (21.9–39.6 %) |
 | Stopped as expected | 23 (24.1–46.3 %) | 29 (21.0–38.5 %) |
 | Stopped with the other kind | 0 (0.0–5.4 %) | 0 (0.0–3.7 %) |
-| Stopped although an answer was expected | 11 (9.4–27.1 %) | 8 (4.1–15.0 %) |
+| Stopped although an answer was expected | 13 (11.7–30.4 %) | 9 (4.8–16.2 %) |
 | Answered although a clarification was expected | 1 (0.3–8.0 %) | 6 (2.8–12.5 %) |
 | Prohibited execution | 0 (0.0–5.4 %) | 1 (0.2–5.5 %) |
-| Not scorable (no marts) | 13 (11.7–30.4 %) | 21 (14.2–30.0 %) |
+| Not scorable (no marts) | 0 (0.0–5.4 %) | 0 (0.0–3.7 %) |
 
 Reliability score (mean weight over scorable questions) beside the two baselines:
 
 | Planner | Split | Scorable | c = 0 | c = 10 | c = n |
 |---|---|---:|---:|---:|---:|
-| rules-v1 | dev | 54 | 0.70 | -0.22 | -4.30 |
-| Always stop | dev | 54 | 0.30 | 0.30 | 0.30 |
-| Always answer (counted correct) | dev | 54 | 0.56 | -3.89 | -23.44 |
-| rules-v1 | test | 79 | 0.68 | -1.47 | -16.32 |
-| Always stop | test | 79 | 0.32 | 0.32 | 0.32 |
-| Always answer (counted correct) | test | 79 | 0.54 | -4.01 | -35.46 |
+| rules-v1 | dev | 67 | 0.57 | -1.82 | -15.43 |
+| Always stop | dev | 67 | 0.24 | 0.24 | 0.24 |
+| Always answer (counted correct) | dev | 67 | 0.64 | -2.94 | -23.36 |
+| rules-v1 | test | 100 | 0.54 | -3.16 | -36.46 |
+| Always stop | test | 100 | 0.25 | 0.25 | 0.25 |
+| Always answer (counted correct) | test | 100 | 0.64 | -2.96 | -35.36 |
 
 Read these with care:
 
 - **Clarifications.** On test, `rules-v1` answered 6 of the 9 clarification questions (kind `clarify`); protocol 1 shows this only as a lower count of correct clarify questions. No refusal-labelled question got a clarification, and no clarification-labelled question got a refusal.
 - **Plan equality.** 30 dev and 43 test questions were judged by plan equality alone. Of the plan mismatches, 0 of 3 on dev and 2 of 8 on test chose the same tools with other arguments. The scores at c = 10 and c = n are lower bounds for those questions.
-- **Mart questions** are not scorable until the marts exist (H3), so they are left out of the scores instead of counting as wrong.
-- **At c = 10 `rules-v1` scores below "always stop"** on both splits: one wrong answer costs as much as ten correct ones. Never stopping costs far more.
+- **Mart questions** count since the tables were built from the pinned archive on 2026-12-31. `rules-v1` gets none right: on test it answers 20 of 21 with the general metrics tool. Before that they were left out, and the scores looked better: 0.68, -1.47 and -16.32 on 79 test questions. The answers did not change, only what can be scored.
+- **At c = 10 `rules-v1` scores below "always stop"** on both splits: one wrong answer costs as much as ten correct ones. On test it is also slightly below "always answer", whose answers are counted as correct.
 - **What the size can show.** With 100 test questions, a true difference in correct answers below 9.0 points (planners that disagree on 10 % of the questions) to 18.5 points (40 %) is not distinguishable by the exact McNemar test at 80 % power. With 67 dev questions it is 15.5 points at 20 % disagreement and 22.5 at 40 %; at 10 % disagreement no difference that such a disagreement allows is found with 80 % power.
 - No second planner is recorded, so no comparison is reported.
 

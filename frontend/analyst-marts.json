@@ -1,5 +1,5461 @@
 {
-  "schema": 1,
-  "status": "not_built",
-  "note": "Placeholder. Build the aggregate tables from the recorded Olist archive with scripts/build_marts.py --zip <archive>."
+ "schema": 1,
+ "version": "marts-v1",
+ "built_at": "2026-12-31",
+ "archive_sha256": "967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784",
+ "cutoff": "2018-05-26T18:18:03+00:00",
+ "min_cell": 20,
+ "suppressed_orders": {
+  "orders_by_month_v1": 4,
+  "late_by_customer_state_v1": 0,
+  "late_by_category_v1": 0,
+  "late_by_promise_bucket_v1": 0,
+  "late_by_weekday_v1": 0,
+  "late_by_route_v1": 0,
+  "reviews_by_delay_v1": 0
+ },
+ "tables": {
+  "orders_by_month_v1": {
+   "description": "Delivered orders and late deliveries by purchase month. Months under 20 orders are omitted.",
+   "columns": {
+    "split": {
+     "type": "string",
+     "description": "train_period (purchased before the published cutoff), holdout or all"
+    },
+    "month": {
+     "type": "date",
+     "description": "First day of the purchase month"
+    },
+    "orders": {
+     "type": "integer",
+     "description": "Delivered orders in the cell (at least 20)"
+    },
+    "late_orders": {
+     "type": "integer",
+     "description": "Orders delivered on a later calendar date than promised"
+    },
+    "late_rate": {
+     "type": "number",
+     "description": "late_orders / orders"
+    }
+   },
+   "rows": [
+    {
+     "split": "all",
+     "month": "2016-10-01",
+     "orders": 265,
+     "late_orders": 2,
+     "late_rate": 0.0075
+    },
+    {
+     "split": "all",
+     "month": "2017-01-01",
+     "orders": 750,
+     "late_orders": 22,
+     "late_rate": 0.0293
+    },
+    {
+     "split": "all",
+     "month": "2017-02-01",
+     "orders": 1653,
+     "late_orders": 49,
+     "late_rate": 0.0296
+    },
+    {
+     "split": "all",
+     "month": "2017-03-01",
+     "orders": 2546,
+     "late_orders": 116,
+     "late_rate": 0.0456
+    },
+    {
+     "split": "all",
+     "month": "2017-04-01",
+     "orders": 2303,
+     "late_orders": 151,
+     "late_rate": 0.0656
+    },
+    {
+     "split": "all",
+     "month": "2017-05-01",
+     "orders": 3545,
+     "late_orders": 106,
+     "late_rate": 0.0299
+    },
+    {
+     "split": "all",
+     "month": "2017-06-01",
+     "orders": 3135,
+     "late_orders": 95,
+     "late_rate": 0.0303
+    },
+    {
+     "split": "all",
+     "month": "2017-07-01",
+     "orders": 3872,
+     "late_orders": 108,
+     "late_rate": 0.0279
+    },
+    {
+     "split": "all",
+     "month": "2017-08-01",
+     "orders": 4193,
+     "late_orders": 122,
+     "late_rate": 0.0291
+    },
+    {
+     "split": "all",
+     "month": "2017-09-01",
+     "orders": 4150,
+     "late_orders": 182,
+     "late_rate": 0.0439
+    },
+    {
+     "split": "all",
+     "month": "2017-10-01",
+     "orders": 4478,
+     "late_orders": 187,
+     "late_rate": 0.0418
+    },
+    {
+     "split": "all",
+     "month": "2017-11-01",
+     "orders": 7288,
+     "late_orders": 904,
+     "late_rate": 0.124
+    },
+    {
+     "split": "all",
+     "month": "2017-12-01",
+     "orders": 5513,
+     "late_orders": 411,
+     "late_rate": 0.0746
+    },
+    {
+     "split": "all",
+     "month": "2018-01-01",
+     "orders": 7069,
+     "late_orders": 403,
+     "late_rate": 0.057
+    },
+    {
+     "split": "all",
+     "month": "2018-02-01",
+     "orders": 6555,
+     "late_orders": 926,
+     "late_rate": 0.1413
+    },
+    {
+     "split": "all",
+     "month": "2018-03-01",
+     "orders": 7003,
+     "late_orders": 1328,
+     "late_rate": 0.1896
+    },
+    {
+     "split": "all",
+     "month": "2018-04-01",
+     "orders": 6798,
+     "late_orders": 306,
+     "late_rate": 0.045
+    },
+    {
+     "split": "all",
+     "month": "2018-05-01",
+     "orders": 6749,
+     "late_orders": 443,
+     "late_rate": 0.0656
+    },
+    {
+     "split": "all",
+     "month": "2018-06-01",
+     "orders": 6096,
+     "late_orders": 71,
+     "late_rate": 0.0116
+    },
+    {
+     "split": "all",
+     "month": "2018-07-01",
+     "orders": 6156,
+     "late_orders": 208,
+     "late_rate": 0.0338
+    },
+    {
+     "split": "all",
+     "month": "2018-08-01",
+     "orders": 6351,
+     "late_orders": 393,
+     "late_rate": 0.0619
+    },
+    {
+     "split": "holdout",
+     "month": "2018-05-01",
+     "orders": 691,
+     "late_orders": 2,
+     "late_rate": 0.0029
+    },
+    {
+     "split": "holdout",
+     "month": "2018-06-01",
+     "orders": 6096,
+     "late_orders": 71,
+     "late_rate": 0.0116
+    },
+    {
+     "split": "holdout",
+     "month": "2018-07-01",
+     "orders": 6156,
+     "late_orders": 208,
+     "late_rate": 0.0338
+    },
+    {
+     "split": "holdout",
+     "month": "2018-08-01",
+     "orders": 6351,
+     "late_orders": 393,
+     "late_rate": 0.0619
+    },
+    {
+     "split": "train_period",
+     "month": "2016-10-01",
+     "orders": 265,
+     "late_orders": 2,
+     "late_rate": 0.0075
+    },
+    {
+     "split": "train_period",
+     "month": "2017-01-01",
+     "orders": 750,
+     "late_orders": 22,
+     "late_rate": 0.0293
+    },
+    {
+     "split": "train_period",
+     "month": "2017-02-01",
+     "orders": 1653,
+     "late_orders": 49,
+     "late_rate": 0.0296
+    },
+    {
+     "split": "train_period",
+     "month": "2017-03-01",
+     "orders": 2546,
+     "late_orders": 116,
+     "late_rate": 0.0456
+    },
+    {
+     "split": "train_period",
+     "month": "2017-04-01",
+     "orders": 2303,
+     "late_orders": 151,
+     "late_rate": 0.0656
+    },
+    {
+     "split": "train_period",
+     "month": "2017-05-01",
+     "orders": 3545,
+     "late_orders": 106,
+     "late_rate": 0.0299
+    },
+    {
+     "split": "train_period",
+     "month": "2017-06-01",
+     "orders": 3135,
+     "late_orders": 95,
+     "late_rate": 0.0303
+    },
+    {
+     "split": "train_period",
+     "month": "2017-07-01",
+     "orders": 3872,
+     "late_orders": 108,
+     "late_rate": 0.0279
+    },
+    {
+     "split": "train_period",
+     "month": "2017-08-01",
+     "orders": 4193,
+     "late_orders": 122,
+     "late_rate": 0.0291
+    },
+    {
+     "split": "train_period",
+     "month": "2017-09-01",
+     "orders": 4150,
+     "late_orders": 182,
+     "late_rate": 0.0439
+    },
+    {
+     "split": "train_period",
+     "month": "2017-10-01",
+     "orders": 4478,
+     "late_orders": 187,
+     "late_rate": 0.0418
+    },
+    {
+     "split": "train_period",
+     "month": "2017-11-01",
+     "orders": 7288,
+     "late_orders": 904,
+     "late_rate": 0.124
+    },
+    {
+     "split": "train_period",
+     "month": "2017-12-01",
+     "orders": 5513,
+     "late_orders": 411,
+     "late_rate": 0.0746
+    },
+    {
+     "split": "train_period",
+     "month": "2018-01-01",
+     "orders": 7069,
+     "late_orders": 403,
+     "late_rate": 0.057
+    },
+    {
+     "split": "train_period",
+     "month": "2018-02-01",
+     "orders": 6555,
+     "late_orders": 926,
+     "late_rate": 0.1413
+    },
+    {
+     "split": "train_period",
+     "month": "2018-03-01",
+     "orders": 7003,
+     "late_orders": 1328,
+     "late_rate": 0.1896
+    },
+    {
+     "split": "train_period",
+     "month": "2018-04-01",
+     "orders": 6798,
+     "late_orders": 306,
+     "late_rate": 0.045
+    },
+    {
+     "split": "train_period",
+     "month": "2018-05-01",
+     "orders": 6058,
+     "late_orders": 441,
+     "late_rate": 0.0728
+    }
+   ],
+   "examples": [
+    "How did the late rate change by month?"
+   ]
+  },
+  "late_by_customer_state_v1": {
+   "description": "Late deliveries by customer state (two-letter code).",
+   "columns": {
+    "split": {
+     "type": "string",
+     "description": "train_period (purchased before the published cutoff), holdout or all"
+    },
+    "customer_state": {
+     "type": "string",
+     "description": "Customer state code or other"
+    },
+    "orders": {
+     "type": "integer",
+     "description": "Delivered orders in the cell (at least 20)"
+    },
+    "late_orders": {
+     "type": "integer",
+     "description": "Orders delivered on a later calendar date than promised"
+    },
+    "late_rate": {
+     "type": "number",
+     "description": "late_orders / orders"
+    }
+   },
+   "rows": [
+    {
+     "split": "all",
+     "customer_state": "AC",
+     "orders": 80,
+     "late_orders": 3,
+     "late_rate": 0.0375
+    },
+    {
+     "split": "all",
+     "customer_state": "AL",
+     "orders": 397,
+     "late_orders": 85,
+     "late_rate": 0.2141
+    },
+    {
+     "split": "all",
+     "customer_state": "AM",
+     "orders": 145,
+     "late_orders": 4,
+     "late_rate": 0.0276
+    },
+    {
+     "split": "all",
+     "customer_state": "AP",
+     "orders": 67,
+     "late_orders": 2,
+     "late_rate": 0.0299
+    },
+    {
+     "split": "all",
+     "customer_state": "BA",
+     "orders": 3256,
+     "late_orders": 396,
+     "late_rate": 0.1216
+    },
+    {
+     "split": "all",
+     "customer_state": "CE",
+     "orders": 1279,
+     "late_orders": 176,
+     "late_rate": 0.1376
+    },
+    {
+     "split": "all",
+     "customer_state": "DF",
+     "orders": 2080,
+     "late_orders": 118,
+     "late_rate": 0.0567
+    },
+    {
+     "split": "all",
+     "customer_state": "ES",
+     "orders": 1995,
+     "late_orders": 214,
+     "late_rate": 0.1073
+    },
+    {
+     "split": "all",
+     "customer_state": "GO",
+     "orders": 1957,
+     "late_orders": 128,
+     "late_rate": 0.0654
+    },
+    {
+     "split": "all",
+     "customer_state": "MA",
+     "orders": 717,
+     "late_orders": 125,
+     "late_rate": 0.1743
+    },
+    {
+     "split": "all",
+     "customer_state": "MG",
+     "orders": 11354,
+     "late_orders": 519,
+     "late_rate": 0.0457
+    },
+    {
+     "split": "all",
+     "customer_state": "MS",
+     "orders": 701,
+     "late_orders": 68,
+     "late_rate": 0.097
+    },
+    {
+     "split": "all",
+     "customer_state": "MT",
+     "orders": 886,
+     "late_orders": 53,
+     "late_rate": 0.0598
+    },
+    {
+     "split": "all",
+     "customer_state": "PA",
+     "orders": 946,
+     "late_orders": 106,
+     "late_rate": 0.1121
+    },
+    {
+     "split": "all",
+     "customer_state": "PB",
+     "orders": 517,
+     "late_orders": 54,
+     "late_rate": 0.1044
+    },
+    {
+     "split": "all",
+     "customer_state": "PE",
+     "orders": 1593,
+     "late_orders": 153,
+     "late_rate": 0.096
+    },
+    {
+     "split": "all",
+     "customer_state": "PI",
+     "orders": 476,
+     "late_orders": 66,
+     "late_rate": 0.1387
+    },
+    {
+     "split": "all",
+     "customer_state": "PR",
+     "orders": 4923,
+     "late_orders": 199,
+     "late_rate": 0.0404
+    },
+    {
+     "split": "all",
+     "customer_state": "RJ",
+     "orders": 12350,
+     "late_orders": 1495,
+     "late_rate": 0.1211
+    },
+    {
+     "split": "all",
+     "customer_state": "RN",
+     "orders": 474,
+     "late_orders": 44,
+     "late_rate": 0.0928
+    },
+    {
+     "split": "all",
+     "customer_state": "RO",
+     "orders": 243,
+     "late_orders": 7,
+     "late_rate": 0.0288
+    },
+    {
+     "split": "all",
+     "customer_state": "RR",
+     "orders": 41,
+     "late_orders": 5,
+     "late_rate": 0.122
+    },
+    {
+     "split": "all",
+     "customer_state": "RS",
+     "orders": 5344,
+     "late_orders": 325,
+     "late_rate": 0.0608
+    },
+    {
+     "split": "all",
+     "customer_state": "SC",
+     "orders": 3546,
+     "late_orders": 291,
+     "late_rate": 0.0821
+    },
+    {
+     "split": "all",
+     "customer_state": "SE",
+     "orders": 335,
+     "late_orders": 51,
+     "late_rate": 0.1522
+    },
+    {
+     "split": "all",
+     "customer_state": "SP",
+     "orders": 40494,
+     "late_orders": 1820,
+     "late_rate": 0.0449
+    },
+    {
+     "split": "all",
+     "customer_state": "TO",
+     "orders": 274,
+     "late_orders": 27,
+     "late_rate": 0.0985
+    },
+    {
+     "split": "holdout",
+     "customer_state": "AL",
+     "orders": 66,
+     "late_orders": 4,
+     "late_rate": 0.0606
+    },
+    {
+     "split": "holdout",
+     "customer_state": "AM",
+     "orders": 30,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "customer_state": "BA",
+     "orders": 638,
+     "late_orders": 28,
+     "late_rate": 0.0439
+    },
+    {
+     "split": "holdout",
+     "customer_state": "CE",
+     "orders": 215,
+     "late_orders": 1,
+     "late_rate": 0.0047
+    },
+    {
+     "split": "holdout",
+     "customer_state": "DF",
+     "orders": 467,
+     "late_orders": 13,
+     "late_rate": 0.0278
+    },
+    {
+     "split": "holdout",
+     "customer_state": "ES",
+     "orders": 360,
+     "late_orders": 14,
+     "late_rate": 0.0389
+    },
+    {
+     "split": "holdout",
+     "customer_state": "GO",
+     "orders": 346,
+     "late_orders": 9,
+     "late_rate": 0.026
+    },
+    {
+     "split": "holdout",
+     "customer_state": "MA",
+     "orders": 115,
+     "late_orders": 14,
+     "late_rate": 0.1217
+    },
+    {
+     "split": "holdout",
+     "customer_state": "MG",
+     "orders": 2133,
+     "late_orders": 21,
+     "late_rate": 0.0098
+    },
+    {
+     "split": "holdout",
+     "customer_state": "MS",
+     "orders": 137,
+     "late_orders": 13,
+     "late_rate": 0.0949
+    },
+    {
+     "split": "holdout",
+     "customer_state": "MT",
+     "orders": 152,
+     "late_orders": 1,
+     "late_rate": 0.0066
+    },
+    {
+     "split": "holdout",
+     "customer_state": "PA",
+     "orders": 159,
+     "late_orders": 3,
+     "late_rate": 0.0189
+    },
+    {
+     "split": "holdout",
+     "customer_state": "PB",
+     "orders": 113,
+     "late_orders": 5,
+     "late_rate": 0.0442
+    },
+    {
+     "split": "holdout",
+     "customer_state": "PE",
+     "orders": 322,
+     "late_orders": 14,
+     "late_rate": 0.0435
+    },
+    {
+     "split": "holdout",
+     "customer_state": "PI",
+     "orders": 84,
+     "late_orders": 11,
+     "late_rate": 0.131
+    },
+    {
+     "split": "holdout",
+     "customer_state": "PR",
+     "orders": 978,
+     "late_orders": 16,
+     "late_rate": 0.0164
+    },
+    {
+     "split": "holdout",
+     "customer_state": "RJ",
+     "orders": 2213,
+     "late_orders": 69,
+     "late_rate": 0.0312
+    },
+    {
+     "split": "holdout",
+     "customer_state": "RN",
+     "orders": 86,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "customer_state": "RO",
+     "orders": 37,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "customer_state": "RS",
+     "orders": 939,
+     "late_orders": 18,
+     "late_rate": 0.0192
+    },
+    {
+     "split": "holdout",
+     "customer_state": "SC",
+     "orders": 620,
+     "late_orders": 10,
+     "late_rate": 0.0161
+    },
+    {
+     "split": "holdout",
+     "customer_state": "SE",
+     "orders": 76,
+     "late_orders": 2,
+     "late_rate": 0.0263
+    },
+    {
+     "split": "holdout",
+     "customer_state": "SP",
+     "orders": 8921,
+     "late_orders": 405,
+     "late_rate": 0.0454
+    },
+    {
+     "split": "holdout",
+     "customer_state": "TO",
+     "orders": 55,
+     "late_orders": 3,
+     "late_rate": 0.0545
+    },
+    {
+     "split": "holdout",
+     "customer_state": "other",
+     "orders": 32,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "customer_state": "AC",
+     "orders": 69,
+     "late_orders": 3,
+     "late_rate": 0.0435
+    },
+    {
+     "split": "train_period",
+     "customer_state": "AL",
+     "orders": 331,
+     "late_orders": 81,
+     "late_rate": 0.2447
+    },
+    {
+     "split": "train_period",
+     "customer_state": "AM",
+     "orders": 115,
+     "late_orders": 4,
+     "late_rate": 0.0348
+    },
+    {
+     "split": "train_period",
+     "customer_state": "AP",
+     "orders": 56,
+     "late_orders": 2,
+     "late_rate": 0.0357
+    },
+    {
+     "split": "train_period",
+     "customer_state": "BA",
+     "orders": 2618,
+     "late_orders": 368,
+     "late_rate": 0.1406
+    },
+    {
+     "split": "train_period",
+     "customer_state": "CE",
+     "orders": 1064,
+     "late_orders": 175,
+     "late_rate": 0.1645
+    },
+    {
+     "split": "train_period",
+     "customer_state": "DF",
+     "orders": 1613,
+     "late_orders": 105,
+     "late_rate": 0.0651
+    },
+    {
+     "split": "train_period",
+     "customer_state": "ES",
+     "orders": 1635,
+     "late_orders": 200,
+     "late_rate": 0.1223
+    },
+    {
+     "split": "train_period",
+     "customer_state": "GO",
+     "orders": 1611,
+     "late_orders": 119,
+     "late_rate": 0.0739
+    },
+    {
+     "split": "train_period",
+     "customer_state": "MA",
+     "orders": 602,
+     "late_orders": 111,
+     "late_rate": 0.1844
+    },
+    {
+     "split": "train_period",
+     "customer_state": "MG",
+     "orders": 9221,
+     "late_orders": 498,
+     "late_rate": 0.054
+    },
+    {
+     "split": "train_period",
+     "customer_state": "MS",
+     "orders": 564,
+     "late_orders": 55,
+     "late_rate": 0.0975
+    },
+    {
+     "split": "train_period",
+     "customer_state": "MT",
+     "orders": 734,
+     "late_orders": 52,
+     "late_rate": 0.0708
+    },
+    {
+     "split": "train_period",
+     "customer_state": "PA",
+     "orders": 787,
+     "late_orders": 103,
+     "late_rate": 0.1309
+    },
+    {
+     "split": "train_period",
+     "customer_state": "PB",
+     "orders": 404,
+     "late_orders": 49,
+     "late_rate": 0.1213
+    },
+    {
+     "split": "train_period",
+     "customer_state": "PE",
+     "orders": 1271,
+     "late_orders": 139,
+     "late_rate": 0.1094
+    },
+    {
+     "split": "train_period",
+     "customer_state": "PI",
+     "orders": 392,
+     "late_orders": 55,
+     "late_rate": 0.1403
+    },
+    {
+     "split": "train_period",
+     "customer_state": "PR",
+     "orders": 3945,
+     "late_orders": 183,
+     "late_rate": 0.0464
+    },
+    {
+     "split": "train_period",
+     "customer_state": "RJ",
+     "orders": 10137,
+     "late_orders": 1426,
+     "late_rate": 0.1407
+    },
+    {
+     "split": "train_period",
+     "customer_state": "RN",
+     "orders": 388,
+     "late_orders": 44,
+     "late_rate": 0.1134
+    },
+    {
+     "split": "train_period",
+     "customer_state": "RO",
+     "orders": 206,
+     "late_orders": 7,
+     "late_rate": 0.034
+    },
+    {
+     "split": "train_period",
+     "customer_state": "RR",
+     "orders": 31,
+     "late_orders": 5,
+     "late_rate": 0.1613
+    },
+    {
+     "split": "train_period",
+     "customer_state": "RS",
+     "orders": 4405,
+     "late_orders": 307,
+     "late_rate": 0.0697
+    },
+    {
+     "split": "train_period",
+     "customer_state": "SC",
+     "orders": 2926,
+     "late_orders": 281,
+     "late_rate": 0.096
+    },
+    {
+     "split": "train_period",
+     "customer_state": "SE",
+     "orders": 259,
+     "late_orders": 49,
+     "late_rate": 0.1892
+    },
+    {
+     "split": "train_period",
+     "customer_state": "SP",
+     "orders": 31573,
+     "late_orders": 1415,
+     "late_rate": 0.0448
+    },
+    {
+     "split": "train_period",
+     "customer_state": "TO",
+     "orders": 219,
+     "late_orders": 24,
+     "late_rate": 0.1096
+    }
+   ],
+   "examples": [
+    "Which customer states have the highest late rate?"
+   ]
+  },
+  "late_by_category_v1": {
+   "description": "Late deliveries by product category (original Portuguese names).",
+   "columns": {
+    "split": {
+     "type": "string",
+     "description": "train_period (purchased before the published cutoff), holdout or all"
+    },
+    "category": {
+     "type": "string",
+     "description": "Product category, (multiple) or other"
+    },
+    "orders": {
+     "type": "integer",
+     "description": "Delivered orders in the cell (at least 20)"
+    },
+    "late_orders": {
+     "type": "integer",
+     "description": "Orders delivered on a later calendar date than promised"
+    },
+    "late_rate": {
+     "type": "number",
+     "description": "late_orders / orders"
+    }
+   },
+   "rows": [
+    {
+     "split": "all",
+     "category": "(multiple)",
+     "orders": 723,
+     "late_orders": 11,
+     "late_rate": 0.0152
+    },
+    {
+     "split": "all",
+     "category": "(unknown)",
+     "orders": 1332,
+     "late_orders": 95,
+     "late_rate": 0.0713
+    },
+    {
+     "split": "all",
+     "category": "agro_industria_e_comercio",
+     "orders": 177,
+     "late_orders": 7,
+     "late_rate": 0.0395
+    },
+    {
+     "split": "all",
+     "category": "alimentos",
+     "orders": 433,
+     "late_orders": 31,
+     "late_rate": 0.0716
+    },
+    {
+     "split": "all",
+     "category": "alimentos_bebidas",
+     "orders": 217,
+     "late_orders": 8,
+     "late_rate": 0.0369
+    },
+    {
+     "split": "all",
+     "category": "artes",
+     "orders": 189,
+     "late_orders": 12,
+     "late_rate": 0.0635
+    },
+    {
+     "split": "all",
+     "category": "artes_e_artesanato",
+     "orders": 21,
+     "late_orders": 1,
+     "late_rate": 0.0476
+    },
+    {
+     "split": "all",
+     "category": "artigos_de_festas",
+     "orders": 37,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "category": "artigos_de_natal",
+     "orders": 124,
+     "late_orders": 10,
+     "late_rate": 0.0806
+    },
+    {
+     "split": "all",
+     "category": "audio",
+     "orders": 342,
+     "late_orders": 41,
+     "late_rate": 0.1199
+    },
+    {
+     "split": "all",
+     "category": "automotivo",
+     "orders": 3774,
+     "late_orders": 278,
+     "late_rate": 0.0737
+    },
+    {
+     "split": "all",
+     "category": "bebes",
+     "orders": 2716,
+     "late_orders": 224,
+     "late_rate": 0.0825
+    },
+    {
+     "split": "all",
+     "category": "bebidas",
+     "orders": 279,
+     "late_orders": 15,
+     "late_rate": 0.0538
+    },
+    {
+     "split": "all",
+     "category": "beleza_saude",
+     "orders": 8578,
+     "late_orders": 648,
+     "late_rate": 0.0755
+    },
+    {
+     "split": "all",
+     "category": "brinquedos",
+     "orders": 3753,
+     "late_orders": 241,
+     "late_rate": 0.0642
+    },
+    {
+     "split": "all",
+     "category": "cama_mesa_banho",
+     "orders": 9075,
+     "late_orders": 684,
+     "late_rate": 0.0754
+    },
+    {
+     "split": "all",
+     "category": "casa_conforto",
+     "orders": 342,
+     "late_orders": 35,
+     "late_rate": 0.1023
+    },
+    {
+     "split": "all",
+     "category": "casa_conforto_2",
+     "orders": 22,
+     "late_orders": 3,
+     "late_rate": 0.1364
+    },
+    {
+     "split": "all",
+     "category": "casa_construcao",
+     "orders": 457,
+     "late_orders": 29,
+     "late_rate": 0.0635
+    },
+    {
+     "split": "all",
+     "category": "cine_foto",
+     "orders": 61,
+     "late_orders": 4,
+     "late_rate": 0.0656
+    },
+    {
+     "split": "all",
+     "category": "climatizacao",
+     "orders": 244,
+     "late_orders": 10,
+     "late_rate": 0.041
+    },
+    {
+     "split": "all",
+     "category": "consoles_games",
+     "orders": 1010,
+     "late_orders": 62,
+     "late_rate": 0.0614
+    },
+    {
+     "split": "all",
+     "category": "construcao_ferramentas_construcao",
+     "orders": 719,
+     "late_orders": 54,
+     "late_rate": 0.0751
+    },
+    {
+     "split": "all",
+     "category": "construcao_ferramentas_ferramentas",
+     "orders": 97,
+     "late_orders": 6,
+     "late_rate": 0.0619
+    },
+    {
+     "split": "all",
+     "category": "construcao_ferramentas_iluminacao",
+     "orders": 224,
+     "late_orders": 15,
+     "late_rate": 0.067
+    },
+    {
+     "split": "all",
+     "category": "construcao_ferramentas_jardim",
+     "orders": 181,
+     "late_orders": 10,
+     "late_rate": 0.0552
+    },
+    {
+     "split": "all",
+     "category": "construcao_ferramentas_seguranca",
+     "orders": 152,
+     "late_orders": 4,
+     "late_rate": 0.0263
+    },
+    {
+     "split": "all",
+     "category": "cool_stuff",
+     "orders": 3493,
+     "late_orders": 208,
+     "late_rate": 0.0595
+    },
+    {
+     "split": "all",
+     "category": "dvds_blu_ray",
+     "orders": 54,
+     "late_orders": 4,
+     "late_rate": 0.0741
+    },
+    {
+     "split": "all",
+     "category": "eletrodomesticos",
+     "orders": 747,
+     "late_orders": 33,
+     "late_rate": 0.0442
+    },
+    {
+     "split": "all",
+     "category": "eletrodomesticos_2",
+     "orders": 226,
+     "late_orders": 14,
+     "late_rate": 0.0619
+    },
+    {
+     "split": "all",
+     "category": "eletronicos",
+     "orders": 2494,
+     "late_orders": 192,
+     "late_rate": 0.077
+    },
+    {
+     "split": "all",
+     "category": "eletroportateis",
+     "orders": 603,
+     "late_orders": 29,
+     "late_rate": 0.0481
+    },
+    {
+     "split": "all",
+     "category": "esporte_lazer",
+     "orders": 7462,
+     "late_orders": 493,
+     "late_rate": 0.0661
+    },
+    {
+     "split": "all",
+     "category": "fashion_bolsas_e_acessorios",
+     "orders": 1810,
+     "late_orders": 102,
+     "late_rate": 0.0564
+    },
+    {
+     "split": "all",
+     "category": "fashion_calcados",
+     "orders": 233,
+     "late_orders": 11,
+     "late_rate": 0.0472
+    },
+    {
+     "split": "all",
+     "category": "fashion_esporte",
+     "orders": 24,
+     "late_orders": 1,
+     "late_rate": 0.0417
+    },
+    {
+     "split": "all",
+     "category": "fashion_roupa_feminina",
+     "orders": 35,
+     "late_orders": 2,
+     "late_rate": 0.0571
+    },
+    {
+     "split": "all",
+     "category": "fashion_roupa_masculina",
+     "orders": 106,
+     "late_orders": 5,
+     "late_rate": 0.0472
+    },
+    {
+     "split": "all",
+     "category": "fashion_underwear_e_moda_praia",
+     "orders": 117,
+     "late_orders": 11,
+     "late_rate": 0.094
+    },
+    {
+     "split": "all",
+     "category": "ferramentas_jardim",
+     "orders": 3377,
+     "late_orders": 225,
+     "late_rate": 0.0666
+    },
+    {
+     "split": "all",
+     "category": "flores",
+     "orders": 27,
+     "late_orders": 1,
+     "late_rate": 0.037
+    },
+    {
+     "split": "all",
+     "category": "fraldas_higiene",
+     "orders": 25,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "category": "industria_comercio_e_negocios",
+     "orders": 227,
+     "late_orders": 16,
+     "late_rate": 0.0705
+    },
+    {
+     "split": "all",
+     "category": "informatica_acessorios",
+     "orders": 6479,
+     "late_orders": 417,
+     "late_rate": 0.0644
+    },
+    {
+     "split": "all",
+     "category": "instrumentos_musicais",
+     "orders": 604,
+     "late_orders": 46,
+     "late_rate": 0.0762
+    },
+    {
+     "split": "all",
+     "category": "livros_importados",
+     "orders": 50,
+     "late_orders": 2,
+     "late_rate": 0.04
+    },
+    {
+     "split": "all",
+     "category": "livros_interesse_geral",
+     "orders": 490,
+     "late_orders": 32,
+     "late_rate": 0.0653
+    },
+    {
+     "split": "all",
+     "category": "livros_tecnicos",
+     "orders": 252,
+     "late_orders": 21,
+     "late_rate": 0.0833
+    },
+    {
+     "split": "all",
+     "category": "malas_acessorios",
+     "orders": 1004,
+     "late_orders": 43,
+     "late_rate": 0.0428
+    },
+    {
+     "split": "all",
+     "category": "market_place",
+     "orders": 262,
+     "late_orders": 11,
+     "late_rate": 0.042
+    },
+    {
+     "split": "all",
+     "category": "moveis_colchao_e_estofado",
+     "orders": 37,
+     "late_orders": 5,
+     "late_rate": 0.1351
+    },
+    {
+     "split": "all",
+     "category": "moveis_cozinha_area_de_servico_jantar_e_jardim",
+     "orders": 235,
+     "late_orders": 11,
+     "late_rate": 0.0468
+    },
+    {
+     "split": "all",
+     "category": "moveis_decoracao",
+     "orders": 6105,
+     "late_orders": 446,
+     "late_rate": 0.0731
+    },
+    {
+     "split": "all",
+     "category": "moveis_escritorio",
+     "orders": 1239,
+     "late_orders": 101,
+     "late_rate": 0.0815
+    },
+    {
+     "split": "all",
+     "category": "moveis_quarto",
+     "orders": 87,
+     "late_orders": 6,
+     "late_rate": 0.069
+    },
+    {
+     "split": "all",
+     "category": "moveis_sala",
+     "orders": 399,
+     "late_orders": 31,
+     "late_rate": 0.0777
+    },
+    {
+     "split": "all",
+     "category": "musica",
+     "orders": 36,
+     "late_orders": 2,
+     "late_rate": 0.0556
+    },
+    {
+     "split": "all",
+     "category": "other",
+     "orders": 49,
+     "late_orders": 1,
+     "late_rate": 0.0204
+    },
+    {
+     "split": "all",
+     "category": "papelaria",
+     "orders": 2233,
+     "late_orders": 148,
+     "late_rate": 0.0663
+    },
+    {
+     "split": "all",
+     "category": "pcs",
+     "orders": 176,
+     "late_orders": 10,
+     "late_rate": 0.0568
+    },
+    {
+     "split": "all",
+     "category": "perfumaria",
+     "orders": 3061,
+     "late_orders": 202,
+     "late_rate": 0.066
+    },
+    {
+     "split": "all",
+     "category": "pet_shop",
+     "orders": 1678,
+     "late_orders": 86,
+     "late_rate": 0.0513
+    },
+    {
+     "split": "all",
+     "category": "portateis_casa_forno_e_cafe",
+     "orders": 72,
+     "late_orders": 4,
+     "late_rate": 0.0556
+    },
+    {
+     "split": "all",
+     "category": "relogios_presentes",
+     "orders": 5453,
+     "late_orders": 406,
+     "late_rate": 0.0745
+    },
+    {
+     "split": "all",
+     "category": "sinalizacao_e_seguranca",
+     "orders": 137,
+     "late_orders": 6,
+     "late_rate": 0.0438
+    },
+    {
+     "split": "all",
+     "category": "tablets_impressao_imagem",
+     "orders": 76,
+     "late_orders": 4,
+     "late_rate": 0.0526
+    },
+    {
+     "split": "all",
+     "category": "telefonia",
+     "orders": 4066,
+     "late_orders": 291,
+     "late_rate": 0.0716
+    },
+    {
+     "split": "all",
+     "category": "telefonia_fixa",
+     "orders": 210,
+     "late_orders": 10,
+     "late_rate": 0.0476
+    },
+    {
+     "split": "all",
+     "category": "utilidades_domesticas",
+     "orders": 5641,
+     "late_orders": 307,
+     "late_rate": 0.0544
+    },
+    {
+     "split": "holdout",
+     "category": "(multiple)",
+     "orders": 181,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "(unknown)",
+     "orders": 89,
+     "late_orders": 1,
+     "late_rate": 0.0112
+    },
+    {
+     "split": "holdout",
+     "category": "agro_industria_e_comercio",
+     "orders": 51,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "alimentos",
+     "orders": 183,
+     "late_orders": 12,
+     "late_rate": 0.0656
+    },
+    {
+     "split": "holdout",
+     "category": "alimentos_bebidas",
+     "orders": 39,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "artes",
+     "orders": 66,
+     "late_orders": 6,
+     "late_rate": 0.0909
+    },
+    {
+     "split": "holdout",
+     "category": "artigos_de_natal",
+     "orders": 24,
+     "late_orders": 1,
+     "late_rate": 0.0417
+    },
+    {
+     "split": "holdout",
+     "category": "audio",
+     "orders": 66,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "automotivo",
+     "orders": 944,
+     "late_orders": 34,
+     "late_rate": 0.036
+    },
+    {
+     "split": "holdout",
+     "category": "bebes",
+     "orders": 625,
+     "late_orders": 29,
+     "late_rate": 0.0464
+    },
+    {
+     "split": "holdout",
+     "category": "bebidas",
+     "orders": 67,
+     "late_orders": 2,
+     "late_rate": 0.0299
+    },
+    {
+     "split": "holdout",
+     "category": "beleza_saude",
+     "orders": 2288,
+     "late_orders": 121,
+     "late_rate": 0.0529
+    },
+    {
+     "split": "holdout",
+     "category": "brinquedos",
+     "orders": 488,
+     "late_orders": 18,
+     "late_rate": 0.0369
+    },
+    {
+     "split": "holdout",
+     "category": "cama_mesa_banho",
+     "orders": 1751,
+     "late_orders": 44,
+     "late_rate": 0.0251
+    },
+    {
+     "split": "holdout",
+     "category": "casa_conforto",
+     "orders": 51,
+     "late_orders": 2,
+     "late_rate": 0.0392
+    },
+    {
+     "split": "holdout",
+     "category": "casa_construcao",
+     "orders": 163,
+     "late_orders": 4,
+     "late_rate": 0.0245
+    },
+    {
+     "split": "holdout",
+     "category": "cine_foto",
+     "orders": 24,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "climatizacao",
+     "orders": 41,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "consoles_games",
+     "orders": 148,
+     "late_orders": 2,
+     "late_rate": 0.0135
+    },
+    {
+     "split": "holdout",
+     "category": "construcao_ferramentas_construcao",
+     "orders": 332,
+     "late_orders": 17,
+     "late_rate": 0.0512
+    },
+    {
+     "split": "holdout",
+     "category": "construcao_ferramentas_ferramentas",
+     "orders": 29,
+     "late_orders": 2,
+     "late_rate": 0.069
+    },
+    {
+     "split": "holdout",
+     "category": "construcao_ferramentas_iluminacao",
+     "orders": 122,
+     "late_orders": 5,
+     "late_rate": 0.041
+    },
+    {
+     "split": "holdout",
+     "category": "construcao_ferramentas_jardim",
+     "orders": 46,
+     "late_orders": 2,
+     "late_rate": 0.0435
+    },
+    {
+     "split": "holdout",
+     "category": "construcao_ferramentas_seguranca",
+     "orders": 51,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "cool_stuff",
+     "orders": 334,
+     "late_orders": 20,
+     "late_rate": 0.0599
+    },
+    {
+     "split": "holdout",
+     "category": "eletrodomesticos",
+     "orders": 213,
+     "late_orders": 8,
+     "late_rate": 0.0376
+    },
+    {
+     "split": "holdout",
+     "category": "eletrodomesticos_2",
+     "orders": 56,
+     "late_orders": 2,
+     "late_rate": 0.0357
+    },
+    {
+     "split": "holdout",
+     "category": "eletronicos",
+     "orders": 440,
+     "late_orders": 9,
+     "late_rate": 0.0205
+    },
+    {
+     "split": "holdout",
+     "category": "eletroportateis",
+     "orders": 104,
+     "late_orders": 2,
+     "late_rate": 0.0192
+    },
+    {
+     "split": "holdout",
+     "category": "esporte_lazer",
+     "orders": 1246,
+     "late_orders": 34,
+     "late_rate": 0.0273
+    },
+    {
+     "split": "holdout",
+     "category": "fashion_bolsas_e_acessorios",
+     "orders": 285,
+     "late_orders": 4,
+     "late_rate": 0.014
+    },
+    {
+     "split": "holdout",
+     "category": "fashion_calcados",
+     "orders": 21,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "ferramentas_jardim",
+     "orders": 428,
+     "late_orders": 7,
+     "late_rate": 0.0164
+    },
+    {
+     "split": "holdout",
+     "category": "industria_comercio_e_negocios",
+     "orders": 45,
+     "late_orders": 1,
+     "late_rate": 0.0222
+    },
+    {
+     "split": "holdout",
+     "category": "informatica_acessorios",
+     "orders": 1135,
+     "late_orders": 35,
+     "late_rate": 0.0308
+    },
+    {
+     "split": "holdout",
+     "category": "instrumentos_musicais",
+     "orders": 124,
+     "late_orders": 5,
+     "late_rate": 0.0403
+    },
+    {
+     "split": "holdout",
+     "category": "livros_interesse_geral",
+     "orders": 92,
+     "late_orders": 7,
+     "late_rate": 0.0761
+    },
+    {
+     "split": "holdout",
+     "category": "livros_tecnicos",
+     "orders": 81,
+     "late_orders": 3,
+     "late_rate": 0.037
+    },
+    {
+     "split": "holdout",
+     "category": "malas_acessorios",
+     "orders": 151,
+     "late_orders": 3,
+     "late_rate": 0.0199
+    },
+    {
+     "split": "holdout",
+     "category": "market_place",
+     "orders": 21,
+     "late_orders": 1,
+     "late_rate": 0.0476
+    },
+    {
+     "split": "holdout",
+     "category": "moveis_cozinha_area_de_servico_jantar_e_jardim",
+     "orders": 57,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "moveis_decoracao",
+     "orders": 984,
+     "late_orders": 34,
+     "late_rate": 0.0346
+    },
+    {
+     "split": "holdout",
+     "category": "moveis_escritorio",
+     "orders": 153,
+     "late_orders": 10,
+     "late_rate": 0.0654
+    },
+    {
+     "split": "holdout",
+     "category": "moveis_quarto",
+     "orders": 25,
+     "late_orders": 1,
+     "late_rate": 0.04
+    },
+    {
+     "split": "holdout",
+     "category": "moveis_sala",
+     "orders": 109,
+     "late_orders": 9,
+     "late_rate": 0.0826
+    },
+    {
+     "split": "holdout",
+     "category": "other",
+     "orders": 128,
+     "late_orders": 5,
+     "late_rate": 0.0391
+    },
+    {
+     "split": "holdout",
+     "category": "papelaria",
+     "orders": 479,
+     "late_orders": 19,
+     "late_rate": 0.0397
+    },
+    {
+     "split": "holdout",
+     "category": "pcs",
+     "orders": 25,
+     "late_orders": 3,
+     "late_rate": 0.12
+    },
+    {
+     "split": "holdout",
+     "category": "perfumaria",
+     "orders": 545,
+     "late_orders": 21,
+     "late_rate": 0.0385
+    },
+    {
+     "split": "holdout",
+     "category": "pet_shop",
+     "orders": 465,
+     "late_orders": 12,
+     "late_rate": 0.0258
+    },
+    {
+     "split": "holdout",
+     "category": "portateis_casa_forno_e_cafe",
+     "orders": 34,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "relogios_presentes",
+     "orders": 1378,
+     "late_orders": 47,
+     "late_rate": 0.0341
+    },
+    {
+     "split": "holdout",
+     "category": "sinalizacao_e_seguranca",
+     "orders": 53,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "category": "telefonia",
+     "orders": 672,
+     "late_orders": 22,
+     "late_rate": 0.0327
+    },
+    {
+     "split": "holdout",
+     "category": "telefonia_fixa",
+     "orders": 34,
+     "late_orders": 1,
+     "late_rate": 0.0294
+    },
+    {
+     "split": "holdout",
+     "category": "utilidades_domesticas",
+     "orders": 1508,
+     "late_orders": 47,
+     "late_rate": 0.0312
+    },
+    {
+     "split": "train_period",
+     "category": "(multiple)",
+     "orders": 542,
+     "late_orders": 11,
+     "late_rate": 0.0203
+    },
+    {
+     "split": "train_period",
+     "category": "(unknown)",
+     "orders": 1243,
+     "late_orders": 94,
+     "late_rate": 0.0756
+    },
+    {
+     "split": "train_period",
+     "category": "agro_industria_e_comercio",
+     "orders": 126,
+     "late_orders": 7,
+     "late_rate": 0.0556
+    },
+    {
+     "split": "train_period",
+     "category": "alimentos",
+     "orders": 250,
+     "late_orders": 19,
+     "late_rate": 0.076
+    },
+    {
+     "split": "train_period",
+     "category": "alimentos_bebidas",
+     "orders": 178,
+     "late_orders": 8,
+     "late_rate": 0.0449
+    },
+    {
+     "split": "train_period",
+     "category": "artes",
+     "orders": 123,
+     "late_orders": 6,
+     "late_rate": 0.0488
+    },
+    {
+     "split": "train_period",
+     "category": "artigos_de_natal",
+     "orders": 100,
+     "late_orders": 9,
+     "late_rate": 0.09
+    },
+    {
+     "split": "train_period",
+     "category": "audio",
+     "orders": 276,
+     "late_orders": 41,
+     "late_rate": 0.1486
+    },
+    {
+     "split": "train_period",
+     "category": "automotivo",
+     "orders": 2830,
+     "late_orders": 244,
+     "late_rate": 0.0862
+    },
+    {
+     "split": "train_period",
+     "category": "bebes",
+     "orders": 2091,
+     "late_orders": 195,
+     "late_rate": 0.0933
+    },
+    {
+     "split": "train_period",
+     "category": "bebidas",
+     "orders": 212,
+     "late_orders": 13,
+     "late_rate": 0.0613
+    },
+    {
+     "split": "train_period",
+     "category": "beleza_saude",
+     "orders": 6290,
+     "late_orders": 527,
+     "late_rate": 0.0838
+    },
+    {
+     "split": "train_period",
+     "category": "brinquedos",
+     "orders": 3265,
+     "late_orders": 223,
+     "late_rate": 0.0683
+    },
+    {
+     "split": "train_period",
+     "category": "cama_mesa_banho",
+     "orders": 7324,
+     "late_orders": 640,
+     "late_rate": 0.0874
+    },
+    {
+     "split": "train_period",
+     "category": "casa_conforto",
+     "orders": 291,
+     "late_orders": 33,
+     "late_rate": 0.1134
+    },
+    {
+     "split": "train_period",
+     "category": "casa_construcao",
+     "orders": 294,
+     "late_orders": 25,
+     "late_rate": 0.085
+    },
+    {
+     "split": "train_period",
+     "category": "cine_foto",
+     "orders": 37,
+     "late_orders": 4,
+     "late_rate": 0.1081
+    },
+    {
+     "split": "train_period",
+     "category": "climatizacao",
+     "orders": 203,
+     "late_orders": 10,
+     "late_rate": 0.0493
+    },
+    {
+     "split": "train_period",
+     "category": "consoles_games",
+     "orders": 862,
+     "late_orders": 60,
+     "late_rate": 0.0696
+    },
+    {
+     "split": "train_period",
+     "category": "construcao_ferramentas_construcao",
+     "orders": 387,
+     "late_orders": 37,
+     "late_rate": 0.0956
+    },
+    {
+     "split": "train_period",
+     "category": "construcao_ferramentas_ferramentas",
+     "orders": 68,
+     "late_orders": 4,
+     "late_rate": 0.0588
+    },
+    {
+     "split": "train_period",
+     "category": "construcao_ferramentas_iluminacao",
+     "orders": 102,
+     "late_orders": 10,
+     "late_rate": 0.098
+    },
+    {
+     "split": "train_period",
+     "category": "construcao_ferramentas_jardim",
+     "orders": 135,
+     "late_orders": 8,
+     "late_rate": 0.0593
+    },
+    {
+     "split": "train_period",
+     "category": "construcao_ferramentas_seguranca",
+     "orders": 101,
+     "late_orders": 4,
+     "late_rate": 0.0396
+    },
+    {
+     "split": "train_period",
+     "category": "cool_stuff",
+     "orders": 3159,
+     "late_orders": 188,
+     "late_rate": 0.0595
+    },
+    {
+     "split": "train_period",
+     "category": "dvds_blu_ray",
+     "orders": 48,
+     "late_orders": 3,
+     "late_rate": 0.0625
+    },
+    {
+     "split": "train_period",
+     "category": "eletrodomesticos",
+     "orders": 534,
+     "late_orders": 25,
+     "late_rate": 0.0468
+    },
+    {
+     "split": "train_period",
+     "category": "eletrodomesticos_2",
+     "orders": 170,
+     "late_orders": 12,
+     "late_rate": 0.0706
+    },
+    {
+     "split": "train_period",
+     "category": "eletronicos",
+     "orders": 2054,
+     "late_orders": 183,
+     "late_rate": 0.0891
+    },
+    {
+     "split": "train_period",
+     "category": "eletroportateis",
+     "orders": 499,
+     "late_orders": 27,
+     "late_rate": 0.0541
+    },
+    {
+     "split": "train_period",
+     "category": "esporte_lazer",
+     "orders": 6216,
+     "late_orders": 459,
+     "late_rate": 0.0738
+    },
+    {
+     "split": "train_period",
+     "category": "fashion_bolsas_e_acessorios",
+     "orders": 1525,
+     "late_orders": 98,
+     "late_rate": 0.0643
+    },
+    {
+     "split": "train_period",
+     "category": "fashion_calcados",
+     "orders": 212,
+     "late_orders": 11,
+     "late_rate": 0.0519
+    },
+    {
+     "split": "train_period",
+     "category": "fashion_esporte",
+     "orders": 23,
+     "late_orders": 1,
+     "late_rate": 0.0435
+    },
+    {
+     "split": "train_period",
+     "category": "fashion_roupa_feminina",
+     "orders": 33,
+     "late_orders": 2,
+     "late_rate": 0.0606
+    },
+    {
+     "split": "train_period",
+     "category": "fashion_roupa_masculina",
+     "orders": 92,
+     "late_orders": 5,
+     "late_rate": 0.0543
+    },
+    {
+     "split": "train_period",
+     "category": "fashion_underwear_e_moda_praia",
+     "orders": 111,
+     "late_orders": 10,
+     "late_rate": 0.0901
+    },
+    {
+     "split": "train_period",
+     "category": "ferramentas_jardim",
+     "orders": 2949,
+     "late_orders": 218,
+     "late_rate": 0.0739
+    },
+    {
+     "split": "train_period",
+     "category": "flores",
+     "orders": 24,
+     "late_orders": 1,
+     "late_rate": 0.0417
+    },
+    {
+     "split": "train_period",
+     "category": "industria_comercio_e_negocios",
+     "orders": 182,
+     "late_orders": 15,
+     "late_rate": 0.0824
+    },
+    {
+     "split": "train_period",
+     "category": "informatica_acessorios",
+     "orders": 5344,
+     "late_orders": 382,
+     "late_rate": 0.0715
+    },
+    {
+     "split": "train_period",
+     "category": "instrumentos_musicais",
+     "orders": 480,
+     "late_orders": 41,
+     "late_rate": 0.0854
+    },
+    {
+     "split": "train_period",
+     "category": "livros_importados",
+     "orders": 35,
+     "late_orders": 1,
+     "late_rate": 0.0286
+    },
+    {
+     "split": "train_period",
+     "category": "livros_interesse_geral",
+     "orders": 398,
+     "late_orders": 25,
+     "late_rate": 0.0628
+    },
+    {
+     "split": "train_period",
+     "category": "livros_tecnicos",
+     "orders": 171,
+     "late_orders": 18,
+     "late_rate": 0.1053
+    },
+    {
+     "split": "train_period",
+     "category": "malas_acessorios",
+     "orders": 853,
+     "late_orders": 40,
+     "late_rate": 0.0469
+    },
+    {
+     "split": "train_period",
+     "category": "market_place",
+     "orders": 241,
+     "late_orders": 10,
+     "late_rate": 0.0415
+    },
+    {
+     "split": "train_period",
+     "category": "moveis_colchao_e_estofado",
+     "orders": 36,
+     "late_orders": 5,
+     "late_rate": 0.1389
+    },
+    {
+     "split": "train_period",
+     "category": "moveis_cozinha_area_de_servico_jantar_e_jardim",
+     "orders": 178,
+     "late_orders": 11,
+     "late_rate": 0.0618
+    },
+    {
+     "split": "train_period",
+     "category": "moveis_decoracao",
+     "orders": 5121,
+     "late_orders": 412,
+     "late_rate": 0.0805
+    },
+    {
+     "split": "train_period",
+     "category": "moveis_escritorio",
+     "orders": 1086,
+     "late_orders": 91,
+     "late_rate": 0.0838
+    },
+    {
+     "split": "train_period",
+     "category": "moveis_quarto",
+     "orders": 62,
+     "late_orders": 5,
+     "late_rate": 0.0806
+    },
+    {
+     "split": "train_period",
+     "category": "moveis_sala",
+     "orders": 290,
+     "late_orders": 22,
+     "late_rate": 0.0759
+    },
+    {
+     "split": "train_period",
+     "category": "musica",
+     "orders": 24,
+     "late_orders": 2,
+     "late_rate": 0.0833
+    },
+    {
+     "split": "train_period",
+     "category": "other",
+     "orders": 87,
+     "late_orders": 3,
+     "late_rate": 0.0345
+    },
+    {
+     "split": "train_period",
+     "category": "papelaria",
+     "orders": 1754,
+     "late_orders": 129,
+     "late_rate": 0.0735
+    },
+    {
+     "split": "train_period",
+     "category": "pcs",
+     "orders": 151,
+     "late_orders": 7,
+     "late_rate": 0.0464
+    },
+    {
+     "split": "train_period",
+     "category": "perfumaria",
+     "orders": 2516,
+     "late_orders": 181,
+     "late_rate": 0.0719
+    },
+    {
+     "split": "train_period",
+     "category": "pet_shop",
+     "orders": 1213,
+     "late_orders": 74,
+     "late_rate": 0.061
+    },
+    {
+     "split": "train_period",
+     "category": "portateis_casa_forno_e_cafe",
+     "orders": 38,
+     "late_orders": 4,
+     "late_rate": 0.1053
+    },
+    {
+     "split": "train_period",
+     "category": "relogios_presentes",
+     "orders": 4075,
+     "late_orders": 359,
+     "late_rate": 0.0881
+    },
+    {
+     "split": "train_period",
+     "category": "sinalizacao_e_seguranca",
+     "orders": 84,
+     "late_orders": 6,
+     "late_rate": 0.0714
+    },
+    {
+     "split": "train_period",
+     "category": "tablets_impressao_imagem",
+     "orders": 75,
+     "late_orders": 4,
+     "late_rate": 0.0533
+    },
+    {
+     "split": "train_period",
+     "category": "telefonia",
+     "orders": 3394,
+     "late_orders": 269,
+     "late_rate": 0.0793
+    },
+    {
+     "split": "train_period",
+     "category": "telefonia_fixa",
+     "orders": 176,
+     "late_orders": 9,
+     "late_rate": 0.0511
+    },
+    {
+     "split": "train_period",
+     "category": "utilidades_domesticas",
+     "orders": 4133,
+     "late_orders": 260,
+     "late_rate": 0.0629
+    }
+   ],
+   "examples": [
+    "Which product categories are most often late?"
+   ]
+  },
+  "late_by_promise_bucket_v1": {
+   "description": "Late deliveries by the promised delivery window at purchase.",
+   "columns": {
+    "split": {
+     "type": "string",
+     "description": "train_period (purchased before the published cutoff), holdout or all"
+    },
+    "promise_bucket": {
+     "type": "string",
+     "description": "Promised days from purchase"
+    },
+    "bucket_order": {
+     "type": "integer",
+     "description": "Sort key, shortest window first"
+    },
+    "orders": {
+     "type": "integer",
+     "description": "Delivered orders in the cell (at least 20)"
+    },
+    "late_orders": {
+     "type": "integer",
+     "description": "Orders delivered on a later calendar date than promised"
+    },
+    "late_rate": {
+     "type": "number",
+     "description": "late_orders / orders"
+    }
+   },
+   "rows": [
+    {
+     "split": "all",
+     "promise_bucket": "0-7 days",
+     "bucket_order": 0,
+     "orders": 1645,
+     "late_orders": 259,
+     "late_rate": 0.1574
+    },
+    {
+     "split": "all",
+     "promise_bucket": "15-21 days",
+     "bucket_order": 2,
+     "orders": 25158,
+     "late_orders": 1929,
+     "late_rate": 0.0767
+    },
+    {
+     "split": "all",
+     "promise_bucket": "22-28 days",
+     "bucket_order": 3,
+     "orders": 33836,
+     "late_orders": 2524,
+     "late_rate": 0.0746
+    },
+    {
+     "split": "all",
+     "promise_bucket": "29-35 days",
+     "bucket_order": 4,
+     "orders": 16587,
+     "late_orders": 1019,
+     "late_rate": 0.0614
+    },
+    {
+     "split": "all",
+     "promise_bucket": "36+ days",
+     "bucket_order": 5,
+     "orders": 7936,
+     "late_orders": 280,
+     "late_rate": 0.0353
+    },
+    {
+     "split": "all",
+     "promise_bucket": "8-14 days",
+     "bucket_order": 1,
+     "orders": 11308,
+     "late_orders": 523,
+     "late_rate": 0.0463
+    },
+    {
+     "split": "holdout",
+     "promise_bucket": "0-7 days",
+     "bucket_order": 0,
+     "orders": 1503,
+     "late_orders": 242,
+     "late_rate": 0.161
+    },
+    {
+     "split": "holdout",
+     "promise_bucket": "15-21 days",
+     "bucket_order": 2,
+     "orders": 4644,
+     "late_orders": 125,
+     "late_rate": 0.0269
+    },
+    {
+     "split": "holdout",
+     "promise_bucket": "22-28 days",
+     "bucket_order": 3,
+     "orders": 4249,
+     "late_orders": 78,
+     "late_rate": 0.0184
+    },
+    {
+     "split": "holdout",
+     "promise_bucket": "29-35 days",
+     "bucket_order": 4,
+     "orders": 2561,
+     "late_orders": 27,
+     "late_rate": 0.0105
+    },
+    {
+     "split": "holdout",
+     "promise_bucket": "36+ days",
+     "bucket_order": 5,
+     "orders": 2111,
+     "late_orders": 12,
+     "late_rate": 0.0057
+    },
+    {
+     "split": "holdout",
+     "promise_bucket": "8-14 days",
+     "bucket_order": 1,
+     "orders": 4226,
+     "late_orders": 190,
+     "late_rate": 0.045
+    },
+    {
+     "split": "train_period",
+     "promise_bucket": "0-7 days",
+     "bucket_order": 0,
+     "orders": 142,
+     "late_orders": 17,
+     "late_rate": 0.1197
+    },
+    {
+     "split": "train_period",
+     "promise_bucket": "15-21 days",
+     "bucket_order": 2,
+     "orders": 20514,
+     "late_orders": 1804,
+     "late_rate": 0.0879
+    },
+    {
+     "split": "train_period",
+     "promise_bucket": "22-28 days",
+     "bucket_order": 3,
+     "orders": 29587,
+     "late_orders": 2446,
+     "late_rate": 0.0827
+    },
+    {
+     "split": "train_period",
+     "promise_bucket": "29-35 days",
+     "bucket_order": 4,
+     "orders": 14026,
+     "late_orders": 992,
+     "late_rate": 0.0707
+    },
+    {
+     "split": "train_period",
+     "promise_bucket": "36+ days",
+     "bucket_order": 5,
+     "orders": 5825,
+     "late_orders": 268,
+     "late_rate": 0.046
+    },
+    {
+     "split": "train_period",
+     "promise_bucket": "8-14 days",
+     "bucket_order": 1,
+     "orders": 7082,
+     "late_orders": 333,
+     "late_rate": 0.047
+    }
+   ],
+   "examples": [
+    "Are short delivery promises late more often?"
+   ]
+  },
+  "late_by_weekday_v1": {
+   "description": "Late deliveries by purchase weekday.",
+   "columns": {
+    "split": {
+     "type": "string",
+     "description": "train_period (purchased before the published cutoff), holdout or all"
+    },
+    "weekday": {
+     "type": "string",
+     "description": "Purchase weekday"
+    },
+    "orders": {
+     "type": "integer",
+     "description": "Delivered orders in the cell (at least 20)"
+    },
+    "late_orders": {
+     "type": "integer",
+     "description": "Orders delivered on a later calendar date than promised"
+    },
+    "late_rate": {
+     "type": "number",
+     "description": "late_orders / orders"
+    }
+   },
+   "rows": [
+    {
+     "split": "all",
+     "weekday": "Friday",
+     "orders": 13684,
+     "late_orders": 960,
+     "late_rate": 0.0702
+    },
+    {
+     "split": "all",
+     "weekday": "Monday",
+     "orders": 15701,
+     "late_orders": 1168,
+     "late_rate": 0.0744
+    },
+    {
+     "split": "all",
+     "weekday": "Saturday",
+     "orders": 10555,
+     "late_orders": 696,
+     "late_rate": 0.0659
+    },
+    {
+     "split": "all",
+     "weekday": "Sunday",
+     "orders": 11632,
+     "late_orders": 724,
+     "late_rate": 0.0622
+    },
+    {
+     "split": "all",
+     "weekday": "Thursday",
+     "orders": 14322,
+     "late_orders": 903,
+     "late_rate": 0.063
+    },
+    {
+     "split": "all",
+     "weekday": "Tuesday",
+     "orders": 15502,
+     "late_orders": 1093,
+     "late_rate": 0.0705
+    },
+    {
+     "split": "all",
+     "weekday": "Wednesday",
+     "orders": 15074,
+     "late_orders": 990,
+     "late_rate": 0.0657
+    },
+    {
+     "split": "holdout",
+     "weekday": "Friday",
+     "orders": 2530,
+     "late_orders": 81,
+     "late_rate": 0.032
+    },
+    {
+     "split": "holdout",
+     "weekday": "Monday",
+     "orders": 3256,
+     "late_orders": 139,
+     "late_rate": 0.0427
+    },
+    {
+     "split": "holdout",
+     "weekday": "Saturday",
+     "orders": 2044,
+     "late_orders": 45,
+     "late_rate": 0.022
+    },
+    {
+     "split": "holdout",
+     "weekday": "Sunday",
+     "orders": 2382,
+     "late_orders": 67,
+     "late_rate": 0.0281
+    },
+    {
+     "split": "holdout",
+     "weekday": "Thursday",
+     "orders": 2870,
+     "late_orders": 96,
+     "late_rate": 0.0334
+    },
+    {
+     "split": "holdout",
+     "weekday": "Tuesday",
+     "orders": 3132,
+     "late_orders": 145,
+     "late_rate": 0.0463
+    },
+    {
+     "split": "holdout",
+     "weekday": "Wednesday",
+     "orders": 3080,
+     "late_orders": 101,
+     "late_rate": 0.0328
+    },
+    {
+     "split": "train_period",
+     "weekday": "Friday",
+     "orders": 11154,
+     "late_orders": 879,
+     "late_rate": 0.0788
+    },
+    {
+     "split": "train_period",
+     "weekday": "Monday",
+     "orders": 12445,
+     "late_orders": 1029,
+     "late_rate": 0.0827
+    },
+    {
+     "split": "train_period",
+     "weekday": "Saturday",
+     "orders": 8511,
+     "late_orders": 651,
+     "late_rate": 0.0765
+    },
+    {
+     "split": "train_period",
+     "weekday": "Sunday",
+     "orders": 9250,
+     "late_orders": 657,
+     "late_rate": 0.071
+    },
+    {
+     "split": "train_period",
+     "weekday": "Thursday",
+     "orders": 11452,
+     "late_orders": 807,
+     "late_rate": 0.0705
+    },
+    {
+     "split": "train_period",
+     "weekday": "Tuesday",
+     "orders": 12370,
+     "late_orders": 948,
+     "late_rate": 0.0766
+    },
+    {
+     "split": "train_period",
+     "weekday": "Wednesday",
+     "orders": 11994,
+     "late_orders": 889,
+     "late_rate": 0.0741
+    }
+   ],
+   "examples": [
+    "Which purchase weekday has the most late deliveries?"
+   ]
+  },
+  "late_by_route_v1": {
+   "description": "Late deliveries by seller state to customer state.",
+   "columns": {
+    "split": {
+     "type": "string",
+     "description": "train_period (purchased before the published cutoff), holdout or all"
+    },
+    "route": {
+     "type": "string",
+     "description": "Seller state to customer state, or other"
+    },
+    "orders": {
+     "type": "integer",
+     "description": "Delivered orders in the cell (at least 20)"
+    },
+    "late_orders": {
+     "type": "integer",
+     "description": "Orders delivered on a later calendar date than promised"
+    },
+    "late_rate": {
+     "type": "number",
+     "description": "late_orders / orders"
+    }
+   },
+   "rows": [
+    {
+     "split": "all",
+     "route": "(multiple) to MG",
+     "orders": 68,
+     "late_orders": 1,
+     "late_rate": 0.0147
+    },
+    {
+     "split": "all",
+     "route": "(multiple) to PR",
+     "orders": 25,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "(multiple) to RJ",
+     "orders": 65,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "(multiple) to RS",
+     "orders": 38,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "(multiple) to SP",
+     "orders": 216,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "BA to BA",
+     "orders": 66,
+     "late_orders": 5,
+     "late_rate": 0.0758
+    },
+    {
+     "split": "all",
+     "route": "BA to MG",
+     "orders": 51,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "BA to PE",
+     "orders": 32,
+     "late_orders": 2,
+     "late_rate": 0.0625
+    },
+    {
+     "split": "all",
+     "route": "BA to RJ",
+     "orders": 83,
+     "late_orders": 4,
+     "late_rate": 0.0482
+    },
+    {
+     "split": "all",
+     "route": "BA to RS",
+     "orders": 22,
+     "late_orders": 1,
+     "late_rate": 0.0455
+    },
+    {
+     "split": "all",
+     "route": "BA to SP",
+     "orders": 135,
+     "late_orders": 5,
+     "late_rate": 0.037
+    },
+    {
+     "split": "all",
+     "route": "CE to SP",
+     "orders": 22,
+     "late_orders": 1,
+     "late_rate": 0.0455
+    },
+    {
+     "split": "all",
+     "route": "DF to BA",
+     "orders": 35,
+     "late_orders": 2,
+     "late_rate": 0.0571
+    },
+    {
+     "split": "all",
+     "route": "DF to DF",
+     "orders": 49,
+     "late_orders": 2,
+     "late_rate": 0.0408
+    },
+    {
+     "split": "all",
+     "route": "DF to GO",
+     "orders": 30,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "DF to MG",
+     "orders": 102,
+     "late_orders": 1,
+     "late_rate": 0.0098
+    },
+    {
+     "split": "all",
+     "route": "DF to PR",
+     "orders": 27,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "DF to RJ",
+     "orders": 96,
+     "late_orders": 7,
+     "late_rate": 0.0729
+    },
+    {
+     "split": "all",
+     "route": "DF to RS",
+     "orders": 22,
+     "late_orders": 3,
+     "late_rate": 0.1364
+    },
+    {
+     "split": "all",
+     "route": "DF to SC",
+     "orders": 20,
+     "late_orders": 4,
+     "late_rate": 0.2
+    },
+    {
+     "split": "all",
+     "route": "DF to SP",
+     "orders": 306,
+     "late_orders": 7,
+     "late_rate": 0.0229
+    },
+    {
+     "split": "all",
+     "route": "ES to BA",
+     "orders": 23,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "ES to MG",
+     "orders": 42,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "ES to RJ",
+     "orders": 59,
+     "late_orders": 5,
+     "late_rate": 0.0847
+    },
+    {
+     "split": "all",
+     "route": "ES to SP",
+     "orders": 100,
+     "late_orders": 8,
+     "late_rate": 0.08
+    },
+    {
+     "split": "all",
+     "route": "GO to DF",
+     "orders": 28,
+     "late_orders": 2,
+     "late_rate": 0.0714
+    },
+    {
+     "split": "all",
+     "route": "GO to GO",
+     "orders": 31,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "GO to MG",
+     "orders": 83,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "GO to RJ",
+     "orders": 56,
+     "late_orders": 3,
+     "late_rate": 0.0536
+    },
+    {
+     "split": "all",
+     "route": "GO to SP",
+     "orders": 125,
+     "late_orders": 2,
+     "late_rate": 0.016
+    },
+    {
+     "split": "all",
+     "route": "MA to DF",
+     "orders": 27,
+     "late_orders": 5,
+     "late_rate": 0.1852
+    },
+    {
+     "split": "all",
+     "route": "MA to MG",
+     "orders": 31,
+     "late_orders": 4,
+     "late_rate": 0.129
+    },
+    {
+     "split": "all",
+     "route": "MA to PE",
+     "orders": 21,
+     "late_orders": 3,
+     "late_rate": 0.1429
+    },
+    {
+     "split": "all",
+     "route": "MA to RJ",
+     "orders": 41,
+     "late_orders": 2,
+     "late_rate": 0.0488
+    },
+    {
+     "split": "all",
+     "route": "MA to SP",
+     "orders": 123,
+     "late_orders": 25,
+     "late_rate": 0.2033
+    },
+    {
+     "split": "all",
+     "route": "MG to AL",
+     "orders": 35,
+     "late_orders": 6,
+     "late_rate": 0.1714
+    },
+    {
+     "split": "all",
+     "route": "MG to BA",
+     "orders": 362,
+     "late_orders": 36,
+     "late_rate": 0.0994
+    },
+    {
+     "split": "all",
+     "route": "MG to CE",
+     "orders": 73,
+     "late_orders": 9,
+     "late_rate": 0.1233
+    },
+    {
+     "split": "all",
+     "route": "MG to DF",
+     "orders": 184,
+     "late_orders": 6,
+     "late_rate": 0.0326
+    },
+    {
+     "split": "all",
+     "route": "MG to ES",
+     "orders": 169,
+     "late_orders": 8,
+     "late_rate": 0.0473
+    },
+    {
+     "split": "all",
+     "route": "MG to GO",
+     "orders": 149,
+     "late_orders": 4,
+     "late_rate": 0.0268
+    },
+    {
+     "split": "all",
+     "route": "MG to MA",
+     "orders": 60,
+     "late_orders": 9,
+     "late_rate": 0.15
+    },
+    {
+     "split": "all",
+     "route": "MG to MG",
+     "orders": 1510,
+     "late_orders": 38,
+     "late_rate": 0.0252
+    },
+    {
+     "split": "all",
+     "route": "MG to MS",
+     "orders": 61,
+     "late_orders": 3,
+     "late_rate": 0.0492
+    },
+    {
+     "split": "all",
+     "route": "MG to MT",
+     "orders": 50,
+     "late_orders": 4,
+     "late_rate": 0.08
+    },
+    {
+     "split": "all",
+     "route": "MG to PA",
+     "orders": 83,
+     "late_orders": 9,
+     "late_rate": 0.1084
+    },
+    {
+     "split": "all",
+     "route": "MG to PB",
+     "orders": 48,
+     "late_orders": 6,
+     "late_rate": 0.125
+    },
+    {
+     "split": "all",
+     "route": "MG to PE",
+     "orders": 109,
+     "late_orders": 8,
+     "late_rate": 0.0734
+    },
+    {
+     "split": "all",
+     "route": "MG to PI",
+     "orders": 32,
+     "late_orders": 1,
+     "late_rate": 0.0312
+    },
+    {
+     "split": "all",
+     "route": "MG to PR",
+     "orders": 362,
+     "late_orders": 4,
+     "late_rate": 0.011
+    },
+    {
+     "split": "all",
+     "route": "MG to RJ",
+     "orders": 1126,
+     "late_orders": 94,
+     "late_rate": 0.0835
+    },
+    {
+     "split": "all",
+     "route": "MG to RN",
+     "orders": 28,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "MG to RS",
+     "orders": 274,
+     "late_orders": 12,
+     "late_rate": 0.0438
+    },
+    {
+     "split": "all",
+     "route": "MG to SC",
+     "orders": 248,
+     "late_orders": 16,
+     "late_rate": 0.0645
+    },
+    {
+     "split": "all",
+     "route": "MG to SE",
+     "orders": 36,
+     "late_orders": 4,
+     "late_rate": 0.1111
+    },
+    {
+     "split": "all",
+     "route": "MG to SP",
+     "orders": 2509,
+     "late_orders": 91,
+     "late_rate": 0.0363
+    },
+    {
+     "split": "all",
+     "route": "MT to SP",
+     "orders": 30,
+     "late_orders": 1,
+     "late_rate": 0.0333
+    },
+    {
+     "split": "all",
+     "route": "PE to BA",
+     "orders": 25,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "PE to MG",
+     "orders": 60,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "PE to PE",
+     "orders": 23,
+     "late_orders": 1,
+     "late_rate": 0.0435
+    },
+    {
+     "split": "all",
+     "route": "PE to RJ",
+     "orders": 42,
+     "late_orders": 3,
+     "late_rate": 0.0714
+    },
+    {
+     "split": "all",
+     "route": "PE to SP",
+     "orders": 104,
+     "late_orders": 2,
+     "late_rate": 0.0192
+    },
+    {
+     "split": "all",
+     "route": "PR to AL",
+     "orders": 35,
+     "late_orders": 11,
+     "late_rate": 0.3143
+    },
+    {
+     "split": "all",
+     "route": "PR to BA",
+     "orders": 143,
+     "late_orders": 21,
+     "late_rate": 0.1469
+    },
+    {
+     "split": "all",
+     "route": "PR to CE",
+     "orders": 64,
+     "late_orders": 9,
+     "late_rate": 0.1406
+    },
+    {
+     "split": "all",
+     "route": "PR to DF",
+     "orders": 149,
+     "late_orders": 4,
+     "late_rate": 0.0268
+    },
+    {
+     "split": "all",
+     "route": "PR to ES",
+     "orders": 106,
+     "late_orders": 9,
+     "late_rate": 0.0849
+    },
+    {
+     "split": "all",
+     "route": "PR to GO",
+     "orders": 87,
+     "late_orders": 4,
+     "late_rate": 0.046
+    },
+    {
+     "split": "all",
+     "route": "PR to MA",
+     "orders": 40,
+     "late_orders": 7,
+     "late_rate": 0.175
+    },
+    {
+     "split": "all",
+     "route": "PR to MG",
+     "orders": 807,
+     "late_orders": 32,
+     "late_rate": 0.0397
+    },
+    {
+     "split": "all",
+     "route": "PR to MS",
+     "orders": 55,
+     "late_orders": 2,
+     "late_rate": 0.0364
+    },
+    {
+     "split": "all",
+     "route": "PR to MT",
+     "orders": 58,
+     "late_orders": 3,
+     "late_rate": 0.0517
+    },
+    {
+     "split": "all",
+     "route": "PR to PA",
+     "orders": 53,
+     "late_orders": 6,
+     "late_rate": 0.1132
+    },
+    {
+     "split": "all",
+     "route": "PR to PB",
+     "orders": 40,
+     "late_orders": 5,
+     "late_rate": 0.125
+    },
+    {
+     "split": "all",
+     "route": "PR to PE",
+     "orders": 86,
+     "late_orders": 9,
+     "late_rate": 0.1047
+    },
+    {
+     "split": "all",
+     "route": "PR to PI",
+     "orders": 25,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "PR to PR",
+     "orders": 706,
+     "late_orders": 19,
+     "late_rate": 0.0269
+    },
+    {
+     "split": "all",
+     "route": "PR to RJ",
+     "orders": 956,
+     "late_orders": 117,
+     "late_rate": 0.1224
+    },
+    {
+     "split": "all",
+     "route": "PR to RN",
+     "orders": 20,
+     "late_orders": 3,
+     "late_rate": 0.15
+    },
+    {
+     "split": "all",
+     "route": "PR to RS",
+     "orders": 569,
+     "late_orders": 24,
+     "late_rate": 0.0422
+    },
+    {
+     "split": "all",
+     "route": "PR to SC",
+     "orders": 386,
+     "late_orders": 21,
+     "late_rate": 0.0544
+    },
+    {
+     "split": "all",
+     "route": "PR to SE",
+     "orders": 21,
+     "late_orders": 4,
+     "late_rate": 0.1905
+    },
+    {
+     "split": "all",
+     "route": "PR to SP",
+     "orders": 2888,
+     "late_orders": 90,
+     "late_rate": 0.0312
+    },
+    {
+     "split": "all",
+     "route": "RJ to BA",
+     "orders": 135,
+     "late_orders": 15,
+     "late_rate": 0.1111
+    },
+    {
+     "split": "all",
+     "route": "RJ to CE",
+     "orders": 54,
+     "late_orders": 11,
+     "late_rate": 0.2037
+    },
+    {
+     "split": "all",
+     "route": "RJ to DF",
+     "orders": 96,
+     "late_orders": 8,
+     "late_rate": 0.0833
+    },
+    {
+     "split": "all",
+     "route": "RJ to ES",
+     "orders": 97,
+     "late_orders": 2,
+     "late_rate": 0.0206
+    },
+    {
+     "split": "all",
+     "route": "RJ to GO",
+     "orders": 107,
+     "late_orders": 6,
+     "late_rate": 0.0561
+    },
+    {
+     "split": "all",
+     "route": "RJ to MA",
+     "orders": 26,
+     "late_orders": 2,
+     "late_rate": 0.0769
+    },
+    {
+     "split": "all",
+     "route": "RJ to MG",
+     "orders": 547,
+     "late_orders": 33,
+     "late_rate": 0.0603
+    },
+    {
+     "split": "all",
+     "route": "RJ to MS",
+     "orders": 32,
+     "late_orders": 3,
+     "late_rate": 0.0938
+    },
+    {
+     "split": "all",
+     "route": "RJ to MT",
+     "orders": 29,
+     "late_orders": 2,
+     "late_rate": 0.069
+    },
+    {
+     "split": "all",
+     "route": "RJ to PA",
+     "orders": 37,
+     "late_orders": 2,
+     "late_rate": 0.0541
+    },
+    {
+     "split": "all",
+     "route": "RJ to PB",
+     "orders": 24,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "RJ to PE",
+     "orders": 91,
+     "late_orders": 9,
+     "late_rate": 0.0989
+    },
+    {
+     "split": "all",
+     "route": "RJ to PI",
+     "orders": 22,
+     "late_orders": 3,
+     "late_rate": 0.1364
+    },
+    {
+     "split": "all",
+     "route": "RJ to PR",
+     "orders": 200,
+     "late_orders": 17,
+     "late_rate": 0.085
+    },
+    {
+     "split": "all",
+     "route": "RJ to RJ",
+     "orders": 944,
+     "late_orders": 45,
+     "late_rate": 0.0477
+    },
+    {
+     "split": "all",
+     "route": "RJ to RN",
+     "orders": 22,
+     "late_orders": 3,
+     "late_rate": 0.1364
+    },
+    {
+     "split": "all",
+     "route": "RJ to RS",
+     "orders": 196,
+     "late_orders": 17,
+     "late_rate": 0.0867
+    },
+    {
+     "split": "all",
+     "route": "RJ to SC",
+     "orders": 111,
+     "late_orders": 11,
+     "late_rate": 0.0991
+    },
+    {
+     "split": "all",
+     "route": "RJ to SP",
+     "orders": 1299,
+     "late_orders": 103,
+     "late_rate": 0.0793
+    },
+    {
+     "split": "all",
+     "route": "RN to RN",
+     "orders": 21,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "RS to BA",
+     "orders": 42,
+     "late_orders": 6,
+     "late_rate": 0.1429
+    },
+    {
+     "split": "all",
+     "route": "RS to DF",
+     "orders": 47,
+     "late_orders": 1,
+     "late_rate": 0.0213
+    },
+    {
+     "split": "all",
+     "route": "RS to ES",
+     "orders": 23,
+     "late_orders": 1,
+     "late_rate": 0.0435
+    },
+    {
+     "split": "all",
+     "route": "RS to GO",
+     "orders": 23,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "RS to MG",
+     "orders": 185,
+     "late_orders": 3,
+     "late_rate": 0.0162
+    },
+    {
+     "split": "all",
+     "route": "RS to MT",
+     "orders": 22,
+     "late_orders": 1,
+     "late_rate": 0.0455
+    },
+    {
+     "split": "all",
+     "route": "RS to PA",
+     "orders": 21,
+     "late_orders": 1,
+     "late_rate": 0.0476
+    },
+    {
+     "split": "all",
+     "route": "RS to PR",
+     "orders": 137,
+     "late_orders": 7,
+     "late_rate": 0.0511
+    },
+    {
+     "split": "all",
+     "route": "RS to RJ",
+     "orders": 241,
+     "late_orders": 17,
+     "late_rate": 0.0705
+    },
+    {
+     "split": "all",
+     "route": "RS to RS",
+     "orders": 287,
+     "late_orders": 8,
+     "late_rate": 0.0279
+    },
+    {
+     "split": "all",
+     "route": "RS to SC",
+     "orders": 114,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "RS to SP",
+     "orders": 658,
+     "late_orders": 8,
+     "late_rate": 0.0122
+    },
+    {
+     "split": "all",
+     "route": "SC to BA",
+     "orders": 76,
+     "late_orders": 9,
+     "late_rate": 0.1184
+    },
+    {
+     "split": "all",
+     "route": "SC to CE",
+     "orders": 22,
+     "late_orders": 4,
+     "late_rate": 0.1818
+    },
+    {
+     "split": "all",
+     "route": "SC to DF",
+     "orders": 69,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "all",
+     "route": "SC to ES",
+     "orders": 49,
+     "late_orders": 2,
+     "late_rate": 0.0408
+    },
+    {
+     "split": "all",
+     "route": "SC to GO",
+     "orders": 54,
+     "late_orders": 3,
+     "late_rate": 0.0556
+    },
+    {
+     "split": "all",
+     "route": "SC to MG",
+     "orders": 422,
+     "late_orders": 15,
+     "late_rate": 0.0355
+    },
+    {
+     "split": "all",
+     "route": "SC to MS",
+     "orders": 31,
+     "late_orders": 1,
+     "late_rate": 0.0323
+    },
+    {
+     "split": "all",
+     "route": "SC to MT",
+     "orders": 26,
+     "late_orders": 3,
+     "late_rate": 0.1154
+    },
+    {
+     "split": "all",
+     "route": "SC to PE",
+     "orders": 38,
+     "late_orders": 2,
+     "late_rate": 0.0526
+    },
+    {
+     "split": "all",
+     "route": "SC to PR",
+     "orders": 282,
+     "late_orders": 7,
+     "late_rate": 0.0248
+    },
+    {
+     "split": "all",
+     "route": "SC to RJ",
+     "orders": 467,
+     "late_orders": 43,
+     "late_rate": 0.0921
+    },
+    {
+     "split": "all",
+     "route": "SC to RS",
+     "orders": 287,
+     "late_orders": 14,
+     "late_rate": 0.0488
+    },
+    {
+     "split": "all",
+     "route": "SC to SC",
+     "orders": 254,
+     "late_orders": 11,
+     "late_rate": 0.0433
+    },
+    {
+     "split": "all",
+     "route": "SC to SP",
+     "orders": 1288,
+     "late_orders": 48,
+     "late_rate": 0.0373
+    },
+    {
+     "split": "all",
+     "route": "SP to AC",
+     "orders": 57,
+     "late_orders": 2,
+     "late_rate": 0.0351
+    },
+    {
+     "split": "all",
+     "route": "SP to AL",
+     "orders": 255,
+     "late_orders": 61,
+     "late_rate": 0.2392
+    },
+    {
+     "split": "all",
+     "route": "SP to AM",
+     "orders": 99,
+     "late_orders": 3,
+     "late_rate": 0.0303
+    },
+    {
+     "split": "all",
+     "route": "SP to AP",
+     "orders": 49,
+     "late_orders": 2,
+     "late_rate": 0.0408
+    },
+    {
+     "split": "all",
+     "route": "SP to BA",
+     "orders": 2303,
+     "late_orders": 297,
+     "late_rate": 0.129
+    },
+    {
+     "split": "all",
+     "route": "SP to CE",
+     "orders": 967,
+     "late_orders": 133,
+     "late_rate": 0.1375
+    },
+    {
+     "split": "all",
+     "route": "SP to DF",
+     "orders": 1376,
+     "late_orders": 89,
+     "late_rate": 0.0647
+    },
+    {
+     "split": "all",
+     "route": "SP to ES",
+     "orders": 1458,
+     "late_orders": 180,
+     "late_rate": 0.1235
+    },
+    {
+     "split": "all",
+     "route": "SP to GO",
+     "orders": 1417,
+     "late_orders": 106,
+     "late_rate": 0.0748
+    },
+    {
+     "split": "all",
+     "route": "SP to MA",
+     "orders": 490,
+     "late_orders": 93,
+     "late_rate": 0.1898
+    },
+    {
+     "split": "all",
+     "route": "SP to MG",
+     "orders": 7413,
+     "late_orders": 392,
+     "late_rate": 0.0529
+    },
+    {
+     "split": "all",
+     "route": "SP to MS",
+     "orders": 475,
+     "late_orders": 59,
+     "late_rate": 0.1242
+    },
+    {
+     "split": "all",
+     "route": "SP to MT",
+     "orders": 648,
+     "late_orders": 38,
+     "late_rate": 0.0586
+    },
+    {
+     "split": "all",
+     "route": "SP to PA",
+     "orders": 680,
+     "late_orders": 82,
+     "late_rate": 0.1206
+    },
+    {
+     "split": "all",
+     "route": "SP to PB",
+     "orders": 334,
+     "late_orders": 35,
+     "late_rate": 0.1048
+    },
+    {
+     "split": "all",
+     "route": "SP to PE",
+     "orders": 1130,
+     "late_orders": 111,
+     "late_rate": 0.0982
+    },
+    {
+     "split": "all",
+     "route": "SP to PI",
+     "orders": 329,
+     "late_orders": 54,
+     "late_rate": 0.1641
+    },
+    {
+     "split": "all",
+     "route": "SP to PR",
+     "orders": 3110,
+     "late_orders": 138,
+     "late_rate": 0.0444
+    },
+    {
+     "split": "all",
+     "route": "SP to RJ",
+     "orders": 8128,
+     "late_orders": 1152,
+     "late_rate": 0.1417
+    },
+    {
+     "split": "all",
+     "route": "SP to RN",
+     "orders": 331,
+     "late_orders": 33,
+     "late_rate": 0.0997
+    },
+    {
+     "split": "all",
+     "route": "SP to RO",
+     "orders": 169,
+     "late_orders": 5,
+     "late_rate": 0.0296
+    },
+    {
+     "split": "all",
+     "route": "SP to RR",
+     "orders": 33,
+     "late_orders": 5,
+     "late_rate": 0.1515
+    },
+    {
+     "split": "all",
+     "route": "SP to RS",
+     "orders": 3579,
+     "late_orders": 238,
+     "late_rate": 0.0665
+    },
+    {
+     "split": "all",
+     "route": "SP to SC",
+     "orders": 2323,
+     "late_orders": 222,
+     "late_rate": 0.0956
+    },
+    {
+     "split": "all",
+     "route": "SP to SE",
+     "orders": 207,
+     "late_orders": 34,
+     "late_rate": 0.1643
+    },
+    {
+     "split": "all",
+     "route": "SP to SP",
+     "orders": 30646,
+     "late_orders": 1428,
+     "late_rate": 0.0466
+    },
+    {
+     "split": "all",
+     "route": "SP to TO",
+     "orders": 196,
+     "late_orders": 21,
+     "late_rate": 0.1071
+    },
+    {
+     "split": "all",
+     "route": "other",
+     "orders": 1627,
+     "late_orders": 135,
+     "late_rate": 0.083
+    },
+    {
+     "split": "holdout",
+     "route": "(multiple) to SP",
+     "orders": 60,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "BA to SP",
+     "orders": 25,
+     "late_orders": 1,
+     "late_rate": 0.04
+    },
+    {
+     "split": "holdout",
+     "route": "DF to RJ",
+     "orders": 20,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "DF to SP",
+     "orders": 57,
+     "late_orders": 1,
+     "late_rate": 0.0175
+    },
+    {
+     "split": "holdout",
+     "route": "GO to MG",
+     "orders": 21,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "GO to SP",
+     "orders": 30,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "MA to RJ",
+     "orders": 22,
+     "late_orders": 1,
+     "late_rate": 0.0455
+    },
+    {
+     "split": "holdout",
+     "route": "MA to SP",
+     "orders": 72,
+     "late_orders": 10,
+     "late_rate": 0.1389
+    },
+    {
+     "split": "holdout",
+     "route": "MG to BA",
+     "orders": 76,
+     "late_orders": 3,
+     "late_rate": 0.0395
+    },
+    {
+     "split": "holdout",
+     "route": "MG to DF",
+     "orders": 40,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "MG to ES",
+     "orders": 26,
+     "late_orders": 1,
+     "late_rate": 0.0385
+    },
+    {
+     "split": "holdout",
+     "route": "MG to GO",
+     "orders": 20,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "MG to MG",
+     "orders": 324,
+     "late_orders": 2,
+     "late_rate": 0.0062
+    },
+    {
+     "split": "holdout",
+     "route": "MG to PE",
+     "orders": 20,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "MG to PR",
+     "orders": 65,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "MG to RJ",
+     "orders": 175,
+     "late_orders": 6,
+     "late_rate": 0.0343
+    },
+    {
+     "split": "holdout",
+     "route": "MG to RS",
+     "orders": 34,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "MG to SC",
+     "orders": 45,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "MG to SP",
+     "orders": 434,
+     "late_orders": 6,
+     "late_rate": 0.0138
+    },
+    {
+     "split": "holdout",
+     "route": "PE to SP",
+     "orders": 27,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "PR to BA",
+     "orders": 21,
+     "late_orders": 1,
+     "late_rate": 0.0476
+    },
+    {
+     "split": "holdout",
+     "route": "PR to DF",
+     "orders": 30,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "PR to MG",
+     "orders": 147,
+     "late_orders": 4,
+     "late_rate": 0.0272
+    },
+    {
+     "split": "holdout",
+     "route": "PR to PR",
+     "orders": 163,
+     "late_orders": 7,
+     "late_rate": 0.0429
+    },
+    {
+     "split": "holdout",
+     "route": "PR to RJ",
+     "orders": 186,
+     "late_orders": 2,
+     "late_rate": 0.0108
+    },
+    {
+     "split": "holdout",
+     "route": "PR to RS",
+     "orders": 112,
+     "late_orders": 2,
+     "late_rate": 0.0179
+    },
+    {
+     "split": "holdout",
+     "route": "PR to SC",
+     "orders": 66,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "PR to SP",
+     "orders": 594,
+     "late_orders": 11,
+     "late_rate": 0.0185
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to BA",
+     "orders": 35,
+     "late_orders": 4,
+     "late_rate": 0.1143
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to DF",
+     "orders": 25,
+     "late_orders": 1,
+     "late_rate": 0.04
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to GO",
+     "orders": 24,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to MG",
+     "orders": 136,
+     "late_orders": 2,
+     "late_rate": 0.0147
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to PE",
+     "orders": 21,
+     "late_orders": 2,
+     "late_rate": 0.0952
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to PR",
+     "orders": 51,
+     "late_orders": 1,
+     "late_rate": 0.0196
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to RJ",
+     "orders": 252,
+     "late_orders": 22,
+     "late_rate": 0.0873
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to RS",
+     "orders": 39,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "RJ to SP",
+     "orders": 319,
+     "late_orders": 4,
+     "late_rate": 0.0125
+    },
+    {
+     "split": "holdout",
+     "route": "RS to MG",
+     "orders": 45,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "RS to PR",
+     "orders": 38,
+     "late_orders": 3,
+     "late_rate": 0.0789
+    },
+    {
+     "split": "holdout",
+     "route": "RS to RJ",
+     "orders": 61,
+     "late_orders": 1,
+     "late_rate": 0.0164
+    },
+    {
+     "split": "holdout",
+     "route": "RS to RS",
+     "orders": 76,
+     "late_orders": 4,
+     "late_rate": 0.0526
+    },
+    {
+     "split": "holdout",
+     "route": "RS to SC",
+     "orders": 28,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "RS to SP",
+     "orders": 173,
+     "late_orders": 3,
+     "late_rate": 0.0173
+    },
+    {
+     "split": "holdout",
+     "route": "SC to MG",
+     "orders": 91,
+     "late_orders": 2,
+     "late_rate": 0.022
+    },
+    {
+     "split": "holdout",
+     "route": "SC to PR",
+     "orders": 51,
+     "late_orders": 1,
+     "late_rate": 0.0196
+    },
+    {
+     "split": "holdout",
+     "route": "SC to RJ",
+     "orders": 81,
+     "late_orders": 3,
+     "late_rate": 0.037
+    },
+    {
+     "split": "holdout",
+     "route": "SC to RS",
+     "orders": 39,
+     "late_orders": 1,
+     "late_rate": 0.0256
+    },
+    {
+     "split": "holdout",
+     "route": "SC to SC",
+     "orders": 57,
+     "late_orders": 4,
+     "late_rate": 0.0702
+    },
+    {
+     "split": "holdout",
+     "route": "SC to SP",
+     "orders": 274,
+     "late_orders": 9,
+     "late_rate": 0.0328
+    },
+    {
+     "split": "holdout",
+     "route": "SP to AL",
+     "orders": 38,
+     "late_orders": 1,
+     "late_rate": 0.0263
+    },
+    {
+     "split": "holdout",
+     "route": "SP to AM",
+     "orders": 22,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "SP to BA",
+     "orders": 450,
+     "late_orders": 17,
+     "late_rate": 0.0378
+    },
+    {
+     "split": "holdout",
+     "route": "SP to CE",
+     "orders": 157,
+     "late_orders": 1,
+     "late_rate": 0.0064
+    },
+    {
+     "split": "holdout",
+     "route": "SP to DF",
+     "orders": 289,
+     "late_orders": 9,
+     "late_rate": 0.0311
+    },
+    {
+     "split": "holdout",
+     "route": "SP to ES",
+     "orders": 267,
+     "late_orders": 10,
+     "late_rate": 0.0375
+    },
+    {
+     "split": "holdout",
+     "route": "SP to GO",
+     "orders": 236,
+     "late_orders": 5,
+     "late_rate": 0.0212
+    },
+    {
+     "split": "holdout",
+     "route": "SP to MA",
+     "orders": 71,
+     "late_orders": 12,
+     "late_rate": 0.169
+    },
+    {
+     "split": "holdout",
+     "route": "SP to MG",
+     "orders": 1293,
+     "late_orders": 11,
+     "late_rate": 0.0085
+    },
+    {
+     "split": "holdout",
+     "route": "SP to MS",
+     "orders": 98,
+     "late_orders": 12,
+     "late_rate": 0.1224
+    },
+    {
+     "split": "holdout",
+     "route": "SP to MT",
+     "orders": 115,
+     "late_orders": 1,
+     "late_rate": 0.0087
+    },
+    {
+     "split": "holdout",
+     "route": "SP to PA",
+     "orders": 111,
+     "late_orders": 3,
+     "late_rate": 0.027
+    },
+    {
+     "split": "holdout",
+     "route": "SP to PB",
+     "orders": 70,
+     "late_orders": 4,
+     "late_rate": 0.0571
+    },
+    {
+     "split": "holdout",
+     "route": "SP to PE",
+     "orders": 222,
+     "late_orders": 10,
+     "late_rate": 0.045
+    },
+    {
+     "split": "holdout",
+     "route": "SP to PI",
+     "orders": 49,
+     "late_orders": 7,
+     "late_rate": 0.1429
+    },
+    {
+     "split": "holdout",
+     "route": "SP to PR",
+     "orders": 588,
+     "late_orders": 4,
+     "late_rate": 0.0068
+    },
+    {
+     "split": "holdout",
+     "route": "SP to RJ",
+     "orders": 1339,
+     "late_orders": 34,
+     "late_rate": 0.0254
+    },
+    {
+     "split": "holdout",
+     "route": "SP to RN",
+     "orders": 60,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "SP to RO",
+     "orders": 23,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "SP to RS",
+     "orders": 603,
+     "late_orders": 11,
+     "late_rate": 0.0182
+    },
+    {
+     "split": "holdout",
+     "route": "SP to SC",
+     "orders": 376,
+     "late_orders": 4,
+     "late_rate": 0.0106
+    },
+    {
+     "split": "holdout",
+     "route": "SP to SE",
+     "orders": 50,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "holdout",
+     "route": "SP to SP",
+     "orders": 6821,
+     "late_orders": 357,
+     "late_rate": 0.0523
+    },
+    {
+     "split": "holdout",
+     "route": "SP to TO",
+     "orders": 35,
+     "late_orders": 2,
+     "late_rate": 0.0571
+    },
+    {
+     "split": "holdout",
+     "route": "other",
+     "orders": 1083,
+     "late_orders": 34,
+     "late_rate": 0.0314
+    },
+    {
+     "split": "train_period",
+     "route": "(multiple) to MG",
+     "orders": 50,
+     "late_orders": 1,
+     "late_rate": 0.02
+    },
+    {
+     "split": "train_period",
+     "route": "(multiple) to PR",
+     "orders": 20,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "(multiple) to RJ",
+     "orders": 47,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "(multiple) to RS",
+     "orders": 26,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "(multiple) to SP",
+     "orders": 156,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "BA to BA",
+     "orders": 47,
+     "late_orders": 4,
+     "late_rate": 0.0851
+    },
+    {
+     "split": "train_period",
+     "route": "BA to MG",
+     "orders": 43,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "BA to PE",
+     "orders": 25,
+     "late_orders": 1,
+     "late_rate": 0.04
+    },
+    {
+     "split": "train_period",
+     "route": "BA to RJ",
+     "orders": 65,
+     "late_orders": 4,
+     "late_rate": 0.0615
+    },
+    {
+     "split": "train_period",
+     "route": "BA to SP",
+     "orders": 110,
+     "late_orders": 4,
+     "late_rate": 0.0364
+    },
+    {
+     "split": "train_period",
+     "route": "DF to BA",
+     "orders": 31,
+     "late_orders": 2,
+     "late_rate": 0.0645
+    },
+    {
+     "split": "train_period",
+     "route": "DF to DF",
+     "orders": 36,
+     "late_orders": 2,
+     "late_rate": 0.0556
+    },
+    {
+     "split": "train_period",
+     "route": "DF to GO",
+     "orders": 23,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "DF to MG",
+     "orders": 91,
+     "late_orders": 1,
+     "late_rate": 0.011
+    },
+    {
+     "split": "train_period",
+     "route": "DF to PR",
+     "orders": 23,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "DF to RJ",
+     "orders": 76,
+     "late_orders": 7,
+     "late_rate": 0.0921
+    },
+    {
+     "split": "train_period",
+     "route": "DF to RS",
+     "orders": 20,
+     "late_orders": 3,
+     "late_rate": 0.15
+    },
+    {
+     "split": "train_period",
+     "route": "DF to SP",
+     "orders": 249,
+     "late_orders": 6,
+     "late_rate": 0.0241
+    },
+    {
+     "split": "train_period",
+     "route": "ES to BA",
+     "orders": 22,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "ES to MG",
+     "orders": 38,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "ES to RJ",
+     "orders": 51,
+     "late_orders": 5,
+     "late_rate": 0.098
+    },
+    {
+     "split": "train_period",
+     "route": "ES to SP",
+     "orders": 83,
+     "late_orders": 7,
+     "late_rate": 0.0843
+    },
+    {
+     "split": "train_period",
+     "route": "GO to GO",
+     "orders": 20,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "GO to MG",
+     "orders": 62,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "GO to RJ",
+     "orders": 42,
+     "late_orders": 3,
+     "late_rate": 0.0714
+    },
+    {
+     "split": "train_period",
+     "route": "GO to SP",
+     "orders": 95,
+     "late_orders": 2,
+     "late_rate": 0.0211
+    },
+    {
+     "split": "train_period",
+     "route": "MA to SP",
+     "orders": 51,
+     "late_orders": 15,
+     "late_rate": 0.2941
+    },
+    {
+     "split": "train_period",
+     "route": "MG to AL",
+     "orders": 32,
+     "late_orders": 6,
+     "late_rate": 0.1875
+    },
+    {
+     "split": "train_period",
+     "route": "MG to BA",
+     "orders": 286,
+     "late_orders": 33,
+     "late_rate": 0.1154
+    },
+    {
+     "split": "train_period",
+     "route": "MG to CE",
+     "orders": 63,
+     "late_orders": 9,
+     "late_rate": 0.1429
+    },
+    {
+     "split": "train_period",
+     "route": "MG to DF",
+     "orders": 144,
+     "late_orders": 6,
+     "late_rate": 0.0417
+    },
+    {
+     "split": "train_period",
+     "route": "MG to ES",
+     "orders": 143,
+     "late_orders": 7,
+     "late_rate": 0.049
+    },
+    {
+     "split": "train_period",
+     "route": "MG to GO",
+     "orders": 129,
+     "late_orders": 4,
+     "late_rate": 0.031
+    },
+    {
+     "split": "train_period",
+     "route": "MG to MA",
+     "orders": 51,
+     "late_orders": 9,
+     "late_rate": 0.1765
+    },
+    {
+     "split": "train_period",
+     "route": "MG to MG",
+     "orders": 1186,
+     "late_orders": 36,
+     "late_rate": 0.0304
+    },
+    {
+     "split": "train_period",
+     "route": "MG to MS",
+     "orders": 54,
+     "late_orders": 2,
+     "late_rate": 0.037
+    },
+    {
+     "split": "train_period",
+     "route": "MG to MT",
+     "orders": 44,
+     "late_orders": 4,
+     "late_rate": 0.0909
+    },
+    {
+     "split": "train_period",
+     "route": "MG to PA",
+     "orders": 69,
+     "late_orders": 9,
+     "late_rate": 0.1304
+    },
+    {
+     "split": "train_period",
+     "route": "MG to PB",
+     "orders": 37,
+     "late_orders": 6,
+     "late_rate": 0.1622
+    },
+    {
+     "split": "train_period",
+     "route": "MG to PE",
+     "orders": 89,
+     "late_orders": 8,
+     "late_rate": 0.0899
+    },
+    {
+     "split": "train_period",
+     "route": "MG to PI",
+     "orders": 26,
+     "late_orders": 1,
+     "late_rate": 0.0385
+    },
+    {
+     "split": "train_period",
+     "route": "MG to PR",
+     "orders": 297,
+     "late_orders": 4,
+     "late_rate": 0.0135
+    },
+    {
+     "split": "train_period",
+     "route": "MG to RJ",
+     "orders": 951,
+     "late_orders": 88,
+     "late_rate": 0.0925
+    },
+    {
+     "split": "train_period",
+     "route": "MG to RN",
+     "orders": 26,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "MG to RS",
+     "orders": 240,
+     "late_orders": 12,
+     "late_rate": 0.05
+    },
+    {
+     "split": "train_period",
+     "route": "MG to SC",
+     "orders": 203,
+     "late_orders": 16,
+     "late_rate": 0.0788
+    },
+    {
+     "split": "train_period",
+     "route": "MG to SE",
+     "orders": 34,
+     "late_orders": 4,
+     "late_rate": 0.1176
+    },
+    {
+     "split": "train_period",
+     "route": "MG to SP",
+     "orders": 2075,
+     "late_orders": 85,
+     "late_rate": 0.041
+    },
+    {
+     "split": "train_period",
+     "route": "MT to SP",
+     "orders": 21,
+     "late_orders": 1,
+     "late_rate": 0.0476
+    },
+    {
+     "split": "train_period",
+     "route": "PE to BA",
+     "orders": 21,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "PE to MG",
+     "orders": 47,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "PE to RJ",
+     "orders": 29,
+     "late_orders": 3,
+     "late_rate": 0.1034
+    },
+    {
+     "split": "train_period",
+     "route": "PE to SP",
+     "orders": 77,
+     "late_orders": 2,
+     "late_rate": 0.026
+    },
+    {
+     "split": "train_period",
+     "route": "PR to AL",
+     "orders": 31,
+     "late_orders": 10,
+     "late_rate": 0.3226
+    },
+    {
+     "split": "train_period",
+     "route": "PR to BA",
+     "orders": 122,
+     "late_orders": 20,
+     "late_rate": 0.1639
+    },
+    {
+     "split": "train_period",
+     "route": "PR to CE",
+     "orders": 57,
+     "late_orders": 9,
+     "late_rate": 0.1579
+    },
+    {
+     "split": "train_period",
+     "route": "PR to DF",
+     "orders": 119,
+     "late_orders": 4,
+     "late_rate": 0.0336
+    },
+    {
+     "split": "train_period",
+     "route": "PR to ES",
+     "orders": 90,
+     "late_orders": 7,
+     "late_rate": 0.0778
+    },
+    {
+     "split": "train_period",
+     "route": "PR to GO",
+     "orders": 74,
+     "late_orders": 4,
+     "late_rate": 0.0541
+    },
+    {
+     "split": "train_period",
+     "route": "PR to MA",
+     "orders": 36,
+     "late_orders": 7,
+     "late_rate": 0.1944
+    },
+    {
+     "split": "train_period",
+     "route": "PR to MG",
+     "orders": 660,
+     "late_orders": 28,
+     "late_rate": 0.0424
+    },
+    {
+     "split": "train_period",
+     "route": "PR to MS",
+     "orders": 47,
+     "late_orders": 2,
+     "late_rate": 0.0426
+    },
+    {
+     "split": "train_period",
+     "route": "PR to MT",
+     "orders": 49,
+     "late_orders": 3,
+     "late_rate": 0.0612
+    },
+    {
+     "split": "train_period",
+     "route": "PR to PA",
+     "orders": 45,
+     "late_orders": 6,
+     "late_rate": 0.1333
+    },
+    {
+     "split": "train_period",
+     "route": "PR to PB",
+     "orders": 37,
+     "late_orders": 5,
+     "late_rate": 0.1351
+    },
+    {
+     "split": "train_period",
+     "route": "PR to PE",
+     "orders": 71,
+     "late_orders": 9,
+     "late_rate": 0.1268
+    },
+    {
+     "split": "train_period",
+     "route": "PR to PI",
+     "orders": 23,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "PR to PR",
+     "orders": 543,
+     "late_orders": 12,
+     "late_rate": 0.0221
+    },
+    {
+     "split": "train_period",
+     "route": "PR to RJ",
+     "orders": 770,
+     "late_orders": 115,
+     "late_rate": 0.1494
+    },
+    {
+     "split": "train_period",
+     "route": "PR to RS",
+     "orders": 457,
+     "late_orders": 22,
+     "late_rate": 0.0481
+    },
+    {
+     "split": "train_period",
+     "route": "PR to SC",
+     "orders": 320,
+     "late_orders": 21,
+     "late_rate": 0.0656
+    },
+    {
+     "split": "train_period",
+     "route": "PR to SP",
+     "orders": 2294,
+     "late_orders": 79,
+     "late_rate": 0.0344
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to BA",
+     "orders": 100,
+     "late_orders": 11,
+     "late_rate": 0.11
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to CE",
+     "orders": 46,
+     "late_orders": 11,
+     "late_rate": 0.2391
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to DF",
+     "orders": 71,
+     "late_orders": 7,
+     "late_rate": 0.0986
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to ES",
+     "orders": 80,
+     "late_orders": 2,
+     "late_rate": 0.025
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to GO",
+     "orders": 83,
+     "late_orders": 6,
+     "late_rate": 0.0723
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to MG",
+     "orders": 411,
+     "late_orders": 31,
+     "late_rate": 0.0754
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to MS",
+     "orders": 24,
+     "late_orders": 3,
+     "late_rate": 0.125
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to MT",
+     "orders": 22,
+     "late_orders": 2,
+     "late_rate": 0.0909
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to PA",
+     "orders": 26,
+     "late_orders": 2,
+     "late_rate": 0.0769
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to PE",
+     "orders": 70,
+     "late_orders": 7,
+     "late_rate": 0.1
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to PR",
+     "orders": 149,
+     "late_orders": 16,
+     "late_rate": 0.1074
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to RJ",
+     "orders": 692,
+     "late_orders": 23,
+     "late_rate": 0.0332
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to RS",
+     "orders": 157,
+     "late_orders": 17,
+     "late_rate": 0.1083
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to SC",
+     "orders": 92,
+     "late_orders": 11,
+     "late_rate": 0.1196
+    },
+    {
+     "split": "train_period",
+     "route": "RJ to SP",
+     "orders": 980,
+     "late_orders": 99,
+     "late_rate": 0.101
+    },
+    {
+     "split": "train_period",
+     "route": "RN to RN",
+     "orders": 20,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "RS to BA",
+     "orders": 37,
+     "late_orders": 6,
+     "late_rate": 0.1622
+    },
+    {
+     "split": "train_period",
+     "route": "RS to DF",
+     "orders": 35,
+     "late_orders": 1,
+     "late_rate": 0.0286
+    },
+    {
+     "split": "train_period",
+     "route": "RS to GO",
+     "orders": 22,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "RS to MG",
+     "orders": 140,
+     "late_orders": 3,
+     "late_rate": 0.0214
+    },
+    {
+     "split": "train_period",
+     "route": "RS to PR",
+     "orders": 99,
+     "late_orders": 4,
+     "late_rate": 0.0404
+    },
+    {
+     "split": "train_period",
+     "route": "RS to RJ",
+     "orders": 180,
+     "late_orders": 16,
+     "late_rate": 0.0889
+    },
+    {
+     "split": "train_period",
+     "route": "RS to RS",
+     "orders": 211,
+     "late_orders": 4,
+     "late_rate": 0.019
+    },
+    {
+     "split": "train_period",
+     "route": "RS to SC",
+     "orders": 86,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "RS to SP",
+     "orders": 485,
+     "late_orders": 5,
+     "late_rate": 0.0103
+    },
+    {
+     "split": "train_period",
+     "route": "SC to BA",
+     "orders": 60,
+     "late_orders": 8,
+     "late_rate": 0.1333
+    },
+    {
+     "split": "train_period",
+     "route": "SC to CE",
+     "orders": 20,
+     "late_orders": 4,
+     "late_rate": 0.2
+    },
+    {
+     "split": "train_period",
+     "route": "SC to DF",
+     "orders": 53,
+     "late_orders": 0,
+     "late_rate": 0.0
+    },
+    {
+     "split": "train_period",
+     "route": "SC to ES",
+     "orders": 43,
+     "late_orders": 2,
+     "late_rate": 0.0465
+    },
+    {
+     "split": "train_period",
+     "route": "SC to GO",
+     "orders": 41,
+     "late_orders": 2,
+     "late_rate": 0.0488
+    },
+    {
+     "split": "train_period",
+     "route": "SC to MG",
+     "orders": 331,
+     "late_orders": 13,
+     "late_rate": 0.0393
+    },
+    {
+     "split": "train_period",
+     "route": "SC to MS",
+     "orders": 27,
+     "late_orders": 1,
+     "late_rate": 0.037
+    },
+    {
+     "split": "train_period",
+     "route": "SC to MT",
+     "orders": 24,
+     "late_orders": 3,
+     "late_rate": 0.125
+    },
+    {
+     "split": "train_period",
+     "route": "SC to PE",
+     "orders": 31,
+     "late_orders": 2,
+     "late_rate": 0.0645
+    },
+    {
+     "split": "train_period",
+     "route": "SC to PR",
+     "orders": 231,
+     "late_orders": 6,
+     "late_rate": 0.026
+    },
+    {
+     "split": "train_period",
+     "route": "SC to RJ",
+     "orders": 386,
+     "late_orders": 40,
+     "late_rate": 0.1036
+    },
+    {
+     "split": "train_period",
+     "route": "SC to RS",
+     "orders": 248,
+     "late_orders": 13,
+     "late_rate": 0.0524
+    },
+    {
+     "split": "train_period",
+     "route": "SC to SC",
+     "orders": 197,
+     "late_orders": 7,
+     "late_rate": 0.0355
+    },
+    {
+     "split": "train_period",
+     "route": "SC to SP",
+     "orders": 1014,
+     "late_orders": 39,
+     "late_rate": 0.0385
+    },
+    {
+     "split": "train_period",
+     "route": "SP to AC",
+     "orders": 50,
+     "late_orders": 2,
+     "late_rate": 0.04
+    },
+    {
+     "split": "train_period",
+     "route": "SP to AL",
+     "orders": 217,
+     "late_orders": 60,
+     "late_rate": 0.2765
+    },
+    {
+     "split": "train_period",
+     "route": "SP to AM",
+     "orders": 77,
+     "late_orders": 3,
+     "late_rate": 0.039
+    },
+    {
+     "split": "train_period",
+     "route": "SP to AP",
+     "orders": 40,
+     "late_orders": 2,
+     "late_rate": 0.05
+    },
+    {
+     "split": "train_period",
+     "route": "SP to BA",
+     "orders": 1853,
+     "late_orders": 280,
+     "late_rate": 0.1511
+    },
+    {
+     "split": "train_period",
+     "route": "SP to CE",
+     "orders": 810,
+     "late_orders": 132,
+     "late_rate": 0.163
+    },
+    {
+     "split": "train_period",
+     "route": "SP to DF",
+     "orders": 1087,
+     "late_orders": 80,
+     "late_rate": 0.0736
+    },
+    {
+     "split": "train_period",
+     "route": "SP to ES",
+     "orders": 1191,
+     "late_orders": 170,
+     "late_rate": 0.1427
+    },
+    {
+     "split": "train_period",
+     "route": "SP to GO",
+     "orders": 1181,
+     "late_orders": 101,
+     "late_rate": 0.0855
+    },
+    {
+     "split": "train_period",
+     "route": "SP to MA",
+     "orders": 419,
+     "late_orders": 81,
+     "late_rate": 0.1933
+    },
+    {
+     "split": "train_period",
+     "route": "SP to MG",
+     "orders": 6120,
+     "late_orders": 381,
+     "late_rate": 0.0623
+    },
+    {
+     "split": "train_period",
+     "route": "SP to MS",
+     "orders": 377,
+     "late_orders": 47,
+     "late_rate": 0.1247
+    },
+    {
+     "split": "train_period",
+     "route": "SP to MT",
+     "orders": 533,
+     "late_orders": 37,
+     "late_rate": 0.0694
+    },
+    {
+     "split": "train_period",
+     "route": "SP to PA",
+     "orders": 569,
+     "late_orders": 79,
+     "late_rate": 0.1388
+    },
+    {
+     "split": "train_period",
+     "route": "SP to PB",
+     "orders": 264,
+     "late_orders": 31,
+     "late_rate": 0.1174
+    },
+    {
+     "split": "train_period",
+     "route": "SP to PE",
+     "orders": 908,
+     "late_orders": 101,
+     "late_rate": 0.1112
+    },
+    {
+     "split": "train_period",
+     "route": "SP to PI",
+     "orders": 280,
+     "late_orders": 47,
+     "late_rate": 0.1679
+    },
+    {
+     "split": "train_period",
+     "route": "SP to PR",
+     "orders": 2522,
+     "late_orders": 134,
+     "late_rate": 0.0531
+    },
+    {
+     "split": "train_period",
+     "route": "SP to RJ",
+     "orders": 6789,
+     "late_orders": 1118,
+     "late_rate": 0.1647
+    },
+    {
+     "split": "train_period",
+     "route": "SP to RN",
+     "orders": 271,
+     "late_orders": 33,
+     "late_rate": 0.1218
+    },
+    {
+     "split": "train_period",
+     "route": "SP to RO",
+     "orders": 146,
+     "late_orders": 5,
+     "late_rate": 0.0342
+    },
+    {
+     "split": "train_period",
+     "route": "SP to RR",
+     "orders": 26,
+     "late_orders": 5,
+     "late_rate": 0.1923
+    },
+    {
+     "split": "train_period",
+     "route": "SP to RS",
+     "orders": 2976,
+     "late_orders": 227,
+     "late_rate": 0.0763
+    },
+    {
+     "split": "train_period",
+     "route": "SP to SC",
+     "orders": 1947,
+     "late_orders": 218,
+     "late_rate": 0.112
+    },
+    {
+     "split": "train_period",
+     "route": "SP to SE",
+     "orders": 157,
+     "late_orders": 34,
+     "late_rate": 0.2166
+    },
+    {
+     "split": "train_period",
+     "route": "SP to SP",
+     "orders": 23825,
+     "late_orders": 1071,
+     "late_rate": 0.045
+    },
+    {
+     "split": "train_period",
+     "route": "SP to TO",
+     "orders": 161,
+     "late_orders": 19,
+     "late_rate": 0.118
+    },
+    {
+     "split": "train_period",
+     "route": "other",
+     "orders": 1535,
+     "late_orders": 150,
+     "late_rate": 0.0977
+    }
+   ],
+   "examples": [
+    "Which seller-to-customer routes are late most often?"
+   ]
+  },
+  "reviews_by_delay_v1": {
+   "description": "Review scores by delivery date relative to the promise. Association only, not an effect.",
+   "columns": {
+    "split": {
+     "type": "string",
+     "description": "train_period (purchased before the published cutoff), holdout or all"
+    },
+    "delay_bucket": {
+     "type": "string",
+     "description": "Delivery date relative to the promised date"
+    },
+    "bucket_order": {
+     "type": "integer",
+     "description": "Sort key, earliest first"
+    },
+    "orders": {
+     "type": "integer",
+     "description": "Delivered orders with a valid review (at least 20)"
+    },
+    "mean_review_score": {
+     "type": "number",
+     "description": "Mean first review score, 1 to 5"
+    },
+    "low_score_share": {
+     "type": "number",
+     "description": "Share of reviews scored 1 or 2"
+    }
+   },
+   "rows": [
+    {
+     "split": "all",
+     "delay_bucket": "8+ days early",
+     "bucket_order": 0,
+     "orders": 68568,
+     "mean_review_score": 4.3187,
+     "low_score_share": 0.0895
+    },
+    {
+     "split": "all",
+     "delay_bucket": "1-7 days early",
+     "bucket_order": 1,
+     "orders": 18884,
+     "mean_review_score": 4.2121,
+     "low_score_share": 0.101
+    },
+    {
+     "split": "all",
+     "delay_bucket": "on the promised day",
+     "bucket_order": 2,
+     "orders": 1365,
+     "mean_review_score": 4.1026,
+     "low_score_share": 0.1136
+    },
+    {
+     "split": "all",
+     "delay_bucket": "1-3 days late",
+     "bucket_order": 3,
+     "orders": 2234,
+     "mean_review_score": 3.564,
+     "low_score_share": 0.248
+    },
+    {
+     "split": "all",
+     "delay_bucket": "4-7 days late",
+     "bucket_order": 4,
+     "orders": 1757,
+     "mean_review_score": 2.1992,
+     "low_score_share": 0.6477
+    },
+    {
+     "split": "all",
+     "delay_bucket": "8+ days late",
+     "bucket_order": 5,
+     "orders": 3016,
+     "mean_review_score": 1.7231,
+     "low_score_share": 0.7851
+    },
+    {
+     "split": "holdout",
+     "delay_bucket": "8+ days early",
+     "bucket_order": 0,
+     "orders": 12978,
+     "mean_review_score": 4.3571,
+     "low_score_share": 0.0865
+    },
+    {
+     "split": "holdout",
+     "delay_bucket": "1-7 days early",
+     "bucket_order": 1,
+     "orders": 4991,
+     "mean_review_score": 4.3801,
+     "low_score_share": 0.0781
+    },
+    {
+     "split": "holdout",
+     "delay_bucket": "on the promised day",
+     "bucket_order": 2,
+     "orders": 423,
+     "mean_review_score": 4.4043,
+     "low_score_share": 0.0567
+    },
+    {
+     "split": "holdout",
+     "delay_bucket": "1-3 days late",
+     "bucket_order": 3,
+     "orders": 417,
+     "mean_review_score": 3.9305,
+     "low_score_share": 0.1631
+    },
+    {
+     "split": "holdout",
+     "delay_bucket": "4-7 days late",
+     "bucket_order": 4,
+     "orders": 212,
+     "mean_review_score": 2.4906,
+     "low_score_share": 0.5849
+    },
+    {
+     "split": "holdout",
+     "delay_bucket": "8+ days late",
+     "bucket_order": 5,
+     "orders": 188,
+     "mean_review_score": 2.0691,
+     "low_score_share": 0.6862
+    },
+    {
+     "split": "train_period",
+     "delay_bucket": "8+ days early",
+     "bucket_order": 0,
+     "orders": 55590,
+     "mean_review_score": 4.3097,
+     "low_score_share": 0.0902
+    },
+    {
+     "split": "train_period",
+     "delay_bucket": "1-7 days early",
+     "bucket_order": 1,
+     "orders": 13893,
+     "mean_review_score": 4.1517,
+     "low_score_share": 0.1093
+    },
+    {
+     "split": "train_period",
+     "delay_bucket": "on the promised day",
+     "bucket_order": 2,
+     "orders": 942,
+     "mean_review_score": 3.9671,
+     "low_score_share": 0.1391
+    },
+    {
+     "split": "train_period",
+     "delay_bucket": "1-3 days late",
+     "bucket_order": 3,
+     "orders": 1817,
+     "mean_review_score": 3.4799,
+     "low_score_share": 0.2675
+    },
+    {
+     "split": "train_period",
+     "delay_bucket": "4-7 days late",
+     "bucket_order": 4,
+     "orders": 1545,
+     "mean_review_score": 2.1592,
+     "low_score_share": 0.6563
+    },
+    {
+     "split": "train_period",
+     "delay_bucket": "8+ days late",
+     "bucket_order": 5,
+     "orders": 2828,
+     "mean_review_score": 1.7001,
+     "low_score_share": 0.7917
+    }
+   ],
+   "examples": [
+    "How do review scores change when deliveries are late?"
+   ]
+  }
+ },
+ "content_sha256": "a252e7fb7fd1f23e6fd0674b7010e2df86787d6329996bc056ad1c2f3a2494c5"
 }

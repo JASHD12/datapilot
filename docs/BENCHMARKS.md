@@ -2,7 +2,31 @@
 
 Measured on **11 November 2026** using the full eligible delivered-order cohort from the [Olist public dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). These are historical offline results, not production results or customer savings. No raw dataset is committed to this repository.
 
-> **v2 is declared, not yet run.** The [protocol](EXPERIMENT_PROTOCOL.md) fixes the metric (late orders caught at 1, 2, 5 and 10 % review capacity on the full holdout), the baselines and three candidates before any result. Point-in-time features are in `src/datapilot/features.py` with leakage tests. Results will appear here, next to v1, once `scripts/train_delivery.py` has run on the pinned archive. The section below is v1.
+## v2: which orders to check first
+
+Run on 2026-12-31 on the pinned archive, after [protocol 2.1](EXPERIMENT_PROTOCOL.md) was committed. Holdout: 19,294 orders, 674 late. Source: [`delivery-v2.json`](../training/reports/delivery-v2.json).
+
+| Late orders caught | 1 % (193) | 2 % (386) | 5 % (965) | 95 % interval at 5 % | 10 % (1,929) |
+|---|---:|---:|---:|---:|---:|
+| **Shortest promise first** | **50** | **83** | **168** | 147 to 192 | **284** |
+| `logit_full` (23 inputs) | 33 | 49 | 86 | 70 to 105 | 136 |
+| `hgb_full` (23 inputs) | 5 | 19 | 57 | 42 to 71 | 91 |
+| `hgb_order_time` | 17 | 24 | 53 | 40 to 67 | 86 |
+| Public logistic, 4 inputs | 13 | 22 | 42 | 30 to 55 | 92 |
+| Highest freight first | 7 | 16 | 32 | 22 to 44 | 64 |
+| Random (expected) | 7 | 13 | 34 | | 67 |
+
+**Decision, by the declared rule:** the recommendation stays shortest promise. At 5 % every candidate is clearly behind it; the closest, `logit_full`, by 54 to 111 late orders.
+
+**Secondary analysis, one list per day.** 96 days, 6 orders a day. Shortest promise caught 51 late orders, `logit_full` 48, `hgb_full` 43 and `hgb_order_time` 32. All three intervals of the difference contain zero: **no difference shown**. With 6 checks a day, 576 orders were reviewed instead of 965, and each day's list had to come from that day's orders. The advantage above may therefore depend on ranking the whole period at once, which a daily reviewer cannot do.
+
+**What the models see differently.** Shortest promise and `logit_full` share 1 % of their lists at 5 % capacity.
+
+**Limits.** The simple rule was first noticed on a sample of this holdout, which favours it. One marketplace, 2016 to 2018, delivered orders only. The result says which orders were late, not how many delays a check would prevent.
+
+## v1: fixed models
+
+The sections below are v1, measured in November 2026.
 
 The first benchmark identifies a useful failure: **the fixed random forest does not outperform the simpler baselines on this holdout**. It remains an offline comparison. The browser and public API use predeclared logistic and ridge exports for transparent inference. See the [capacity analysis](ANALYST.md). The synthetic demonstration is useful for checking the workflow but cannot substitute for these real-data measurements.
 

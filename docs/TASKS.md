@@ -16,11 +16,11 @@ A task marked **blocked** waits for the owner item named next to it. Owner items
 | F10 | Evaluation protocol, second version (first for `rules-v1`) | Done for `rules-v1`; later planners are scored with it as they are recorded | – |
 | F12 | Workflow actions pinned to commit ids | Done (the two deploy workflows' first real run is the owner's next deploy) | – |
 | F11 | Outside scheduler for the probe | Blocked | H12 |
-| F2 | Lead numbers from the full holdout | Partly done (tests); numbers blocked | H3 |
+| F2 | Lead numbers from the full holdout | Done 2026-12-31 | – |
 | F3 | Reranker file for the Space's x86 CPU, with the decision rule recorded before the runs | Proposal only | H11 |
 | F9 | Correct the proposed experiment | Done | – |
-| F5 | Marts and Phase D on the pinned archive | Blocked | H3 |
-| F8 | `rules-v2`, checked on held-out questions its author has not seen, scored with protocol 2 | Blocked (after F5 and F10) | H3, H13 |
+| F5 | Marts and Phase D on the pinned archive | Done 2026-12-31: no candidate beats shortest promise | – |
+| F8 | `rules-v2`, checked on held-out questions its author has not seen, scored with protocol 2 | Blocked | H13 |
 | F4 | Planner comparison recorded, scored with protocol 2 | Blocked (after F8) | H4, H5 |
 | F6 | Publish adapter and golden set to the Hub | Blocked | H5, H6 |
 | F7 | Owner notes leave the public tree | Blocked | H7 |
@@ -254,7 +254,7 @@ Steps 2 to 4 end the version difference on the current Pages project and do not 
 
 Redirect `jashdeep-datapilot.pages.dev` to the new address, keeping paths and query strings. Either deploy a redirect-only build to the old project or approve the agent's proposal for one. Then check `https://jashdeep-datapilot.pages.dev/?tour=1` by hand.
 
-**H3 · Provide the pinned Olist archive** (owner step 5; unblocks F2, F5, F8, and the measured overlap in F9)
+**H3 · Done 2026-12-31. Provide the pinned Olist archive** (owner step 5; unblocks F2, F5, F8, and the measured overlap in F9)
 
 Provide the archive whose SHA-256 starts with `967e41e0`, as pinned in `frontend/olist-snapshot.json` (`source.archive_sha256`). Put it where the agent can read it, for example as a private release asset or a private dataset. Don't commit it to this repository. A copy with another hash cannot stand in for it.
 
